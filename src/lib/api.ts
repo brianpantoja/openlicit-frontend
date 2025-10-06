@@ -1,15 +1,30 @@
+import { api } from "./axios";
+
 export async function getDashboardData() {
-  return {
-    stats: {
-      totalUsers: 50,
-      activeUsers: 35,
-    },
-  };
+  const res = await api.get("/dashboard");
+  return res.data;
 }
 
 export async function getUsers() {
-  return [
-    { id: 1, name: 'Juan', email: 'juan@test.com' },
-    { id: 2, name: 'Ana', email: 'ana@test.com' },
-  ];
+  const res = await api.get("/dashboard/users");
+  return res.data;
+}
+export async function loginApi(email: string, password: string) {
+  await api.post("/auth/login", { email, password }, { withCredentials: true });
+  const res = await api.get("/auth/me", { withCredentials: true });
+  return res.data;
+}
+
+export async function logoutApi() {
+  await api.post("/auth/logout", {}, { withCredentials: true });
+}
+
+export async function fetchUserApi() {
+  const res = await api.get("/auth/me", { withCredentials: true });
+  return res.data;
+}
+
+export async function getCompany() {
+  const res = await api.get("/company/me", { withCredentials: true });
+  return res.data;
 }

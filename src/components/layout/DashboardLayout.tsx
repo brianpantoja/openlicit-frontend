@@ -13,9 +13,10 @@ import {
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
+import { useAuthStore } from "@/stores/auth.store";
 
 export const DashboardLayout = ({ children }: { children: ReactNode }) => {
-  const { logout } = useAuth();
+  const { logout } = useAuthStore();
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
@@ -82,10 +83,12 @@ export const DashboardLayout = ({ children }: { children: ReactNode }) => {
             <Bell className="w-5 h-5 text-white" />
           </button>
           <div className="relative">
+            <Link href={"/company-profile"}>
             <button className="flex items-center space-x-1 p-2 rounded-full hover:bg-[#48757d]">
               <UserCircle className="w-6 h-6 text-white" />
               <span className="hidden md:inline text-sm text-white">Cuenta</span>
             </button>
+            </Link>
           </div>
         </div>
       </header>
