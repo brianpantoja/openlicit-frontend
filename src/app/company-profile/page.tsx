@@ -1,120 +1,286 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useForm, type SubmitHandler, type Resolver } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { api } from '@/lib/axios';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { useEffect, useState } from "react";
+import { useForm, SubmitHandler, FormProvider, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { z } from "zod";
 
-const updateSchema = z.object({
-  minContractValue: z.coerce.number().min(0, 'Debe ser un número válido'),
-  maxContractValue: z.coerce.number().min(0, 'Debe ser un número válido'),
-});
+import DashboardLayout from "@/app/dashboard/layout";
+import { useCompanyRegisterStore } from "@/storage/companyRegister.store";
+import { GetCompanyUseCase, UpdateCompanyUseCase } from "@/core/usecases/company.usecase";
 
-type UpdateFormData = z.infer<typeof updateSchema>;
+import { Card, CardContent } from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
+import { Button } from "@/shared/ui/button";
+import { Label } from "@/shared/ui/label";
+
+// ----------------------
+// Helper fechas
+// ----------------------
+const formatDate = (d?: string | Date | null) => {
+  if (!d) return "-";
+  const dateObj = d instanceof Date ? d : new Date(d);
+  return isNaN(dateObj.getTime()) ? "-" : dateObj.toLocaleDateString();
+};
+
+// ----------------------
+// Schema para montos
+// ----------------------
+const amountsSchema = z
+  .object({
+    minContractValue: z.coerce.number().min(0, "El valor mínimo no puede ser negativo"),
+    maxContractValue: z.coerce.number().min(0, "El valor máximo no puede ser negativo"),
+  })
+  .refine((data) => data.maxContractValue >= data.minContractValue, {
+    message: "El máximo no puede ser menor al mínimo",
+    path: ["maxContractValue"],
+  });
+
+type AmountsFormData = z.infer<typeof amountsSchema>;
 
 export default function CompanyProfilePage() {
   const router = useRouter();
+  const { data, setData } = useCompanyRegisterStore();
+  const [loading, setLoading] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
 
-  const { data: company, isLoading } = useQuery({
-    queryKey: ['company'],
-    queryFn: async () => {
-      const res = await api.get('/company/me', { withCredentials: true });
-      return res.data || null; 
+  // ----------------------
+  // Cargar empresa del backend si no está en el store
+  // ----------------------
+  useEffect(() => {
+    const fetchCompany = async () => {
+      try {
+        const company = await GetCompanyUseCase.execute();
+
+        if (!company?.id) {
+          router.replace("/company-register");
+          return;
+        }
+
+        setData({
+          nit: company.nit,
+          name: company.name,
+          razonSocial: company.razonSocial ?? undefined,
+          municipality: company.municipality ?? "-",
+          city: company.city ?? "-",
+          tipoEmpresa: company.tipoEmpresa ?? undefined,
+          sector: company.sector,
+          fechaConstitucion: company.fechaConstitucion
+            ? new Date(company.fechaConstitucion)
+            : undefined,
+          minContractValue: company.minContractValue ?? 0,
+          maxContractValue: company.maxContractValue ?? 0,
+          digitoVerificacion: company.digitoVerificacion ?? undefined,
+        });
+
+      } catch (error) {
+        console.error("Error cargando empresa:", error);
+        router.replace("/company-register");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (!data?.nit) fetchCompany();
+    else setLoading(false);
+  }, [data, router, setData]);
+
+  // ----------------------
+  // Formulario de montos
+  // ----------------------
+  const form = useForm<AmountsFormData>({
+    resolver: zodResolver(amountsSchema) as any,
+    defaultValues: {
+      minContractValue: data?.minContractValue ?? 0,
+      maxContractValue: data?.maxContractValue ?? 0,
     },
-    retry: false,
   });
 
-  useEffect(() => {
-  if (!isLoading && company === null) {
-    router.push('/company-register');
-  }
-}, [isLoading, company, router]);
-
-
-  const resolver = zodResolver(updateSchema) as unknown as Resolver<UpdateFormData>;
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<UpdateFormData>({ resolver });
-
-  useEffect(() => {
-    if (company) {
-      reset({
-        minContractValue: company.minContractValue ?? 0,
-        maxContractValue: company.maxContractValue ?? 0,
+  const onSubmit: SubmitHandler<AmountsFormData> = async (values) => {
+    try {
+      const updated = await UpdateCompanyUseCase.execute(values);
+      setData({
+        ...data,
+        minContractValue: updated.minContractValue ?? values.minContractValue,
+        maxContractValue: updated.maxContractValue ?? values.maxContractValue,
       });
+      setIsEditing(false);
+    } catch (error) {
+      console.error("Error actualizando montos:", error);
+      alert("No se pudieron actualizar los montos. Intenta de nuevo.");
     }
-  }, [company, reset]);
+  };
 
-  const mutation = useMutation({
-    mutationFn: async (payload: UpdateFormData) => {
-      const res = await api.put('/company', payload, { withCredentials: true });
-      return res.data;
-    },
-    onSuccess: () => {
-      console.log('Cuantías actualizadas');
-    },
-  });
-
-  const onSubmit: SubmitHandler<UpdateFormData> = (data) => mutation.mutate(data);
-
-  if (isLoading) return <p className="text-center mt-10">Cargando...</p>;
-  if (!company) return null;
+  if (loading) return <p className="text-center mt-10">Cargando empresa...</p>;
+  if (!data) return null;
 
   return (
-    <Card className="w-full max-w-3xl bg-cyan-50/60 backdrop-blur-md shadow-xl border border-cyan-100 rounded-2xl mx-auto mt-6">
-      <CardContent className="p-8">
-        <h1 className="text-2xl font-bold text-[#014452] mb-6 text-center">Perfil de Empresa</h1>
+    <DashboardLayout>
+      <div className="flex justify-center mt-8">
+        <Card className="w-full max-w-3xl bg-cyan-50/70 border border-cyan-100 rounded-2xl shadow-lg">
+          <CardContent className="p-8">
+            {/* ---------------------- */}
+            {/* Encabezado */}
+            {/* ---------------------- */}
+            <h1 className="text-2xl font-bold text-[#014452] text-center mb-1">
+              Perfil empresa
+            </h1>
+            <p className="text-center text-gray-600 mb-8">
+              Antes de continuar, revisa o actualiza los datos de tu empresa.
+            </p>
 
-        {/* Información no editable */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-6 mb-8 text-gray-800">
-          <p><strong>NIT:</strong> {company.nit}</p>
-          <p><strong>Estado:</strong> {company.status}</p>
-          <p><strong>Nombre:</strong> {company.name}</p>
-          <p><strong>Razón Social:</strong> {company.razonSocial}</p>
-          <p><strong>Identificador Tributario:</strong> {company.identificadorTributario}</p>
-          <p><strong>Tipo Empresa:</strong> {company.tipoEmpresa}</p>
-          <p><strong>Fecha Constitución:</strong> {new Date(company.fechaConstitucion).toLocaleDateString()}</p>
-        </div>
+            {/* ---------------------- */}
+            {/* Sección de información general */}
+            {/* ---------------------- */}
+            <h2 className="text-lg font-semibold text-[#014452] border-b border-cyan-200 pb-2 mb-4">
+              Información general
+            </h2>
 
-        <hr className="border-cyan-200 mb-6" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-800">
+              <div>
+                <Label className="font-semibold">NIT</Label>
+                <Input disabled value={data.nit || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
+              </div>
 
-        {/* Form para cuantías */}
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <h2 className="text-lg font-semibold text-[#014452] mb-2">Editar cuantías</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-semibold text-[#014452] mb-1">Monto mínimo</label>
-              <Input type="number" {...register('minContractValue')} className="bg-cyan-100/60 hover:bg-cyan-100" />
-              {errors.minContractValue && <p className="text-red-500 text-sm">{errors.minContractValue.message}</p>}
+              <div>
+                <Label className="font-semibold">Nombre Comercial</Label>
+                <Input disabled value={data.name || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
+              </div>
+
+              <div>
+                <Label className="font-semibold">Razón Social</Label>
+                <Input disabled value={data.razonSocial || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
+              </div>
+
+              <div>
+                <Label className="font-semibold">Municipio</Label>
+                <Input disabled value={data.municipality || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
+              </div>
+
+              <div>
+                <Label className="font-semibold">Ciudad</Label>
+                <Input disabled value={data.city || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
+              </div>
+
+              <div>
+                <Label className="font-semibold">Tipo de Empresa</Label>
+                <Input disabled value={data.tipoEmpresa || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
+              </div>
+
+              <div>
+                <Label className="font-semibold">Sector</Label>
+                <Input disabled value={data.sector || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
+              </div>
+
+              <div>
+                <Label className="font-semibold">Fecha de Constitución</Label>
+                <Input disabled value={formatDate(data.fechaConstitucion)} className="bg-cyan-100 border-cyan-200 text-gray-700" />
+              </div>
             </div>
-            <div>
-              <label className="block text-sm font-semibold text-[#014452] mb-1">Monto máximo</label>
-              <Input type="number" {...register('maxContractValue')} className="bg-cyan-100/60 hover:bg-cyan-100" />
-              {errors.maxContractValue && <p className="text-red-500 text-sm">{errors.maxContractValue.message}</p>}
-            </div>
-          </div>
 
-          <div className="flex justify-end pt-4">
-            <Button
-              type="submit"
-              className="bg-[#014452] hover:bg-[#03636a] text-white shadow-md"
-              disabled={isSubmitting || mutation.isPending}
-            >
-              {mutation.isPending ? 'Guardando...' : 'Actualizar Cuantías'}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+            <hr className="border-cyan-200 my-8" />
+
+            {/* ---------------------- */}
+            {/* Sección de montos */}
+            {/* ---------------------- */}
+            {isEditing ? (
+              <FormProvider {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <h2 className="text-lg font-semibold text-[#014452] mb-2">Editar montos</h2>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {["minContractValue", "maxContractValue"].map((fieldName) => (
+                      <div key={fieldName}>
+                        <Label>
+                          {fieldName === "minContractValue" ? "Monto mínimo de contrato" : "Monto máximo de contrato"}
+                        </Label>
+                        <div className="flex">
+                          <Button
+                            type="button"
+                            onClick={() => {
+                              const current = form.getValues(fieldName as keyof AmountsFormData);
+                              form.setValue(fieldName as keyof AmountsFormData, Math.max(0, current - 1000000));
+                            }}
+                            className="px-3 py-1 border rounded-l-md bg-cyan-100 text-[#014452]"
+                          >
+                            -
+                          </Button>
+                          <Controller
+                            name={fieldName as keyof AmountsFormData}
+                            control={form.control}
+                            render={({ field }) => (
+                              <Input
+                                {...field}
+                                type="text"
+                                value={`$ ${field.value.toLocaleString()}`}
+                                onChange={(e) => field.onChange(Number(e.target.value.replace(/\D/g, "")))}
+                                className="text-center border-t border-b border-cyan-200 flex-1"
+                              />
+                            )}
+                          />
+                          <Button
+                            type="button"
+                            onClick={() => {
+                              const current = form.getValues(fieldName as keyof AmountsFormData);
+                              form.setValue(fieldName as keyof AmountsFormData, current + 1000000);
+                            }}
+                            className="px-3 py-1 border rounded-r-md bg-cyan-100 text-[#014452]"
+                          >
+                            +
+                          </Button>
+                        </div>
+                        {form.formState.errors[fieldName as keyof AmountsFormData] && (
+                          <p className="text-red-500 text-sm mt-1">
+                            {form.formState.errors[fieldName as keyof AmountsFormData]?.message}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex justify-end gap-3 pt-4">
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      onClick={() => setIsEditing(false)}
+                      className="bg-gray-200 text-gray-700"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button type="submit" className="bg-[#014452] hover:bg-[#03636a] text-white">
+                      Guardar y continuar
+                    </Button>
+                  </div>
+                </form>
+              </FormProvider>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-800 mb-8">
+                  <div>
+                    <Label className="font-semibold">Valor mínimo de contrato</Label>
+                    <Input disabled value={`$ ${data.minContractValue?.toLocaleString()}`} className="bg-cyan-100 border-cyan-200 text-gray-700" />
+                  </div>
+
+                  <div>
+                    <Label className="font-semibold">Valor máximo de contrato</Label>
+                    <Input disabled value={`$ ${data.maxContractValue?.toLocaleString()}`} className="bg-cyan-100 border-cyan-200 text-gray-700" />
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button
+                    onClick={() => setIsEditing(true)}
+                    className="bg-[#014452] hover:bg-[#03636a] text-white"
+                  >
+                    Editar montos
+                  </Button>
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </DashboardLayout>
   );
 }
