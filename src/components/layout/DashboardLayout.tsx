@@ -2,20 +2,22 @@
 
 import Link from "next/link";
 import { ReactNode } from "react";
-import{ NAV_LINKS } from "@/lib/constants/navigation";
+import { NAV_LINKS } from "@/lib/constants/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAuth } from "@/providers/AuthProvider";
-import { Bell, UserCircle, Menu, X } from "lucide-react";
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-  SheetClose,
-} from "@/components/ui/sheet";
+import { Bell, UserCircle, Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useAuthStore } from "@/storage/auth.store";
+import { useRouter } from "next/navigation";
 
 export const DashboardLayout = ({ children }: { children: ReactNode }) => {
-  const { logout } = useAuth();
+  const router = useRouter();
+  const { logout } = useAuthStore();
+
+  const handleLogout = async () => {
+    await logout();
+    router.push("/login"); // redirige al login
+  };
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
@@ -35,7 +37,7 @@ export const DashboardLayout = ({ children }: { children: ReactNode }) => {
               className="p-0 w-64 bg-[#014452] text-white"
             >
               <div className="flex flex-col h-full">
-                {/* Headerdel menu de movil */}
+                {/* Header del menu movil */}
                 <div className="flex items-center justify-between px-4 py-3 border-b border-white/20">
                   <h2 className="text-lg font-bold">OpenLicit</h2>
                 </div>
@@ -58,7 +60,7 @@ export const DashboardLayout = ({ children }: { children: ReactNode }) => {
                   <Button
                     variant="secondary"
                     className="w-full"
-                    onClick={logout}
+                    onClick={handleLogout}
                   >
                     Cerrar sesión
                   </Button>
@@ -82,10 +84,12 @@ export const DashboardLayout = ({ children }: { children: ReactNode }) => {
             <Bell className="w-5 h-5 text-white" />
           </button>
           <div className="relative">
-            <button className="flex items-center space-x-1 p-2 rounded-full hover:bg-[#48757d]">
-              <UserCircle className="w-6 h-6 text-white" />
-              <span className="hidden md:inline text-sm text-white">Cuenta</span>
-            </button>
+            <Link href={"/company-profile"}>
+              <button className="flex items-center space-x-1 p-2 rounded-full hover:bg-[#48757d]">
+                <UserCircle className="w-6 h-6 text-white" />
+                <span className="hidden md:inline text-sm text-white">Cuenta</span>
+              </button>
+            </Link>
           </div>
         </div>
       </header>
@@ -107,7 +111,7 @@ export const DashboardLayout = ({ children }: { children: ReactNode }) => {
           </nav>
 
           <div className="px-4 py-4 border-t border-white/20">
-            <Button variant="secondary" className="w-full" onClick={logout}>
+            <Button variant="secondary" className="w-full" onClick={handleLogout}>
               Cerrar sesión
             </Button>
           </div>

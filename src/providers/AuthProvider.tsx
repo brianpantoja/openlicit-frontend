@@ -1,38 +1,30 @@
 'use client';
-import { createContext, useContext, useState, ReactNode } from 'react';
-import { users } from '@/lib/mock/users';
 
-type Role = 'user' | 'admin';
-type User = { id: number; name: string; role: Role };
+import { ReactNode, useEffect } from 'react';
+import { useAuthStore } from '@/storage/auth.store';
+import { UserService } from '@/core/services/user.service';
 
-interface AuthContextType {
-  user: User | null;
-  login: (username: string, password: string) => Promise<void>;
-  logout: () => void;
+interface AuthProviderProps {
+  children: ReactNode;
 }
 
-const AuthContext = createContext<AuthContextType>({} as any);
+export function AuthProvider({ children }: AuthProviderProps) {
+  const { user, setUser } = useAuthStore();
 
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        // 🔹 Llamamos al endpoint /users/me
+        const currentUser = await UserService.fetchCurrentUser();
+        setUser(currentUser); // user.company estará incluido
+      } catch (error) {
+        console.error('Error fetching current user:', error);
+        setUser(null);
+      }
+    };
 
-  const login = async (username: string, password: string) => {
-    const foundUser = users.find(
-    (u) => u.name === username && u.password === password
-  );
-  if (!foundUser) {
-    throw new Error('Credenciales inválidas');
-  };
-  setUser({
-    id: foundUser.id,
-    name: foundUser.name,
-    role: foundUser.role,
-  })
+    fetchUser();
+  }, [setUser]);
+
+  return <>{children}</>;
 }
-
-  const logout = () => setUser(null);
-
-  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
-};
-
-export const useAuth = () => useContext(AuthContext);

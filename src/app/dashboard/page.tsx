@@ -1,24 +1,28 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { getDashboardData } from '../../lib/api';
-import{ ProtectedRoute } from '../../components/layout/ProtectedRoute';
+
+import { Card, CardContent } from '@/shared/ui/card';
 
 export default function DashboardPage() {
-  const [data, setData] = useState<{ stats: { totalUsers: number; activeUsers: number } } | null>(null);
-
-  useEffect(() => {
-    getDashboardData().then(setData);
-  }, []);
-
-  if (!data) return <p>Cargando...</p>;
-
   return (
-    <ProtectedRoute>
-    <div style={{ padding: 20 }}>
-      <h1>Dashboard</h1>
-      <p>Total Users: {data.stats.totalUsers}</p>
-      <p>Active Users: {data.stats.activeUsers}</p>
+    <div className="w-full flex flex-col items-center justify-center p-6">
+      <h1 className="text-2xl font-bold text-[#014452] mb-6">Bienvenido al Dashboard</h1>
+
+      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Placeholder cards */}
+        <Card>
+          <CardContent>
+            <h2 className="text-lg font-semibold">Sección 1</h2>
+            <p>Contenido temporal</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent>
+            <h2 className="text-lg font-semibold">Sección 2</h2>
+            <p>Contenido temporal</p>
+          </CardContent>
+        </Card>
+      </div>
     </div>
-    </ProtectedRoute>
   );
 }
