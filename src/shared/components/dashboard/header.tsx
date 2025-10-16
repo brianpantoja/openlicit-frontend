@@ -6,7 +6,7 @@ import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/shared/ui/sheet';
 import { DASHBOARD_LINKS } from '@/shared/constants/dashboardLinks';
-import { logoutUseCase } from '@/core/usecases/logout.usecase';
+import { LogoutUseCase } from '@/core/usecases/logout.usecase';
 
 export const Header = () => {
   return (
@@ -42,7 +42,11 @@ export const Header = () => {
               </nav>
 
               <div className="px-4 py-4 border-t border-white/20">
-                <Button variant="secondary" className="w-full" onClick={logoutUseCase}>
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => LogoutUseCase.execute()}
+                >
                   Cerrar sesión
                 </Button>
               </div>

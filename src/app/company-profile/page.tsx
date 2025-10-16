@@ -15,6 +15,8 @@ import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
 
+import { useAuthGuard } from "@/shared/hooks/useAuthGuard"; // 🔹 nuestro hook
+
 // ----------------------
 // Helper fechas
 // ----------------------
@@ -41,9 +43,18 @@ type AmountsFormData = z.infer<typeof amountsSchema>;
 
 export default function CompanyProfilePage() {
   const router = useRouter();
+  const { user } = useAuthGuard(); // 🔹 protección y loader automática
+
   const { data, setData } = useCompanyRegisterStore();
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+
+  // 🔹 loader mientras validamos usuario
+  useEffect(() => {
+    if (user === null) {
+      router.replace("/login");
+    }
+  }, [user, router]);
 
   // ----------------------
   // Cargar empresa del backend si no está en el store
@@ -112,8 +123,11 @@ export default function CompanyProfilePage() {
     }
   };
 
-  if (loading) return <p className="text-center mt-10">Cargando empresa...</p>;
-  if (!data) return null;
+  // 🔹 loader mientras se valida usuario
+  if (user === undefined || loading) return <p className="text-center mt-10">Cargando empresa...</p>;
+  if (!user) return null; // mientras router.replace redirige
+
+  // ... aquí seguiría tu return normal con el DashboardLayout
 
   return (
     <DashboardLayout>

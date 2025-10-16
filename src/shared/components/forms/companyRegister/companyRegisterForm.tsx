@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { useCompanyRegisterStore } from "@/storage/companyRegister.store";
 import { GetCompanyUseCase } from "@/core/usecases/company.usecase";
+import { useAuthGuard } from "@/shared/hooks/useAuthGuard";
 
 import { Card, CardContent } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
@@ -40,12 +41,22 @@ type AmountsFormData = z.infer<typeof amountsSchema>;
 
 export default function RegisterCompanyForm() {
   const router = useRouter();
+  const { user } = useAuthGuard();
   const { data, setData } = useCompanyRegisterStore();
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
 
+  // 🔹 redirigir al login si no hay usuario
+  useEffect(() => {
+    if (user === null) {
+      router.replace("/login");
+    } else if (user) {
+      setLoading(false);
+    }
+  }, [user, router]);
+
   // ----------------------
-  // Traer empresa
+  // Traer empresa si existe
   // ----------------------
   useEffect(() => {
     const fetchCompany = async () => {
@@ -53,9 +64,7 @@ export default function RegisterCompanyForm() {
       if (company?.nit) {
         setData({
           ...company,
-          fechaConstitucion: company.fechaConstitucion
-            ? new Date(company.fechaConstitucion)
-            : undefined,
+          fechaConstitucion: company.fechaConstitucion ? new Date(company.fechaConstitucion) : undefined,
           digitoVerificacion: company.digitoVerificacion ?? undefined,
         });
         router.replace("/company-profile");
@@ -85,8 +94,9 @@ export default function RegisterCompanyForm() {
     router.push("/dashboard");
   };
 
-  if (loading) return <p className="text-center mt-10">Cargando empresa...</p>;
-  if (!data) return null;
+  // 🔹 loader mientras se valida usuario y empresa
+  if (user === undefined || loading) return <p className="text-center mt-10">Cargando...</p>;
+  if (!user) return null;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">

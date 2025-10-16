@@ -3,6 +3,13 @@
 
 /* Tema personalizado compatible con Tailwind v4 y shadcn */
 @custom-variant dark (&:is(.dark *));
+@keyframes spin-slow{
+  from {transform: rotate(0deg);}
+    to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 2s linear infinite;
+}
 
 @theme inline {
   --color-background: var(--background);

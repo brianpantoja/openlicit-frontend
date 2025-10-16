@@ -5,19 +5,24 @@ import { Button } from '@/shared/ui/button';
 import { DASHBOARD_LINKS } from '@/shared/constants/dashboardLinks';
 import { useAuthStore } from '@/storage/auth.store'; // ✅ importa tu store de autenticación
 import { useRouter } from 'next/navigation';
+import { LogoutUseCase } from '@/core/usecases/logout.usecase';
+import Cookies from "js-cookie";
 
 export const Sidebar = () => {
-  const logout = useAuthStore((state) => state.logout);
+  const { setUser } = useAuthStore(); // solo necesitamos actualizar el estado
   const router = useRouter();
 
   const handleLogout = async () => {
     try {
-      await logout(); // llama al store
-      router.push('/login'); // redirige al login
+      await LogoutUseCase.execute();
+      setUser(null);
+      Cookies.remove('token')
+       window.location.replace('/login');
     } catch (error) {
       console.error('Error al cerrar sesión:', error);
     }
   };
+
 
   return (
     <aside className="hidden md:flex w-64 bg-[#014452] flex-col">

@@ -1,4 +1,4 @@
-import { UserRepository } from '@/core/repositories/user.repository';
+import { AuthRepository } from '@/core/repositories/auth.repository';
 import { User } from '@/core/types/user';
 
 export const RegisterUseCase = {
@@ -8,7 +8,7 @@ export const RegisterUseCase = {
     password: string;
     phone: string;
   }): Promise<User> => {
-    const user = await UserRepository.register(data);
-    return user;
+     const response = await AuthRepository.register(data);
+    return response.data;
   },
 };
