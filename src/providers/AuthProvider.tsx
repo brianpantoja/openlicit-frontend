@@ -1,36 +1,30 @@
 'use client';
-import { createContext, useContext, ReactNode, useEffect } from 'react';
-import { useAuthStore } from '@/stores/auth.store';
-import { fetchUserApi } from '@/lib/api';
 
-interface AuthContextType {
-  user: any;
-  login: (email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
+import { ReactNode, useEffect } from 'react';
+import { useAuthStore } from '@/storage/auth.store';
+import { UserService } from '@/core/services/user.service';
+
+interface AuthProviderProps {
+  children: ReactNode;
 }
 
-const AuthContext = createContext<AuthContextType>({} as any);
-
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const { user, setUser, login, logout } = useAuthStore();
+export function AuthProvider({ children }: AuthProviderProps) {
+  const { user, setUser } = useAuthStore();
 
   useEffect(() => {
-    const loadUser = async () => {
+    const fetchUser = async () => {
       try {
-        const res = await fetchUserApi();
-        setUser(res);
-      } catch {
+        // 🔹 Llamamos al endpoint /users/me
+        const currentUser = await UserService.fetchCurrentUser();
+        setUser(currentUser); // user.company estará incluido
+      } catch (error) {
+        console.error('Error fetching current user:', error);
         setUser(null);
       }
     };
-    loadUser();
+
+    fetchUser();
   }, [setUser]);
 
-  return (
-    <AuthContext.Provider value={{ user, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
-
-export const useAuth = () => useContext(AuthContext);
+  return <>{children}</>;
+}
