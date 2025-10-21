@@ -8,7 +8,7 @@ export const GetCompanyUseCase = {
   },
 };
 
-// 🔹 Crear empresa (aunque ahora solo hay una por usuario)
+// 🔹 Crear empresa 
 export const CreateCompanyUseCase = {
   execute: async (data: Company): Promise<Company> => {
     return CompanyRepository.createCompany(data);
