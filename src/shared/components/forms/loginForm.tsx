@@ -7,13 +7,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Loader2 } from "lucide-react";
 import { LoginUseCase } from "@/core/usecases/login.usecase";
-import { FetchUserUseCase } from "@/core/usecases/fetchUser.usecase";
 import { useAuthStore } from "@/storage/auth.store";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Card, CardContent } from "@/shared/ui/card";
 import Link from "next/link";
-import Cookies from "js-cookie";
 
 // ------------------- SCHEMA -------------------
 const loginSchema = z.object({
@@ -26,6 +24,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export const LoginForm = () => {
   const router = useRouter();
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const { setUser } = useAuthStore();
 
   const methods = useForm<LoginFormData>({
@@ -36,24 +35,28 @@ export const LoginForm = () => {
   const { errors, isSubmitting } = formState;
 
   const onSubmit = async (data: LoginFormData) => {
-    setError("");
-    try {
-      // 1️⃣ Ejecutar login (genera cookie de sesión)
-      const user = await LoginUseCase.execute(data.email, data.password);
-      console.log(user);
-      // 2️⃣ Obtener el usuario autenticado
+  setError("");
+  setLoading(true); 
+  try {
+    const result = await LoginUseCase.execute(data.email, data.password);
 
-      // 3️⃣ Guardar usuario en el store global
-      setUser(user);
-      Cookies.set("token", user.access_token);
-
-      // 4️⃣ Redirigir
-      router.push("/dashboard");
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message?.data?.message || "Error al iniciar sesión");
+    if (!result) {
+      setError("Usuario o contraseña incorrectos");
+      setLoading(false);
+      return;
     }
-  };
+
+    const { user } = result;
+    
+    setUser(user);
+    await router.push("/dashboard");
+  } catch (err: any) {
+    console.error("Error en login:", err);
+    
+    setError(err.message || "Error al iniciar sesión");
+    setLoading(false); 
+  }
+};
 
   return (
     <FormProvider {...methods}>
@@ -110,12 +113,14 @@ export const LoginForm = () => {
                 <Button
                   type="submit"
                   className="w-full bg-[#014452] hover:bg-[#03636a] text-white flex items-center justify-center gap-2 transition-all duration-200"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || loading}
                 >
-                  {isSubmitting && (
+                  {(isSubmitting || loading) && (
                     <Loader2 className="w-4 h-4 animate-spin-slow" />
                   )}
-                  {isSubmitting ? "Iniciando sesión..." : "Iniciar sesión"}
+                  {isSubmitting || loading
+                    ? "Iniciando sesión..."
+                    : "Iniciar sesión"}
                 </Button>
               </form>
 

@@ -66,7 +66,7 @@ export default function CompanyDocumentsForm({ open, onClose }: { open: boolean;
       camaraComercioFile: formData.camaraComercioFile!,
       cedulaRepresentanteFile: formData.cedulaRepresentanteFile!,
     });
-    
+
     toast.success("Documentos cargados correctamente ✅");
     onClose();
   } catch (error) {

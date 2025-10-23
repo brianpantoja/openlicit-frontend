@@ -50,7 +50,7 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
   updateCompany: async (data) => {
     const currentCompany = get().company;
     set({ error: null });
-    
+
     try {
       if (!currentCompany?.id || currentCompany.id.includes('temp-id')) {
         const { data: newCompany } = await api.post('/company', data);
@@ -94,7 +94,7 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
     set({ error: null });
     try {
       const formData = new FormData();
-      
+
       // ✅ AGREGAR ARCHIVOS CON NOMBRES DE CAMPO ESPECÍFICOS
       if (documents.rutFile) {
         formData.append('rutFile', documents.rutFile);
@@ -112,7 +112,7 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
           'Content-Type': 'multipart/form-data',
         },
       });
-      
+
       set(state => ({
         company: state.company ? { ...state.company, documents: updatedDocuments } : null
       }));
