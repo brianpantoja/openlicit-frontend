@@ -14,14 +14,14 @@ export default function CompanyDocumentsForm({ open, onClose }: { open: boolean;
 
   const [formData, setFormData] = useState({
     rutFile: null as File | null,
-    camaraComercioFile: null as File | null,
-    cedulaRepresentanteFile: null as File | null,
+    chamberCommerceFile: null as File | null,
+    managerIdFile: null as File | null,
   });
 
   const [previews, setPreviews] = useState<Record<string, string | null>>({
     rutFile: null,
-    camaraComercioFile: null,
-    cedulaRepresentanteFile: null,
+    chamberCommerceFile: null,
+    managerIdFile: null,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -29,8 +29,8 @@ export default function CompanyDocumentsForm({ open, onClose }: { open: boolean;
   const validate = () => {
     const newErrors: Record<string, string> = {};
     if (!formData.rutFile) newErrors.rutFile = "Debe adjuntar el RUT.";
-    if (!formData.camaraComercioFile) newErrors.camaraComercioFile = "Debe adjuntar la Cámara de Comercio.";
-    if (!formData.cedulaRepresentanteFile) newErrors.cedulaRepresentanteFile = "Debe adjuntar la cédula del representante.";
+    if (!formData.chamberCommerceFile) newErrors.chamberCommerceFile = "Debe adjuntar la Cámara de Comercio.";
+    if (!formData.managerIdFile) newErrors.managerIdFile = "Debe adjuntar la cédula del representante.";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -63,8 +63,8 @@ export default function CompanyDocumentsForm({ open, onClose }: { open: boolean;
   try {
     await updateDocuments({
       rutFile: formData.rutFile!,
-      camaraComercioFile: formData.camaraComercioFile!,
-      cedulaRepresentanteFile: formData.cedulaRepresentanteFile!,
+      chamberCommerceFile: formData.chamberCommerceFile!,
+      managerIdFile: formData.managerIdFile!,
     });
 
     toast.success("Documentos cargados correctamente ✅");
@@ -107,30 +107,30 @@ export default function CompanyDocumentsForm({ open, onClose }: { open: boolean;
 
           {/* Cámara de Comercio */}
           <div>
-            <Label htmlFor="camaraComercioFile">Cámara de Comercio</Label>
+            <Label htmlFor="chamberCommerceFile">Cámara de Comercio</Label>
             <Input
-              id="camaraComercioFile"
-              name="camaraComercioFile"
+              id="chamberCommerceFile"
+              name="chamberCommerceFile"
               type="file"
               accept=".pdf,.jpg,.jpeg,.png"
               onChange={handleFileChange}
             />
-            {renderPreview("camaraComercioFile")}
-            {errors.camaraComercioFile && <p className="text-red-500 text-xs mt-1">{errors.camaraComercioFile}</p>}
+            {renderPreview("chamberCommerceFile")}
+            {errors.chamberCommerceFile && <p className="text-red-500 text-xs mt-1">{errors.chamberCommerceFile}</p>}
           </div>
 
           {/* Cédula del Representante */}
           <div>
-            <Label htmlFor="cedulaRepresentanteFile">Cédula del Representante Legal</Label>
+            <Label htmlFor="managerIdFile">Cédula del Representante Legal</Label>
             <Input
-              id="cedulaRepresentanteFile"
-              name="cedulaRepresentanteFile"
+              id="managerIdFile"
+              name="managerIdFile"
               type="file"
               accept=".pdf,.jpg,.jpeg,.png"
               onChange={handleFileChange}
             />
-            {renderPreview("cedulaRepresentanteFile")}
-            {errors.cedulaRepresentanteFile && <p className="text-red-500 text-xs mt-1">{errors.cedulaRepresentanteFile}</p>}
+            {renderPreview("managerIdFile")}
+            {errors.managerIdFile && <p className="text-red-500 text-xs mt-1">{errors.managerIdFile}</p>}
           </div>
 
           <div className="flex justify-end mt-6">

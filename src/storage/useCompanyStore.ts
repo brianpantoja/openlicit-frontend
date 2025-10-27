@@ -12,8 +12,8 @@ interface CompanyStore {
   updateLocation: (data: CompanyLocation) => Promise<void>;
   updateDocuments: (documents: {
     rutFile?: File;
-    camaraComercioFile?: File;
-    cedulaRepresentanteFile?: File;
+    chamberCommerceFile?: File;
+    managerIdFile?: File;
   }) => Promise<void>;
   updateSectors: (data: CompanySector[]) => Promise<void>;
   loadCompany: () => Promise<void>;
@@ -88,8 +88,8 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
 
   updateDocuments: async (documents: {
     rutFile?: File;
-    camaraComercioFile?: File;
-    cedulaRepresentanteFile?: File;
+    chamberCommerceFile?: File;
+    managerIdFile?: File;
   }) => {
     set({ error: null });
     try {
@@ -99,11 +99,11 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
       if (documents.rutFile) {
         formData.append('rutFile', documents.rutFile);
       }
-      if (documents.camaraComercioFile) {
-        formData.append('camaraComercioFile', documents.camaraComercioFile);
+      if (documents.chamberCommerceFile) {
+        formData.append('chamberCommerceFile', documents.chamberCommerceFile);
       }
-      if (documents.cedulaRepresentanteFile) {
-        formData.append('cedulaRepresentanteFile', documents.cedulaRepresentanteFile);
+      if (documents.managerIdFile) {
+        formData.append('managerIdFile', documents.managerIdFile);
       }
 
       // ✅ SUBIDA CON CAMPOS ESPECÍFICOS

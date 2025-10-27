@@ -19,11 +19,11 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
 
   const [formData, setFormData] = useState({
     nit: "",
-    tipoEmpresa: "",
-    fechaConstitucion: "",
-    correoEmpresarial: "",
-    telefono: "",
-    representanteLegal: "",
+    companyType: "",
+    constitutionDate: "",
+    companyEmail: "",
+    phone: "",
+    legalManager: "",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -32,11 +32,11 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
     if (company && open) {
       setFormData({
         nit: company.nit || "",
-        tipoEmpresa: company.tipoEmpresa || "",
-        fechaConstitucion: company.fechaConstitucion || "",
-        correoEmpresarial: company.correoEmpresarial || "",
-        telefono: company.telefono || "",
-        representanteLegal: company.representanteLegal || "",
+        companyType: company.companyType || "",
+        constitutionDate: company.constitutionDate || "",
+        companyEmail: company.companyEmail || "",
+        phone: company.phone || "",
+        legalManager: company.legalManager || "",
       });
     }
   }, [company, open]);
@@ -45,14 +45,14 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
     const newErrors: Record<string, string> = {};
 
     if (!/^\d{7,9}$/.test(formData.nit)) newErrors.nit = "El NIT debe tener entre 7 y 9 dígitos.";
-    if (!formData.tipoEmpresa) newErrors.tipoEmpresa = "Selecciona el tipo de empresa.";
-    if (!formData.fechaConstitucion) newErrors.fechaConstitucion = "Ingresa una fecha.";
-    if (new Date(formData.fechaConstitucion) > new Date())
-      newErrors.fechaConstitucion = "La fecha no puede ser futura.";
-    if (!/^[\w.%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(formData.correoEmpresarial))
-      newErrors.correoEmpresarial = "Correo inválido.";
-    if (!/^\d{7,10}$/.test(formData.telefono)) newErrors.telefono = "Teléfono inválido.";
-    if (!formData.representanteLegal) newErrors.representanteLegal = "Campo requerido.";
+    if (!formData.companyType) newErrors.companyType = "Selecciona el tipo de empresa.";
+    if (!formData.constitutionDate) newErrors.constitutionDate = "Ingresa una fecha.";
+    if (new Date(formData.constitutionDate) > new Date())
+      newErrors.constitutionDate = "La fecha no puede ser futura.";
+    if (!/^[\w.%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(formData.companyEmail))
+      newErrors.companyEmail = "Correo inválido.";
+    if (!/^\d{7,10}$/.test(formData.phone)) newErrors.phone = "Teléfono inválido.";
+    if (!formData.legalManager) newErrors.legalManager = "Campo requerido.";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -95,11 +95,11 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
           </div>
 
           <div>
-            <Label htmlFor="tipoEmpresa">Tipo de empresa</Label>
+            <Label htmlFor="companyType">Tipo de empresa</Label>
             <select
-              id="tipoEmpresa"
-              name="tipoEmpresa"
-              value={formData.tipoEmpresa}
+              id="companyType"
+              name="companyType"
+              value={formData.companyType}
               onChange={handleChange}
               className="border border-input bg-background rounded-md p-2 w-full"
             >
@@ -109,31 +109,31 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
               <option value="SA">S.A.</option>
               <option value="ESAL">E.S.A.L.</option>
             </select>
-            {errors.tipoEmpresa && <p className="text-red-500 text-xs mt-1">{errors.tipoEmpresa}</p>}
+            {errors.companyType && <p className="text-red-500 text-xs mt-1">{errors.companyType}</p>}
           </div>
 
           <div>
-            <Label htmlFor="fechaConstitucion">Fecha de constitución</Label>
-            <Input id="fechaConstitucion" name="fechaConstitucion" type="date" value={formData.fechaConstitucion} onChange={handleChange} />
-            {errors.fechaConstitucion && <p className="text-red-500 text-xs mt-1">{errors.fechaConstitucion}</p>}
+            <Label htmlFor="constitutionDate">Fecha de constitución</Label>
+            <Input id="constitutionDate" name="constitutionDate" type="date" value={formData.constitutionDate} onChange={handleChange} />
+            {errors.constitutionDate && <p className="text-red-500 text-xs mt-1">{errors.constitutionDate}</p>}
           </div>
 
           <div>
-            <Label htmlFor="correoEmpresarial">Correo empresarial</Label>
-            <Input id="correoEmpresarial" name="correoEmpresarial" type="email" value={formData.correoEmpresarial} onChange={handleChange} placeholder="empresa@correo.com" />
-            {errors.correoEmpresarial && <p className="text-red-500 text-xs mt-1">{errors.correoEmpresarial}</p>}
+            <Label htmlFor="companyEmail">Correo empresarial</Label>
+            <Input id="companyEmail" name="companyEmail" type="email" value={formData.companyEmail} onChange={handleChange} placeholder="empresa@correo.com" />
+            {errors.companyEmail && <p className="text-red-500 text-xs mt-1">{errors.companyEmail}</p>}
           </div>
 
           <div>
-            <Label htmlFor="telefono">Teléfono</Label>
-            <Input id="telefono" name="telefono" type="tel" value={formData.telefono} onChange={handleChange} placeholder="Ej. 3101234567" />
-            {errors.telefono && <p className="text-red-500 text-xs mt-1">{errors.telefono}</p>}
+            <Label htmlFor="phone">Teléfono</Label>
+            <Input id="phone" name="phone" type="tel" value={formData.phone} onChange={handleChange} placeholder="Ej. 3101234567" />
+            {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
           </div>
 
           <div>
-            <Label htmlFor="representanteLegal">Representante legal</Label>
-            <Input id="representanteLegal" name="representanteLegal" value={formData.representanteLegal} onChange={handleChange} placeholder="Nombre completo" />
-            {errors.representanteLegal && <p className="text-red-500 text-xs mt-1">{errors.representanteLegal}</p>}
+            <Label htmlFor="legalManager">Representante legal</Label>
+            <Input id="legalManager" name="legalManager" value={formData.legalManager} onChange={handleChange} placeholder="Nombre completo" />
+            {errors.legalManager && <p className="text-red-500 text-xs mt-1">{errors.legalManager}</p>}
           </div>
         </div>
 

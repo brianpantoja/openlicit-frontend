@@ -42,11 +42,11 @@ export default function CompanyRegisterPage() {
     // Sección 1: Información General
     if (
       company.nit &&
-      company.tipoEmpresa &&
-      company.fechaConstitucion &&
-      company.correoEmpresarial &&
-      company.telefono &&
-      company.representanteLegal
+      company.companyType &&
+      company.constitutionDate &&
+      company.companyEmail &&
+      company.phone &&
+      company.legalManager
     ) {
       completedSections++;
     }
@@ -54,10 +54,10 @@ export default function CompanyRegisterPage() {
     // Sección 2: Ubicación
     if (
       company.location &&
-      company.location.departamento &&
-      company.location.municipio &&
-      company.location.minCuantia &&
-      company.location.maxCuantia
+      company.location.department &&
+      company.location.municipality &&
+      company.location.minAmount &&
+      company.location.maxAmount
     ) {
       completedSections++;
     }
@@ -66,8 +66,8 @@ export default function CompanyRegisterPage() {
     if (
       company.documents &&
       (company.documents.rutUrl ||
-        company.documents.camaraComercioUrl ||
-        company.documents.cedulaRepresentanteUrl)
+        company.documents.chamberCommerceUrl ||
+        company.documents.legalManagerUrl)
     ) {
       completedSections++;
     }
@@ -127,26 +127,26 @@ export default function CompanyRegisterPage() {
     switch (sectionId) {
       case "1":
         return company.nit &&
-          company.tipoEmpresa &&
-          company.fechaConstitucion &&
-          company.correoEmpresarial &&
-          company.telefono &&
-          company.representanteLegal
+          company.companyType &&
+          company.constitutionDate &&
+          company.companyEmail &&
+          company.phone &&
+          company.legalManager
           ? "Completado"
           : "Pendiente";
       case "2":
         return company.location &&
-          company.location.departamento &&
-          company.location.municipio &&
-          company.location.minCuantia &&
-          company.location.maxCuantia
+          company.location.department &&
+          company.location.municipality &&
+          company.location.minAmount &&
+          company.location.maxAmount
           ? "Completado"
           : "Pendiente";
       case "3":
         return company.documents &&
           (company.documents.rutUrl ||
-            company.documents.camaraComercioUrl ||
-            company.documents.cedulaRepresentanteUrl)
+            company.documents.chamberCommerceUrl ||
+            company.documents.legalManagerUrl)
           ? "Completado"
           : "Pendiente";
       case "4":

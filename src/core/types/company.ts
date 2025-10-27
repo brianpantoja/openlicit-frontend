@@ -2,11 +2,11 @@
 export interface Company {
   id: string;
   nit?: string;
-  tipoEmpresa?: string;
-  fechaConstitucion?: string;
-  correoEmpresarial?: string;
-  telefono?: string;
-  representanteLegal?: string;
+  companyType?: string;
+  constitutionDate?: string;
+  companyEmail?: string;
+  phone?: string;
+  legalManager?: string;
   status?: 'Pendiente' | 'En progreso' | 'Completado';
   location?: CompanyLocation;
   documents?: CompanyDocuments;
@@ -14,16 +14,16 @@ export interface Company {
 }
 
 export interface CompanyLocation {
-  departamento: string;
-  municipio: string;
-  minCuantia: number;
-  maxCuantia: number;
+  department: string;
+  municipality: string;
+  minAmount: number;
+  maxAmount: number;
 }
 
 export interface CompanyDocuments {
   rutUrl?: string;
-  camaraComercioUrl?: string;
-  cedulaRepresentanteUrl?: string;
+  chamberCommerceUrl?: string;
+  legalManagerUrl?: string;
 }
 
 export interface CompanySector {

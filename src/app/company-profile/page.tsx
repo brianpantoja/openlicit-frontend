@@ -149,11 +149,11 @@ export default function CompanyProfilePage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[
                   { label: "NIT", value: company.nit },
-                  { label: "Tipo de Empresa", value: company.tipoEmpresa },
-                  { label: "Fecha de Constitución", value: formatDate(company.fechaConstitucion) },
-                  { label: "Correo Empresarial", value: company.correoEmpresarial },
-                  { label: "Teléfono", value: company.telefono },
-                  { label: "Representante Legal", value: company.representanteLegal },
+                  { label: "Tipo de Empresa", value: company.companyType },
+                  { label: "Fecha de Constitución", value: formatDate(company.constitutionDate) },
+                  { label: "Correo Empresarial", value: company.companyEmail },
+                  { label: "Teléfono", value: company.phone },
+                  { label: "Representante Legal", value: company.legalManager },
                 ].map((field, index) => (
                   <div key={index} className="space-y-2">
                     <Label className="font-medium text-gray-700 text-sm">{field.label}</Label>
@@ -184,10 +184,10 @@ export default function CompanyProfilePage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {[
-                    { label: "Departamento", value: company.location.departamento },
-                    { label: "Municipio", value: company.location.municipio },
-                    { label: "Cuantía Mínima", value: `$ ${(company.location.minCuantia || 0).toLocaleString()}` },
-                    { label: "Cuantía Máxima", value: `$ ${(company.location.maxCuantia || 0).toLocaleString()}` },
+                    { label: "Departamento", value: company.location.department },
+                    { label: "Municipio", value: company.location.municipality },
+                    { label: "Cuantía Mínima", value: `$ ${(company.location.minAmount || 0).toLocaleString()}` },
+                    { label: "Cuantía Máxima", value: `$ ${(company.location.maxAmount || 0).toLocaleString()}` },
                   ].map((field, index) => (
                     <div key={index} className="space-y-2">
                       <Label className="font-medium text-gray-700 text-sm">{field.label}</Label>
@@ -257,8 +257,8 @@ export default function CompanyProfilePage() {
                   <div className="space-y-3">
                     {[
                       { label: "RUT", completed: !!company.documents.rutUrl },
-                      { label: "Cámara de Comercio", completed: !!company.documents.camaraComercioUrl },
-                      { label: "Cédula Representante", completed: !!company.documents.cedulaRepresentanteUrl },
+                      { label: "Cámara de Comercio", completed: !!company.documents.chamberCommerceUrl },
+                      { label: "Cédula Representante", completed: !!company.documents.legalManagerUrl },
                     ].map((doc, index) => (
                       <div key={index} className="flex items-center justify-between p-3 bg-white rounded border">
                         <div className="flex items-center gap-3">

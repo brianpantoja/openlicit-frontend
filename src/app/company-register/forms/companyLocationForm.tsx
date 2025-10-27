@@ -14,19 +14,19 @@ export default function CompanyLocationForm({ open, onClose }: { open: boolean; 
   const company = useCompanyStore((s) => s.company);
   const updateLocation = useCompanyStore((s) => s.updateLocation);
 
-  const [departamento, setDepartamento] = useState("");
-  const [municipio, setMunicipio] = useState("");
-  const [minCuantia, setMinCuantia] = useState("");
-  const [maxCuantia, setMaxCuantia] = useState("");
+  const [department, setdepartment] = useState("");
+  const [municipality, setmunicipality] = useState("");
+  const [minAmount, setminAmount] = useState("");
+  const [maxAmount, setmaxAmount] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Llenar los campos al abrir
   useEffect(() => {
     if (company && open) {
-      setDepartamento(company.location?.departamento || "");
-      setMunicipio(company.location?.municipio || "");
-      setMinCuantia(company.location?.minCuantia?.toString() || "");
-      setMaxCuantia(company.location?.maxCuantia?.toString() || "");
+      setdepartment(company.location?.department || "");
+      setmunicipality(company.location?.municipality || "");
+      setminAmount(company.location?.minAmount?.toString() || "");
+      setmaxAmount(company.location?.maxAmount?.toString() || "");
     }
   }, [company, open]);
 
@@ -51,10 +51,10 @@ export default function CompanyLocationForm({ open, onClose }: { open: boolean; 
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!departamento) newErrors.departamento = "Selecciona un departamento.";
-    if (!municipio) newErrors.municipio = "Selecciona un municipio.";
-    if (!minCuantia) newErrors.minCuantia = "Ingresa una cuantía mínima.";
-    if (!maxCuantia) newErrors.maxCuantia = "Ingresa una cuantía máxima.";
+    if (!department) newErrors.department = "Selecciona un departamento.";
+    if (!municipality) newErrors.municipality = "Selecciona un municipio.";
+    if (!minAmount) newErrors.minAmount = "Ingresa una cuantía mínima.";
+    if (!maxAmount) newErrors.maxAmount = "Ingresa una cuantía máxima.";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -67,10 +67,10 @@ export default function CompanyLocationForm({ open, onClose }: { open: boolean; 
 
     try {
       await updateLocation({
-        departamento,
-        municipio,
-        minCuantia: parseInt(minCuantia),
-        maxCuantia: parseInt(maxCuantia),
+        department,
+        municipality,
+        minAmount: parseInt(minAmount),
+        maxAmount: parseInt(maxAmount),
       });
       toast.success("Ubicación guardada correctamente ✅");
       onClose();
@@ -88,14 +88,14 @@ export default function CompanyLocationForm({ open, onClose }: { open: boolean; 
         </DialogHeader>
 
         <div className="grid grid-cols-1 gap-4 mt-4">
-          {/* Departamento */}
+          {/* department */}
           <div>
-            <Label htmlFor="departamento">Departamento</Label>
+            <Label htmlFor="department">Departamento</Label>
             <Select
-              value={departamento}
+              value={department}
               onValueChange={(val: string) => {
-                setDepartamento(val);
-                setMunicipio("");
+                setdepartment(val);
+                setmunicipality("");
               }}
             >
               <SelectTrigger>
@@ -109,63 +109,63 @@ export default function CompanyLocationForm({ open, onClose }: { open: boolean; 
                 ))}
               </SelectContent>
             </Select>
-            {errors.departamento && (
-              <p className="text-red-500 text-xs mt-1">{errors.departamento}</p>
+            {errors.department && (
+              <p className="text-red-500 text-xs mt-1">{errors.department}</p>
             )}
           </div>
 
-          {/* Municipio */}
+          {/* municipality */}
           <div>
-            <Label htmlFor="municipio">Municipio</Label>
+            <Label htmlFor="municipality">Municipio</Label>
             <Select
-              value={municipio}
-              onValueChange={setMunicipio}
-              disabled={!departamento}
+              value={municipality}
+              onValueChange={setmunicipality}
+              disabled={!department}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Selecciona un municipio" />
               </SelectTrigger>
               <SelectContent>
-                {departamento &&
-                  colombiaLocations[departamento]?.map((mun) => (
+                {department &&
+                  colombiaLocations[department]?.map((mun) => (
                     <SelectItem key={mun} value={mun}>
                       {mun}
                     </SelectItem>
                   ))}
               </SelectContent>
             </Select>
-            {errors.municipio && (
-              <p className="text-red-500 text-xs mt-1">{errors.municipio}</p>
+            {errors.municipality && (
+              <p className="text-red-500 text-xs mt-1">{errors.municipality}</p>
             )}
           </div>
 
           {/* Cuantías */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="minCuantia">Cuantía mínima (COP)</Label>
+              <Label htmlFor="minAmount">Cuantía mínima (COP)</Label>
               <Input
-                id="minCuantia"
+                id="minAmount"
                 inputMode="numeric"
-                value={formatCurrency(minCuantia)}
-                onChange={(e) => handleCurrencyChange(e, setMinCuantia)}
+                value={formatCurrency(minAmount)}
+                onChange={(e) => handleCurrencyChange(e, setminAmount)}
                 placeholder="$0"
               />
-              {errors.minCuantia && (
-                <p className="text-red-500 text-xs mt-1">{errors.minCuantia}</p>
+              {errors.minAmount && (
+                <p className="text-red-500 text-xs mt-1">{errors.minAmount}</p>
               )}
             </div>
 
             <div>
-              <Label htmlFor="maxCuantia">Cuantía máxima (COP)</Label>
+              <Label htmlFor="maxAmount">Cuantía máxima (COP)</Label>
               <Input
-                id="maxCuantia"
+                id="maxAmount"
                 inputMode="numeric"
-                value={formatCurrency(maxCuantia)}
-                onChange={(e) => handleCurrencyChange(e, setMaxCuantia)}
+                value={formatCurrency(maxAmount)}
+                onChange={(e) => handleCurrencyChange(e, setmaxAmount)}
                 placeholder="$0"
               />
-              {errors.maxCuantia && (
-                <p className="text-red-500 text-xs mt-1">{errors.maxCuantia}</p>
+              {errors.maxAmount && (
+                <p className="text-red-500 text-xs mt-1">{errors.maxAmount}</p>
               )}
             </div>
           </div>
