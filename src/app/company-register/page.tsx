@@ -23,7 +23,7 @@ import {
   getCompanySectionStatus, 
   calculateCompanyProgress,
   isCompanyFullyRegistered 
-} from "@/shared/utils/company-status.utils";
+} from "@/shared/utilities/company-status.utils";
 import { COMPANY_SECTIONS } from "../../shared/constants/sections-form";
 
 export default function CompanyRegisterPage() {
