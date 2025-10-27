@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
@@ -10,8 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/shared/ui/input";
 import { toast } from "sonner";
 import { useCompanyStore } from "@/storage/use-company-store";
-import { colombiaLocations } from "@/shared/lib/colombia-locations";
-import { companyLocationSchema, CompanyLocationFormData, validateCurrency } from "@/schemas/company-schemas";
+import { useColombiaLocations } from "@/shared/hooks/use-colombia-locations";
+import { companyLocationSchema, CompanyLocationFormData } from "@/schemas/company-schemas";
 
 interface CompanyLocationFormProps {
   open: boolean;
@@ -21,6 +21,8 @@ interface CompanyLocationFormProps {
 export default function CompanyLocationForm({ open, onClose }: CompanyLocationFormProps) {
   const company = useCompanyStore((s) => s.company);
   const updateLocation = useCompanyStore((s) => s.updateLocation);
+  const { departments, getMunicipalitiesByDepartment, loading } = useColombiaLocations();
+  const [municipalities, setMunicipalities] = useState<string[]>([]);
 
   const {
     register,
@@ -41,17 +43,43 @@ export default function CompanyLocationForm({ open, onClose }: CompanyLocationFo
 
   const watchedDepartment = watch("department");
 
-  // Llenar los campos al abrir
+  // SOLUCIÓN SIMPLE: Cargar municipios solo cuando el diálogo se abre o cambia el departamento
   useEffect(() => {
-    if (company && open) {
-      setValue("department", company.location?.department || "");
-      setValue("municipality", company.location?.municipality || "");
-      setValue("minAmount", company.location?.minAmount || 0);
-      setValue("maxAmount", company.location?.maxAmount || 0);
-    } else if (!open) {
-      reset();
+    if (!open) return;
+
+    const loadData = async () => {
+      // Si hay company, establecer valores iniciales
+      if (company?.location) {
+        setValue("department", company.location.department || "");
+        setValue("municipality", company.location.municipality || "");
+        setValue("minAmount", company.location.minAmount || 0);
+        setValue("maxAmount", company.location.maxAmount || 0);
+
+        // Cargar municipios del departamento de la company
+        if (company.location.department) {
+          const munics = await getMunicipalitiesByDepartment(company.location.department);
+          setMunicipalities(munics);
+        }
+      }
+    };
+
+    loadData();
+  }, [open]); // SOLO dependencia de 'open'
+
+  // Cargar municipios cuando el usuario cambia el departamento
+  useEffect(() => {
+    if (!watchedDepartment) {
+      setMunicipalities([]);
+      return;
     }
-  }, [company, open, setValue, reset]);
+
+    const loadMunicipalities = async () => {
+      const munics = await getMunicipalitiesByDepartment(watchedDepartment);
+      setMunicipalities(munics);
+    };
+
+    loadMunicipalities();
+  }, [watchedDepartment]); // SOLO dependencia de watchedDepartment
 
   const formatCurrency = (value: number) => {
     if (!value) return "";
@@ -81,7 +109,13 @@ export default function CompanyLocationForm({ open, onClose }: CompanyLocationFo
 
   const handleClose = () => {
     reset();
+    setMunicipalities([]);
     onClose();
+  };
+
+  const handleDepartmentChange = (value: string) => {
+    setValue("department", value);
+    setValue("municipality", "");
   };
 
   return (
@@ -97,16 +131,14 @@ export default function CompanyLocationForm({ open, onClose }: CompanyLocationFo
             <Label htmlFor="department">Departamento</Label>
             <Select
               value={watchedDepartment}
-              onValueChange={(value: string) => {
-                setValue("department", value);
-                setValue("municipality", ""); // Reset municipio al cambiar departamento
-              }}
+              onValueChange={handleDepartmentChange}
+              disabled={loading}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Selecciona un departamento" />
               </SelectTrigger>
               <SelectContent>
-                {Object.keys(colombiaLocations).map((dep) => (
+                {departments.map((dep) => (
                   <SelectItem key={dep} value={dep}>
                     {dep}
                   </SelectItem>
@@ -134,12 +166,11 @@ export default function CompanyLocationForm({ open, onClose }: CompanyLocationFo
                 <SelectValue placeholder="Selecciona un municipio" />
               </SelectTrigger>
               <SelectContent>
-                {watchedDepartment &&
-                  colombiaLocations[watchedDepartment]?.map((mun) => (
-                    <SelectItem key={mun} value={mun}>
-                      {mun}
-                    </SelectItem>
-                  ))}
+                {municipalities.map((mun) => (
+                  <SelectItem key={mun} value={mun}>
+                    {mun}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <input

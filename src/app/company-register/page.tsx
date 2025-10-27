@@ -19,6 +19,11 @@ import CompanyLocationForm from "./forms/company-location";
 import CompanyDocumentsForm from "./forms/company-documents";
 import CompanySectorsForm from "./forms/company-sectors";
 import { ROUTES } from '@/shared/constants/routes';
+import { 
+  getCompanySectionStatus, 
+  calculateCompanyProgress,
+  isCompanyFullyRegistered 
+} from "@/shared/utils/company-status.utils";
 
 export default function CompanyRegisterPage() {
   const { company, loadCompany, isLoading } = useCompanyStore();
@@ -30,54 +35,10 @@ export default function CompanyRegisterPage() {
     loadCompany();
   }, [loadCompany]);
 
-  // Calcular progreso total
+  // Calcular progreso total usando la utility
   useEffect(() => {
-    if (!company) {
-      setProgress(0);
-      return;
-    }
-    <Link href={ROUTES.DASHBOARD}></Link>
-    let completedSections = 0;
-
-    // Sección 1: Información General
-    if (
-      company.nit &&
-      company.companyType &&
-      company.constitutionDate &&
-      company.companyEmail &&
-      company.phone &&
-      company.legalManager
-    ) {
-      completedSections++;
-    }
-
-    // Sección 2: Ubicación
-    if (
-      company.location &&
-      company.location.department &&
-      company.location.municipality &&
-      company.location.minAmount &&
-      company.location.maxAmount
-    ) {
-      completedSections++;
-    }
-
-    // Sección 3: Documentos
-    if (
-      company.documents &&
-      (company.documents.rutUrl ||
-        company.documents.chamberCommerceUrl ||
-        company.documents.legalManagerUrl)
-    ) {
-      completedSections++;
-    }
-
-    // Sección 4: Sectores
-    if (company.sectors && company.sectors.length > 0) {
-      completedSections++;
-    }
-
-    setProgress((completedSections / 4) * 100);
+    const calculatedProgress = calculateCompanyProgress(company);
+    setProgress(calculatedProgress);
   }, [company]);
 
   const openById = (id: string) => setOpenForm(id);
@@ -121,41 +82,9 @@ export default function CompanyRegisterPage() {
     },
   ];
 
-  const getStatus = (sectionId: string): "Pendiente" | "Completado" => {
-    if (!company) return "Pendiente";
-
-    switch (sectionId) {
-      case "1":
-        return company.nit &&
-          company.companyType &&
-          company.constitutionDate &&
-          company.companyEmail &&
-          company.phone &&
-          company.legalManager
-          ? "Completado"
-          : "Pendiente";
-      case "2":
-        return company.location &&
-          company.location.department &&
-          company.location.municipality &&
-          company.location.minAmount &&
-          company.location.maxAmount
-          ? "Completado"
-          : "Pendiente";
-      case "3":
-        return company.documents &&
-          (company.documents.rutUrl ||
-            company.documents.chamberCommerceUrl ||
-            company.documents.legalManagerUrl)
-          ? "Completado"
-          : "Pendiente";
-      case "4":
-        return company.sectors && company.sectors.length > 0
-          ? "Completado"
-          : "Pendiente";
-      default:
-        return "Pendiente";
-    }
+  // Usar la utility function importada
+  const getStatus = (sectionId: string) => {
+    return getCompanySectionStatus(company, sectionId);
   };
 
   const statusColor = (status: string) =>
@@ -248,7 +177,7 @@ export default function CompanyRegisterPage() {
 
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Alert para empresa no creada - Manteniendo tu estilo */}
+        {/* Alert para empresa no creada */}
         {!company?.id || company.id.includes("temp-id") ? (
           <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-3">
             <AlertCircle className="h-5 w-5 text-blue-600" />
@@ -269,7 +198,7 @@ export default function CompanyRegisterPage() {
           </div>
         )}
 
-        {/* Grid de Secciones - Manteniendo tu estructura original de bloques */}
+        {/* Grid de Secciones */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {sections.map((section) => {
             const status = getStatus(section.id);
