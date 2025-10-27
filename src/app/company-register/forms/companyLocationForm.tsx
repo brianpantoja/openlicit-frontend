@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
@@ -9,69 +11,66 @@ import { Input } from "@/shared/ui/input";
 import { toast } from "sonner";
 import { useCompanyStore } from "@/storage/useCompanyStore";
 import { colombiaLocations } from "@/shared/lib/colombiaLocations";
+import { companyLocationSchema, CompanyLocationFormData, validateCurrency } from "@/schemas/company-schemas";
 
-export default function CompanyLocationForm({ open, onClose }: { open: boolean; onClose: () => void }) {
+interface CompanyLocationFormProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export default function CompanyLocationForm({ open, onClose }: CompanyLocationFormProps) {
   const company = useCompanyStore((s) => s.company);
   const updateLocation = useCompanyStore((s) => s.updateLocation);
 
-  const [department, setdepartment] = useState("");
-  const [municipality, setmunicipality] = useState("");
-  const [minAmount, setminAmount] = useState("");
-  const [maxAmount, setmaxAmount] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+    setValue,
+    watch
+  } = useForm<CompanyLocationFormData>({
+    resolver: zodResolver(companyLocationSchema),
+    defaultValues: {
+      department: "",
+      municipality: "",
+      minAmount: 0,
+      maxAmount: 0,
+    }
+  });
+
+  const watchedDepartment = watch("department");
 
   // Llenar los campos al abrir
   useEffect(() => {
     if (company && open) {
-      setdepartment(company.location?.department || "");
-      setmunicipality(company.location?.municipality || "");
-      setminAmount(company.location?.minAmount?.toString() || "");
-      setmaxAmount(company.location?.maxAmount?.toString() || "");
+      setValue("department", company.location?.department || "");
+      setValue("municipality", company.location?.municipality || "");
+      setValue("minAmount", company.location?.minAmount || 0);
+      setValue("maxAmount", company.location?.maxAmount || 0);
+    } else if (!open) {
+      reset();
     }
-  }, [company, open]);
+  }, [company, open, setValue, reset]);
 
-  const formatCurrency = (value: string) => {
+  const formatCurrency = (value: number) => {
     if (!value) return "";
-    const numeric = parseInt(value.replace(/\D/g, ""));
-    if (isNaN(numeric)) return "";
     return new Intl.NumberFormat("es-CO", {
       style: "currency",
       currency: "COP",
       maximumFractionDigits: 0,
-    }).format(numeric);
+    }).format(value);
   };
 
-  const handleCurrencyChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    setter: (v: string) => void
-  ) => {
-    const raw = e.target.value.replace(/[^\d]/g, "");
-    setter(raw);
+  const handleCurrencyInput = (e: React.ChangeEvent<HTMLInputElement>, field: "minAmount" | "maxAmount") => {
+    const rawValue = e.target.value.replace(/[^\d]/g, "");
+    const numericValue = rawValue ? parseInt(rawValue) : 0;
+    setValue(field, numericValue);
   };
 
-  const validate = () => {
-    const newErrors: Record<string, string> = {};
-    if (!department) newErrors.department = "Selecciona un departamento.";
-    if (!municipality) newErrors.municipality = "Selecciona un municipio.";
-    if (!minAmount) newErrors.minAmount = "Ingresa una cuantía mínima.";
-    if (!maxAmount) newErrors.maxAmount = "Ingresa una cuantía máxima.";
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSave = async () => {
-    if (!validate()) {
-      toast.warning("Por favor completa los campos requeridos ⚠️");
-      return;
-    }
-
+  const onSubmit = async (data: CompanyLocationFormData) => {
     try {
-      await updateLocation({
-        department,
-        municipality,
-        minAmount: parseInt(minAmount),
-        maxAmount: parseInt(maxAmount),
-      });
+      await updateLocation(data);
       toast.success("Ubicación guardada correctamente ✅");
       onClose();
     } catch (error) {
@@ -80,22 +79,27 @@ export default function CompanyLocationForm({ open, onClose }: { open: boolean; 
     }
   };
 
+  const handleClose = () => {
+    reset();
+    onClose();
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Ubicación y Ámbito</DialogTitle>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 gap-4 mt-4">
-          {/* department */}
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-4">
+          {/* Departamento */}
           <div>
             <Label htmlFor="department">Departamento</Label>
             <Select
-              value={department}
-              onValueChange={(val: string) => {
-                setdepartment(val);
-                setmunicipality("");
+              value={watchedDepartment}
+              onValueChange={(value: string) => {
+                setValue("department", value);
+                setValue("municipality", ""); // Reset municipio al cambiar departamento
               }}
             >
               <SelectTrigger>
@@ -109,33 +113,41 @@ export default function CompanyLocationForm({ open, onClose }: { open: boolean; 
                 ))}
               </SelectContent>
             </Select>
+            <input
+              type="hidden"
+              {...register("department")}
+            />
             {errors.department && (
-              <p className="text-red-500 text-xs mt-1">{errors.department}</p>
+              <p className="text-red-500 text-xs mt-1">{errors.department.message}</p>
             )}
           </div>
 
-          {/* municipality */}
+          {/* Municipio */}
           <div>
             <Label htmlFor="municipality">Municipio</Label>
             <Select
-              value={municipality}
-              onValueChange={setmunicipality}
-              disabled={!department}
+              value={watch("municipality")}
+              onValueChange={(value: string) => setValue("municipality", value)}
+              disabled={!watchedDepartment}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Selecciona un municipio" />
               </SelectTrigger>
               <SelectContent>
-                {department &&
-                  colombiaLocations[department]?.map((mun) => (
+                {watchedDepartment &&
+                  colombiaLocations[watchedDepartment]?.map((mun) => (
                     <SelectItem key={mun} value={mun}>
                       {mun}
                     </SelectItem>
                   ))}
               </SelectContent>
             </Select>
+            <input
+              type="hidden"
+              {...register("municipality")}
+            />
             {errors.municipality && (
-              <p className="text-red-500 text-xs mt-1">{errors.municipality}</p>
+              <p className="text-red-500 text-xs mt-1">{errors.municipality.message}</p>
             )}
           </div>
 
@@ -146,12 +158,12 @@ export default function CompanyLocationForm({ open, onClose }: { open: boolean; 
               <Input
                 id="minAmount"
                 inputMode="numeric"
-                value={formatCurrency(minAmount)}
-                onChange={(e) => handleCurrencyChange(e, setminAmount)}
+                value={formatCurrency(watch("minAmount"))}
+                onChange={(e) => handleCurrencyInput(e, "minAmount")}
                 placeholder="$0"
               />
               {errors.minAmount && (
-                <p className="text-red-500 text-xs mt-1">{errors.minAmount}</p>
+                <p className="text-red-500 text-xs mt-1">{errors.minAmount.message}</p>
               )}
             </div>
 
@@ -160,20 +172,22 @@ export default function CompanyLocationForm({ open, onClose }: { open: boolean; 
               <Input
                 id="maxAmount"
                 inputMode="numeric"
-                value={formatCurrency(maxAmount)}
-                onChange={(e) => handleCurrencyChange(e, setmaxAmount)}
+                value={formatCurrency(watch("maxAmount"))}
+                onChange={(e) => handleCurrencyInput(e, "maxAmount")}
                 placeholder="$0"
               />
               {errors.maxAmount && (
-                <p className="text-red-500 text-xs mt-1">{errors.maxAmount}</p>
+                <p className="text-red-500 text-xs mt-1">{errors.maxAmount.message}</p>
               )}
             </div>
           </div>
 
           <div className="flex justify-end mt-6">
-            <Button onClick={handleSave}>Guardar</Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Guardando..." : "Guardar"}
+            </Button>
           </div>
-        </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
