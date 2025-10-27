@@ -6,7 +6,7 @@ import { Bell, UserCircle, Menu, Search, Building } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/shared/ui/sheet";
-import { DASHBOARD_LINKS } from "@/shared/constants/dashboardLinks";
+import { DASHBOARD_LINKS } from "@/shared/constants/dashboard-links";
 import { LogoutUseCase } from "@/core/usecases/logout.usecase";
 import { useAuthStore } from "@/storage/auth.store";
 

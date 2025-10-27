@@ -13,11 +13,11 @@ import {
   Building,
   AlertCircle,
 } from "lucide-react";
-import { useCompanyStore } from "@/storage/useCompanyStore";
-import CompanyInfoForm from "./forms/CompanyInfoForm";
-import CompanyLocationForm from "./forms/companyLocationForm";
-import CompanyDocumentsForm from "./forms/companyDocumentsForm";
-import CompanySectorsForm from "./forms/companySectorsForm";
+import { useCompanyStore } from "@/storage/use-company-store";
+import CompanyInfoForm from "./forms/company-info";
+import CompanyLocationForm from "./forms/company-location";
+import CompanyDocumentsForm from "./forms/company-documents";
+import CompanySectorsForm from "./forms/company-sectors";
 import { ROUTES } from '@/shared/constants/routes';
 
 export default function CompanyRegisterPage() {

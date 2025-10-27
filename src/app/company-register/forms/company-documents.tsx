@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
 import { Input } from "@/shared/ui/input";
 import { toast } from "sonner";
-import { useCompanyStore } from "@/storage/useCompanyStore";
+import { useCompanyStore } from "@/storage/use-company-store";
 import { companyDocumentsSchema, CompanyDocumentsFormData } from "@/schemas/company-schemas";
 
 interface CompanyDocumentsFormProps {

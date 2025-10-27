@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/shared/ui/button';
-import { DASHBOARD_LINKS } from '@/shared/constants/dashboardLinks';
+import { DASHBOARD_LINKS } from '@/shared/constants/dashboard-links';
 import { useAuthStore } from '@/storage/auth.store';
 import { LogoutUseCase } from '@/core/usecases/logout.usecase';
 import { useRouter } from 'next/navigation';

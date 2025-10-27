@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import * as z from 'zod';
 import { RegisterUseCase } from '@/core/usecases/register.usecase';
-import { FetchUserUseCase } from '@/core/usecases/fetchUser.usecase'; 
+import { FetchUserUseCase } from '@/core/usecases/fetch-user.usecase'; 
 import { useAuthStore } from '@/storage/auth.store';
 
 // UI

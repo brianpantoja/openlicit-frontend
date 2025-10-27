@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { LoginUseCase } from '@/core/usecases/login.usecase';
 import { LogoutUseCase } from '@/core/usecases/logout.usecase';
-import { FetchUserUseCase } from '@/core/usecases/fetchUser.usecase';
+import { FetchUserUseCase } from '@/core/usecases/fetch-user.usecase';
 import { RegisterUseCase } from '@/core/usecases/register.usecase';
 import type { User } from '@/core/types/user';
 

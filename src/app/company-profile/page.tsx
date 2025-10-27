@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Building } from "lucide-react";
 
-import { useCompanyStore } from "@/storage/useCompanyStore";
+import { useCompanyStore } from "@/storage/use-company-store";
 import { useAuthStore } from "@/storage/auth.store";
 
 import { Card, CardContent } from "@/shared/ui/card";

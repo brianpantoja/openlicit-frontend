@@ -6,8 +6,8 @@ import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
 import { ChevronDown, ChevronRight, Check } from "lucide-react";
 import { toast } from "sonner";
-import { useCompanyStore } from "@/storage/useCompanyStore";
-import { ciiuTree } from "@/shared/lib/ciiuTree";
+import { useCompanyStore } from "@/storage/use-company-store";
+import { ciiuTree } from "@/shared/lib/ciiu-tree";
 
 interface CompanySectorsFormProps {
   open: boolean;

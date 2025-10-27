@@ -6,7 +6,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { toast } from "sonner";
-import { useCompanyStore } from "@/storage/useCompanyStore";
+import { useCompanyStore } from "@/storage/use-company-store";
 
 interface CompanyInfoFormProps {
   open: boolean;

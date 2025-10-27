@@ -9,8 +9,8 @@ import { Label } from "@/shared/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { Input } from "@/shared/ui/input";
 import { toast } from "sonner";
-import { useCompanyStore } from "@/storage/useCompanyStore";
-import { colombiaLocations } from "@/shared/lib/colombiaLocations";
+import { useCompanyStore } from "@/storage/use-company-store";
+import { colombiaLocations } from "@/shared/lib/colombia-locations";
 import { companyLocationSchema, CompanyLocationFormData, validateCurrency } from "@/schemas/company-schemas";
 
 interface CompanyLocationFormProps {
