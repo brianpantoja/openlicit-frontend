@@ -24,6 +24,7 @@ import {
   calculateCompanyProgress,
   isCompanyFullyRegistered 
 } from "@/shared/utils/company-status.utils";
+import { COMPANY_SECTIONS } from "../../shared/constants/sections-form";
 
 export default function CompanyRegisterPage() {
   const { company, loadCompany, isLoading } = useCompanyStore();
@@ -43,44 +44,6 @@ export default function CompanyRegisterPage() {
 
   const openById = (id: string) => setOpenForm(id);
   const closeForm = () => setOpenForm(null);
-
-  const sections = [
-    {
-      id: "1",
-      title: "Información General",
-      description: "Datos básicos de tu empresa",
-      icon: Building,
-      fields: [
-        "NIT",
-        "Tipo de empresa",
-        "Fecha constitución",
-        "Correo",
-        "Teléfono",
-        "Representante legal",
-      ],
-    },
-    {
-      id: "2",
-      title: "Ubicación y Ámbito",
-      description: "Ubicación y rangos de contratación",
-      icon: MapPin,
-      fields: ["Departamento", "Municipio", "Cuantía mínima", "Cuantía máxima"],
-    },
-    {
-      id: "3",
-      title: "Documentos Legales",
-      description: "Documentos requeridos",
-      icon: FileText,
-      fields: ["RUT", "Cámara de comercio", "Cédula representante"],
-    },
-    {
-      id: "4",
-      title: "Sectores Económicos",
-      description: "Actividades de tu empresa",
-      icon: CheckCircle,
-      fields: ["Sectores CIIU"],
-    },
-  ];
 
   // Usar la utility function importada
   const getStatus = (sectionId: string) => {
@@ -200,7 +163,7 @@ export default function CompanyRegisterPage() {
 
         {/* Grid de Secciones */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {sections.map((section) => {
+          {COMPANY_SECTIONS.map((section) => {
             const status = getStatus(section.id);
             const IconComponent = section.icon;
 
@@ -284,7 +247,7 @@ export default function CompanyRegisterPage() {
         </div>
 
         {/* Renderizar formularios modales */}
-        {sections.map((section) => (
+        {COMPANY_SECTIONS.map((section) => (
           <div key={section.id}>{renderForm(section.id)}</div>
         ))}
       </div>
