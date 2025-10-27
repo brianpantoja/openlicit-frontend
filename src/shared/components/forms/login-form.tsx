@@ -1,32 +1,30 @@
-'use client';
+// src/shared/components/forms/login-form.tsx
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useForm, FormProvider } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { Loader2 } from 'lucide-react';
-import { LoginUseCase } from '@/core/usecases/login.usecase';
-import { useAuthStore } from '@/storage/auth.store';
-
-// UI
-import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
-import { Card, CardContent } from '@/shared/ui/card';
-import Link from 'next/link';
+import { useRouter } from "next/navigation";
+import { useForm, FormProvider } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Card, CardContent } from "@/shared/ui/card";
+import Link from "next/link";
+import { useLoginMutation } from "@/shared/hooks/use-login-mutation";
 
 // ------------------- SCHEMA -------------------
 const loginSchema = z.object({
-  email: z.string().min(1, 'El correo es obligatorio').email('Correo inválido'),
-  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
+  email: z.string().min(1, "El correo es obligatorio").email("Correo inválido"),
+  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export const LoginForm = () => {
   const router = useRouter();
-  const [error, setError] = useState('');
-  const { setUser } = useAuthStore();
+  
+  // Usar la mutación de React Query
+  const loginMutation = useLoginMutation();
 
   const methods = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -36,21 +34,16 @@ export const LoginForm = () => {
   const { errors, isSubmitting } = formState;
 
   const onSubmit = async (data: LoginFormData) => {
-    setError('');
-    try {
-      // Ejecutar login
-      const user = await LoginUseCase.execute(data.email, data.password);
-      setUser(user);
-
-      // ----------------------------
-      // Redirección: siempre al dashboard si hay empresa
-      // ----------------------------
-      router.push('/dashboard');
-
-    } catch (err: any) {
-      setError(err.message || 'Error al iniciar sesión');
-    }
+    // React Query maneja el loading y error automáticamente
+    loginMutation.mutate({
+      email: data.email,
+      password: data.password
+    });
   };
+
+  // Derivar estados desde la mutación
+  const isLoading = loginMutation.isPending;
+  const error = loginMutation.error?.message || '';
 
   return (
     <FormProvider {...methods}>
@@ -76,7 +69,7 @@ export const LoginForm = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Correo electrónico
                   </label>
-                  <Input placeholder="Correo" {...register('email')} />
+                  <Input placeholder="Correo" {...register("email")} />
                   {errors.email && (
                     <p className="text-red-500 text-sm mt-1">
                       {errors.email.message}
@@ -91,7 +84,7 @@ export const LoginForm = () => {
                   <Input
                     type="password"
                     placeholder="Contraseña"
-                    {...register('password')}
+                    {...register("password")}
                   />
                   {errors.password && (
                     <p className="text-red-500 text-sm mt-1">
@@ -107,16 +100,23 @@ export const LoginForm = () => {
                 <Button
                   type="submit"
                   className="w-full bg-[#014452] hover:bg-[#03636a] text-white flex items-center justify-center gap-2 transition-all duration-200"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isLoading}
                 >
-                  {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión'}
+                  {(isSubmitting || isLoading) && (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  )}
+                  {isSubmitting || isLoading
+                    ? "Iniciando sesión..."
+                    : "Iniciar sesión"}
                 </Button>
               </form>
 
               <p className="text-sm text-center text-gray-600 mt-6">
-                ¿No tienes cuenta?{' '}
-                <Link href="/register" className="text-[#014452] hover:underline">
+                ¿No tienes cuenta?{" "}
+                <Link
+                  href="/register"
+                  className="text-[#014452] hover:underline"
+                >
                   Regístrate
                 </Link>
               </p>

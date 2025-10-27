@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import * as z from 'zod';
 import { RegisterUseCase } from '@/core/usecases/register.usecase';
+import { FetchUserUseCase } from '@/core/usecases/fetch-user.usecase'; 
 import { useAuthStore } from '@/storage/auth.store';
 
 // UI
@@ -49,12 +50,13 @@ export const RegisterForm = () => {
   const onSubmit = async (data: RegisterFormData) => {
     setError('');
     try {
-      const user = await RegisterUseCase.execute({
+      await RegisterUseCase.execute({
         name: data.name,
         email: data.email,
         password: data.password,
         phone: data.phone,
       });
+      const user = await FetchUserUseCase.execute();
       setUser(user);
       router.push('/company-register');
     } catch (err: any) {
@@ -148,7 +150,7 @@ export const RegisterForm = () => {
                 className="w-full bg-[#014452] hover:bg-[#03636a] text-white flex items-center justify-center gap-2"
                 disabled={isSubmitting}
               >
-                {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                {isSubmitting && <Loader2 className="w-4 h-4 animate-spin-slow" />}
                 {isSubmitting ? 'Registrando...' : 'Registrarse'}
               </Button>
             </form>

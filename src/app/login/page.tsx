@@ -1,6 +1,6 @@
 'use client';
 
-import { LoginForm } from '@/shared/components/forms/loginForm';
+import { LoginForm } from '@/shared/components/forms/login-form';
 
 export default function LoginPage() {
   return (

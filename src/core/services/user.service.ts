@@ -1,56 +1,17 @@
 // src/core/services/user.service.ts
-
-const API_URL = 'http://localhost:3001'; // ✅ URL base del backend NestJS
+import { api } from '@/core/api/axios';
+import { User } from '@/core/types/user';
 
 export const UserService = {
-  async loginUser(email: string, password: string) {
-    const res = await fetch(`${API_URL}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-      credentials: 'include', // 🔥 necesario si usas cookies
-    });
-
-    if (!res.ok) throw new Error('Error en el inicio de sesión');
-    return res.json();
+  // 🔹 Perfil completo del usuario logueado
+  async getProfile(): Promise<User> {
+    const res = await api.get('/users/me', { withCredentials: true });
+    return res.data;
   },
 
-  async logoutUser() {
-    const res = await fetch(`${API_URL}/auth/logout`, {
-      method: 'POST',
-      credentials: 'include',
-    });
-
-    if (!res.ok) throw new Error('Error al cerrar sesión');
-  },
-
-  async fetchCurrentUser() {
-    const res = await fetch(`${API_URL}/auth/me`, {
-      credentials: 'include',
-    });
-
-    if (!res.ok) throw new Error('No autenticado');
-    return res.json();
-  },
-
-  async getDashboardData() {
-    const res = await fetch(`${API_URL}/dashboard`, {
-      credentials: 'include',
-    });
-
-    if (!res.ok) throw new Error('Error al cargar datos del dashboard');
-    return res.json();
-  },
-
-  async registerUser(data: { name: string; email: string; password: string; phone?: string }) {
-    const res = await fetch(`${API_URL}/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-      credentials: 'include',
-    });
-
-    if (!res.ok) throw new Error('Error en el registro');
-    return res.json();
+  // (Opcional) actualizar perfil si tienes ese endpoint
+  async updateProfile(data: Partial<User>): Promise<User> {
+    const res = await api.put('/users/profile', data, { withCredentials: true });
+    return res.data;
   },
 };

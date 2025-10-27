@@ -1,20 +1,33 @@
 // src/core/types/company.ts
 export interface Company {
-  id?: number; // 🔹 Agregado para identificar la empresa
+  id: string;
   nit?: string;
-  status: 'activa' | 'inactiva' | 'suspendida' | 'liquidada' | 'apertura';
-  name: string;
-  razonSocial: string;
-  tipoDocumento: 'NIT' | 'Cédula de Ciudadanía' | 'Cédula de Extranjería' | 'Pasaporte';
-  numeroDocumento: string;
-  digitoVerificacion?: string | null;
-  documentoCompleto?: string;
-  city: string;
+  companyType?: string;
+  constitutionDate?: string;
+  companyEmail?: string;
+  phone?: string;
+  legalManager?: string;
+  status?: 'Pendiente' | 'En progreso' | 'Completado';
+  location?: CompanyLocation;
+  documents?: CompanyDocuments;
+  sectors?: CompanySector[];
+}
+
+export interface CompanyLocation {
+  department: string;
   municipality: string;
-  tipoEmpresa: 'persona natural' | 's.a.s' | 's.a' | 's.r.l';
+  minAmount: number;
+  maxAmount: number;
+}
+
+export interface CompanyDocuments {
+  rutUrl?: string;
+  chamberCommerceUrl?: string;
+  legalManagerUrl?: string;
+}
+
+export interface CompanySector {
   sector: string;
-  sectorOtro?: string;
-  fechaConstitucion: Date;
-  minContractValue: number;
-  maxContractValue: number;
+  subsector?: string;
+  actividad?: string;
 }

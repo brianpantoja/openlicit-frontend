@@ -1,19 +1,18 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { useForm, SubmitHandler, FormProvider, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { z } from "zod";
+import Link from "next/link";
+import { ArrowLeft, Building } from "lucide-react";
 
-import DashboardLayout from "@/app/dashboard/layout";
-import { useCompanyRegisterStore } from "@/storage/companyRegister.store";
-import { GetCompanyUseCase, UpdateCompanyUseCase } from "@/core/usecases/company.usecase";
+import { useCompanyStore } from "@/storage/use-company-store";
+import { useAuthStore } from "@/storage/auth.store";
 
 import { Card, CardContent } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
+import { ROUTES } from '@/shared/constants/routes';
 
 // ----------------------
 // Helper fechas
@@ -24,263 +23,268 @@ const formatDate = (d?: string | Date | null) => {
   return isNaN(dateObj.getTime()) ? "-" : dateObj.toLocaleDateString();
 };
 
-// ----------------------
-// Schema para montos
-// ----------------------
-const amountsSchema = z
-  .object({
-    minContractValue: z.coerce.number().min(0, "El valor mínimo no puede ser negativo"),
-    maxContractValue: z.coerce.number().min(0, "El valor máximo no puede ser negativo"),
-  })
-  .refine((data) => data.maxContractValue >= data.minContractValue, {
-    message: "El máximo no puede ser menor al mínimo",
-    path: ["maxContractValue"],
-  });
-
-type AmountsFormData = z.infer<typeof amountsSchema>;
-
 export default function CompanyProfilePage() {
   const router = useRouter();
-  const { data, setData } = useCompanyRegisterStore();
+  const { user } = useAuthStore();
+  const { company, loadCompany, isLoading } = useCompanyStore();
   const [loading, setLoading] = useState(true);
-  const [isEditing, setIsEditing] = useState(false);
 
-  // ----------------------
-  // Cargar empresa del backend si no está en el store
-  // ----------------------
+  // 🔹 Verificar autenticación y cargar empresa
   useEffect(() => {
-    const fetchCompany = async () => {
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+    
+    const initializeData = async () => {
       try {
-        const company = await GetCompanyUseCase.execute();
-
-        if (!company?.id) {
-          router.replace("/company-register");
-          return;
-        }
-
-        setData({
-          nit: company.nit,
-          name: company.name,
-          razonSocial: company.razonSocial ?? undefined,
-          municipality: company.municipality ?? "-",
-          city: company.city ?? "-",
-          tipoEmpresa: company.tipoEmpresa ?? undefined,
-          sector: company.sector,
-          fechaConstitucion: company.fechaConstitucion
-            ? new Date(company.fechaConstitucion)
-            : undefined,
-          minContractValue: company.minContractValue ?? 0,
-          maxContractValue: company.maxContractValue ?? 0,
-          digitoVerificacion: company.digitoVerificacion ?? undefined,
-        });
-
+        await loadCompany();
       } catch (error) {
         console.error("Error cargando empresa:", error);
-        router.replace("/company-register");
       } finally {
         setLoading(false);
       }
     };
 
-    if (!data?.nit) fetchCompany();
-    else setLoading(false);
-  }, [data, router, setData]);
+    initializeData();
+  }, [user, router, loadCompany]);
 
-  // ----------------------
-  // Formulario de montos
-  // ----------------------
-  const form = useForm<AmountsFormData>({
-    resolver: zodResolver(amountsSchema) as any,
-    defaultValues: {
-      minContractValue: data?.minContractValue ?? 0,
-      maxContractValue: data?.maxContractValue ?? 0,
-    },
-  });
-
-  const onSubmit: SubmitHandler<AmountsFormData> = async (values) => {
-    try {
-      const updated = await UpdateCompanyUseCase.execute(values);
-      setData({
-        ...data,
-        minContractValue: updated.minContractValue ?? values.minContractValue,
-        maxContractValue: updated.maxContractValue ?? values.maxContractValue,
-      });
-      setIsEditing(false);
-    } catch (error) {
-      console.error("Error actualizando montos:", error);
-      alert("No se pudieron actualizar los montos. Intenta de nuevo.");
+  // 🔹 Redirigir si no hay empresa registrada (después de cargar)
+  useEffect(() => {
+    if (!isLoading && !loading) {
+      if (!company || !company.id || company.id.includes('temp-id')) {
+        router.replace("/company-register");
+      }
     }
-  };
+  }, [company, isLoading, loading, router]);
 
-  if (loading) return <p className="text-center mt-10">Cargando empresa...</p>;
-  if (!data) return null;
+  // 🔹 Loaders
+  if (!user || isLoading || loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-900 mx-auto"></div>
+          <p className="mt-4 text-foreground">
+            Cargando información de la empresa...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!company || !company.id || company.id.includes('temp-id')) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-gray-600 mb-4">Redirigiendo al registro de empresa...</p>
+          <Button 
+            onClick={() => router.push("/company-register")}
+            className="bg-[#014452] hover:bg-[#03636a] text-white"
+          >
+            Ir al registro ahora
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <DashboardLayout>
-      <div className="flex justify-center mt-8">
-        <Card className="w-full max-w-3xl bg-cyan-50/70 border border-cyan-100 rounded-2xl shadow-lg">
-          <CardContent className="p-8">
-            {/* ---------------------- */}
-            {/* Encabezado */}
-            {/* ---------------------- */}
-            <h1 className="text-2xl font-bold text-[#014452] text-center mb-1">
-              Perfil empresa
-            </h1>
-            <p className="text-center text-gray-600 mb-8">
-              Antes de continuar, revisa o actualiza los datos de tu empresa.
-            </p>
+    <div className="min-h-screen bg-background">
+      {/* Header - Igual al company-register */}
+      <div className="bg-gradient-to-r from-[#014452] to-teal-800 shadow-sm border-b border-teal-700">
+        <div className="max-w-6xl mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <Link
+              href={ROUTES.DASHBOARD}
+              className="flex items-center gap-2 text-teal-100 hover:text-white transition-colors whitespace-nowrap"
+            >
+              <ArrowLeft className="h-5 w-5" />
+              <span>Volver al dashboard</span>
+            </Link>
 
-            {/* ---------------------- */}
-            {/* Sección de información general */}
-            {/* ---------------------- */}
-            <h2 className="text-lg font-semibold text-[#014452] border-b border-cyan-200 pb-2 mb-4">
-              Información general
-            </h2>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-800">
-              <div>
-                <Label className="font-semibold">NIT</Label>
-                <Input disabled value={data.nit || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
-              </div>
-
-              <div>
-                <Label className="font-semibold">Nombre Comercial</Label>
-                <Input disabled value={data.name || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
-              </div>
-
-              <div>
-                <Label className="font-semibold">Razón Social</Label>
-                <Input disabled value={data.razonSocial || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
-              </div>
-
-              <div>
-                <Label className="font-semibold">Municipio</Label>
-                <Input disabled value={data.municipality || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
-              </div>
-
-              <div>
-                <Label className="font-semibold">Ciudad</Label>
-                <Input disabled value={data.city || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
-              </div>
-
-              <div>
-                <Label className="font-semibold">Tipo de Empresa</Label>
-                <Input disabled value={data.tipoEmpresa || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
-              </div>
-
-              <div>
-                <Label className="font-semibold">Sector</Label>
-                <Input disabled value={data.sector || ""} className="bg-cyan-100 border-cyan-200 text-gray-700" />
-              </div>
-
-              <div>
-                <Label className="font-semibold">Fecha de Constitución</Label>
-                <Input disabled value={formatDate(data.fechaConstitucion)} className="bg-cyan-100 border-cyan-200 text-gray-700" />
-              </div>
+            <div className="flex-1 text-center mx-8">
+              <h1 className="text-3xl font-bold text-white">
+                Perfil de Empresa
+              </h1>
+              <p className="text-teal-100 mt-1">
+                Revisa y gestiona la información de tu empresa registrada
+              </p>
             </div>
 
-            <hr className="border-cyan-200 my-8" />
+            {/* Información del usuario en lugar de progress bar */}
+            <div className="text-right whitespace-nowrap">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="text-right">
+                  <p className="text-sm text-teal-100">Usuario:</p>
+                  <p className="text-sm font-medium text-white">
+                    {user?.email || user?.name || 'Usuario'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-            {/* ---------------------- */}
-            {/* Sección de montos */}
-            {/* ---------------------- */}
-            {isEditing ? (
-              <FormProvider {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <h2 className="text-lg font-semibold text-[#014452] mb-2">Editar montos</h2>
+      {/* Main Content */}
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        {/* Tarjeta principal */}
+        <Card className="bg-white/95 backdrop-blur-sm border border-gray-200 shadow-xl">
+          <CardContent className="p-8">
+            
+            {/* Información General */}
+            <section className="mb-8">
+              <div className="flex justify-between items-center mb-6">
+                <div>
+                  <h2 className="text-xl font-semibold text-[#014452]">Información General</h2>
+                  <p className="text-gray-500 text-sm">Datos básicos de tu empresa</p>
+                </div>
+                <Link href="/company-register">
+                  <Button className="bg-[#014452] hover:bg-[#03636a] text-white">
+                    Editar Información
+                  </Button>
+                </Link>
+              </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {["minContractValue", "maxContractValue"].map((fieldName) => (
-                      <div key={fieldName}>
-                        <Label>
-                          {fieldName === "minContractValue" ? "Monto mínimo de contrato" : "Monto máximo de contrato"}
-                        </Label>
-                        <div className="flex">
-                          <Button
-                            type="button"
-                            onClick={() => {
-                              const current = form.getValues(fieldName as keyof AmountsFormData);
-                              form.setValue(fieldName as keyof AmountsFormData, Math.max(0, current - 1000000));
-                            }}
-                            className="px-3 py-1 border rounded-l-md bg-cyan-100 text-[#014452]"
-                          >
-                            -
-                          </Button>
-                          <Controller
-                            name={fieldName as keyof AmountsFormData}
-                            control={form.control}
-                            render={({ field }) => (
-                              <Input
-                                {...field}
-                                type="text"
-                                value={`$ ${field.value.toLocaleString()}`}
-                                onChange={(e) => field.onChange(Number(e.target.value.replace(/\D/g, "")))}
-                                className="text-center border-t border-b border-cyan-200 flex-1"
-                              />
-                            )}
-                          />
-                          <Button
-                            type="button"
-                            onClick={() => {
-                              const current = form.getValues(fieldName as keyof AmountsFormData);
-                              form.setValue(fieldName as keyof AmountsFormData, current + 1000000);
-                            }}
-                            className="px-3 py-1 border rounded-r-md bg-cyan-100 text-[#014452]"
-                          >
-                            +
-                          </Button>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[
+                  { label: "NIT", value: company.nit },
+                  { label: "Tipo de Empresa", value: company.companyType },
+                  { label: "Fecha de Constitución", value: formatDate(company.constitutionDate) },
+                  { label: "Correo Empresarial", value: company.companyEmail },
+                  { label: "Teléfono", value: company.phone },
+                  { label: "Representante Legal", value: company.legalManager },
+                ].map((field, index) => (
+                  <div key={index} className="space-y-2">
+                    <Label className="font-medium text-gray-700 text-sm">{field.label}</Label>
+                    <Input 
+                      disabled 
+                      value={field.value || "-"} 
+                      className="bg-gray-50 border-gray-200 text-gray-800 h-10"
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Ubicación */}
+            {company.location && (
+              <section className="mb-8">
+                <div className="flex justify-between items-center mb-6">
+                  <div>
+                    <h2 className="text-xl font-semibold text-[#014452]">Ubicación y Ámbito</h2>
+                    <p className="text-gray-500 text-sm">Ubicación y rangos de contratación</p>
+                  </div>
+                  <Link href="/company-register">
+                    <Button variant="outline" className="border-[#014452] text-[#014452] hover:bg-[#014452] hover:text-white">
+                      Editar Ubicación
+                    </Button>
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {[
+                    { label: "Departamento", value: company.location.department },
+                    { label: "Municipio", value: company.location.municipality },
+                    { label: "Cuantía Mínima", value: `$ ${(company.location.minAmount || 0).toLocaleString()}` },
+                    { label: "Cuantía Máxima", value: `$ ${(company.location.maxAmount || 0).toLocaleString()}` },
+                  ].map((field, index) => (
+                    <div key={index} className="space-y-2">
+                      <Label className="font-medium text-gray-700 text-sm">{field.label}</Label>
+                      <Input 
+                        disabled 
+                        value={field.value || "-"} 
+                        className="bg-gray-50 border-gray-200 text-gray-800 h-10"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Sectores Económicos */}
+            {company.sectors && company.sectors.length > 0 && (
+              <section className="mb-8">
+                <div className="flex justify-between items-center mb-6">
+                  <div>
+                    <h2 className="text-xl font-semibold text-[#014452]">Sectores Económicos</h2>
+                    <p className="text-gray-500 text-sm">Actividades de tu empresa</p>
+                  </div>
+                  <Link href="/company-register">
+                    <Button variant="outline" className="border-[#014452] text-[#014452] hover:bg-[#014452] hover:text-white">
+                      Editar Sectores
+                    </Button>
+                  </Link>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {company.sectors.map((sector, index) => (
+                      <div key={index} className="flex items-start gap-3 p-3 bg-white rounded border">
+                        <div className="w-3 h-3 rounded-full bg-cyan-400 mt-1.5 flex-shrink-0"></div>
+                        <div>
+                          <p className="font-medium text-gray-800">{sector.sector}</p>
+                          {sector.subsector && (
+                            <p className="text-sm text-gray-600">{sector.subsector}</p>
+                          )}
+                          {sector.actividad && (
+                            <p className="text-sm text-gray-500">{sector.actividad}</p>
+                          )}
                         </div>
-                        {form.formState.errors[fieldName as keyof AmountsFormData] && (
-                          <p className="text-red-500 text-sm mt-1">
-                            {form.formState.errors[fieldName as keyof AmountsFormData]?.message}
-                          </p>
-                        )}
                       </div>
                     ))}
                   </div>
-
-                  <div className="flex justify-end gap-3 pt-4">
-                    <Button
-                      variant="secondary"
-                      type="button"
-                      onClick={() => setIsEditing(false)}
-                      className="bg-gray-200 text-gray-700"
-                    >
-                      Cancelar
-                    </Button>
-                    <Button type="submit" className="bg-[#014452] hover:bg-[#03636a] text-white">
-                      Guardar y continuar
-                    </Button>
-                  </div>
-                </form>
-              </FormProvider>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-800 mb-8">
-                  <div>
-                    <Label className="font-semibold">Valor mínimo de contrato</Label>
-                    <Input disabled value={`$ ${data.minContractValue?.toLocaleString()}`} className="bg-cyan-100 border-cyan-200 text-gray-700" />
-                  </div>
-
-                  <div>
-                    <Label className="font-semibold">Valor máximo de contrato</Label>
-                    <Input disabled value={`$ ${data.maxContractValue?.toLocaleString()}`} className="bg-cyan-100 border-cyan-200 text-gray-700" />
-                  </div>
                 </div>
-
-                <div className="flex justify-end">
-                  <Button
-                    onClick={() => setIsEditing(true)}
-                    className="bg-[#014452] hover:bg-[#03636a] text-white"
-                  >
-                    Editar montos
-                  </Button>
-                </div>
-              </>
+              </section>
             )}
+
+            {/* Documentos */}
+            {company.documents && (
+              <section>
+                <div className="flex justify-between items-center mb-6">
+                  <div>
+                    <h2 className="text-xl font-semibold text-[#014452]">Documentos Legales</h2>
+                    <p className="text-gray-500 text-sm">Documentos requeridos de tu empresa</p>
+                  </div>
+                  <Link href="/company-register">
+                    <Button variant="outline" className="border-[#014452] text-[#014452] hover:bg-[#014452] hover:text-white">
+                      Editar Documentos
+                    </Button>
+                  </Link>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="space-y-3">
+                    {[
+                      { label: "RUT", completed: !!company.documents.rutUrl },
+                      { label: "Cámara de Comercio", completed: !!company.documents.chamberCommerceUrl },
+                      { label: "Cédula Representante", completed: !!company.documents.legalManagerUrl },
+                    ].map((doc, index) => (
+                      <div key={index} className="flex items-center justify-between p-3 bg-white rounded border">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-3 h-3 rounded-full ${doc.completed ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                          <span className="font-medium text-gray-800">{doc.label}</span>
+                        </div>
+                        <span className={`text-sm font-medium ${doc.completed ? 'text-green-600' : 'text-gray-500'}`}>
+                          {doc.completed ? 'Completado' : 'Pendiente'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* Nota informativa - Igual al diseño solicitado */}
+            <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <p className="text-blue-800 text-sm text-center">
+                💡 <strong>Nota:</strong> Para modificar cualquier información de tu empresa, 
+                haz clic en "Editar" en la sección correspondiente.
+              </p>
+            </div>
           </CardContent>
         </Card>
       </div>
-    </DashboardLayout>
+    </div>
   );
 }
