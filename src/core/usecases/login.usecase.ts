@@ -23,7 +23,8 @@ export const LoginUseCase = {
       if (err.response?.status === 401) {
         throw new Error('Usuario o contraseña incorrectos');
       }
-      
+      console.log('Error completo:', err);
+      console.log('response:', err.response);
       // Para otros errores
       throw new Error(err.message || 'Error al iniciar sesión');
     }
