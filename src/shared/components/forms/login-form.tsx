@@ -1,17 +1,16 @@
+// src/shared/components/forms/login-form.tsx
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Loader2 } from "lucide-react";
-import { LoginUseCase } from "@/core/usecases/login.usecase";
-import { useAuthStore } from "@/storage/auth.store";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Card, CardContent } from "@/shared/ui/card";
 import Link from "next/link";
+import { useLoginMutation } from "@/shared/hooks/use-login-mutation";
 
 // ------------------- SCHEMA -------------------
 const loginSchema = z.object({
@@ -23,9 +22,9 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 export const LoginForm = () => {
   const router = useRouter();
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const { setUser } = useAuthStore();
+  
+  // Usar la mutación de React Query
+  const loginMutation = useLoginMutation();
 
   const methods = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -35,28 +34,16 @@ export const LoginForm = () => {
   const { errors, isSubmitting } = formState;
 
   const onSubmit = async (data: LoginFormData) => {
-  setError("");
-  setLoading(true); 
-  try {
-    const result = await LoginUseCase.execute(data.email, data.password);
+    // React Query maneja el loading y error automáticamente
+    loginMutation.mutate({
+      email: data.email,
+      password: data.password
+    });
+  };
 
-    if (!result) {
-      setError("Usuario o contraseña incorrectos");
-      setLoading(false);
-      return;
-    }
-
-    const { user } = result;
-    
-    setUser(user);
-    await router.push("/dashboard");
-  } catch (err: any) {
-    console.error("Error en login:", err);
-    
-    setError(err.message || "Error al iniciar sesión");
-    setLoading(false); 
-  }
-};
+  // Derivar estados desde la mutación
+  const isLoading = loginMutation.isPending;
+  const error = loginMutation.error?.message || '';
 
   return (
     <FormProvider {...methods}>
@@ -113,12 +100,12 @@ export const LoginForm = () => {
                 <Button
                   type="submit"
                   className="w-full bg-[#014452] hover:bg-[#03636a] text-white flex items-center justify-center gap-2 transition-all duration-200"
-                  disabled={isSubmitting || loading}
+                  disabled={isSubmitting || isLoading}
                 >
-                  {(isSubmitting || loading) && (
-                    <Loader2 className="w-4 h-4 animate-spin-slow" />
+                  {(isSubmitting || isLoading) && (
+                    <Loader2 className="w-4 h-4 animate-spin" />
                   )}
-                  {isSubmitting || loading
+                  {isSubmitting || isLoading
                     ? "Iniciando sesión..."
                     : "Iniciar sesión"}
                 </Button>

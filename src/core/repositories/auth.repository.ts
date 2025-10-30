@@ -5,4 +5,6 @@ export const AuthRepository = {
   register: (data: { name: string; email: string; password: string; phone?: string }) => authService.register(data),
   logout: () => authService.logout(),
   me: ():Promise<User> => authService.me(),
+
+  meWithToken: (token: string): Promise<User | null> => authService.meWithToken(token),
 };
