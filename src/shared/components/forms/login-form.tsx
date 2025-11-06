@@ -1,7 +1,6 @@
 // src/shared/components/forms/login-form.tsx
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -21,7 +20,6 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export const LoginForm = () => {
-  const router = useRouter();
   
   // Usar la mutación de React Query
   const loginMutation = useLoginMutation();
