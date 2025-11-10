@@ -48,7 +48,7 @@ export default function Hero() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 mt-8 justify-center md:justify-start">
-            <Button className="bg-teal-700 hover:bg-teal-800 text-white px-6 py-5 rounded-lg text-lg shadow-md transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-xl">
+            <Button className="bg-teal-700 hover:bg-teal-800 text-white px-6 py-3 rounded-lg text-lg shadow-md transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-xl">
               Registrate
             </Button>
           </div>
