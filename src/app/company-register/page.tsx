@@ -8,23 +8,47 @@ import {
   ArrowLeft,
   CheckCircle,
   Clock,
-  MapPin,
   FileText,
   Building,
   AlertCircle,
 } from "lucide-react";
 import { useCompanyStore } from "@/storage/use-company-store";
 import CompanyInfoForm from "./forms/company-info";
-import CompanyLocationForm from "./forms/company-location";
 import CompanyDocumentsForm from "./forms/company-documents";
-import CompanySectorsForm from "./forms/company-sectors";
 import { ROUTES } from '@/shared/constants/routes';
 import { 
   getCompanySectionStatus, 
   calculateCompanyProgress,
   isCompanyFullyRegistered 
 } from "@/shared/utilities/company-status.utils";
-import { COMPANY_SECTIONS } from "../../shared/constants/sections-form";
+
+// Definir las 2 secciones (reemplazando las 4 anteriores)
+const COMPANY_SECTIONS = [
+  {
+    id: "1",
+    title: "Información General",
+    description: "Datos básicos, ubicación y sector económico de la empresa",
+    icon: Building,
+    fields: [
+      "Nombre de la empresa",
+      "NIT y tipo de empresa", 
+      "Contacto y representante legal",
+      "Ubicación (departamento/municipio)",
+      "Sector económico principal"
+    ]
+  },
+  {
+    id: "2", 
+    title: "Documentos",
+    description: "Documentos legales, financieros y técnicos requeridos",
+    icon: FileText,
+    fields: [
+      "Documentos legales (3 archivos)",
+      "Documentos financieros (3 archivos)",
+      "Documentos técnicos (3 archivos)"
+    ]
+  }
+];
 
 export default function CompanyRegisterPage() {
   const { company, loadCompany, isLoading } = useCompanyStore();
@@ -68,15 +92,7 @@ export default function CompanyRegisterPage() {
         return <CompanyInfoForm open={openForm === "1"} onClose={closeForm} />;
       case "2":
         return (
-          <CompanyLocationForm open={openForm === "2"} onClose={closeForm} />
-        );
-      case "3":
-        return (
-          <CompanyDocumentsForm open={openForm === "3"} onClose={closeForm} />
-        );
-      case "4":
-        return (
-          <CompanySectorsForm open={openForm === "4"} onClose={closeForm} />
+          <CompanyDocumentsForm open={openForm === "2"} onClose={closeForm} />
         );
       default:
         return null;
@@ -139,7 +155,7 @@ export default function CompanyRegisterPage() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Alert para empresa no creada */}
         {!company?.id || company.id.includes("temp-id") ? (
           <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-3">
@@ -161,7 +177,7 @@ export default function CompanyRegisterPage() {
           </div>
         )}
 
-        {/* Grid de Secciones */}
+        {/* Grid de Secciones (ahora solo 2) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {COMPANY_SECTIONS.map((section) => {
             const status = getStatus(section.id);

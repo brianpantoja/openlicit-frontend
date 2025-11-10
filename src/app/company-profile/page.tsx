@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Building } from "lucide-react";
+import { ArrowLeft, Building, FileText, MapPin, Briefcase } from "lucide-react";
 
 import { useCompanyStore } from "@/storage/use-company-store";
 import { useAuthStore } from "@/storage/auth.store";
@@ -21,6 +21,35 @@ const formatDate = (d?: string | Date | null) => {
   if (!d) return "-";
   const dateObj = d instanceof Date ? d : new Date(d);
   return isNaN(dateObj.getTime()) ? "-" : dateObj.toLocaleDateString();
+};
+
+// Helper para documentos
+const hasDocumentsInCategory = (documents: any, category: string) => {
+  if (!documents) return false;
+  
+  const categoryFields = {
+    legal: ['legalDocument1Url', 'legalDocument2Url', 'legalDocument3Url'],
+    financial: ['financialDocument1Url', 'financialDocument2Url', 'financialDocument3Url'],
+    technical: ['technicalDocument1Url', 'technicalDocument2Url', 'technicalDocument3Url']
+  };
+
+  return categoryFields[category as keyof typeof categoryFields]?.some(
+    field => documents[field]
+  ) || false;
+};
+
+const getDocumentCount = (documents: any, category: string) => {
+  if (!documents) return 0;
+  
+  const categoryFields = {
+    legal: ['legalDocument1Url', 'legalDocument2Url', 'legalDocument3Url'],
+    financial: ['financialDocument1Url', 'financialDocument2Url', 'financialDocument3Url'],
+    technical: ['technicalDocument1Url', 'technicalDocument2Url', 'technicalDocument3Url']
+  };
+
+  return categoryFields[category as keyof typeof categoryFields]?.filter(
+    field => documents[field]
+  ).length || 0;
 };
 
 export default function CompanyProfilePage() {
@@ -132,12 +161,15 @@ export default function CompanyProfilePage() {
         <Card className="bg-white/95 backdrop-blur-sm border border-gray-200 shadow-xl">
           <CardContent className="p-8">
             
-            {/* Información General */}
+            {/* Información General (Expandida) */}
             <section className="mb-8">
               <div className="flex justify-between items-center mb-6">
-                <div>
-                  <h2 className="text-xl font-semibold text-[#014452]">Información General</h2>
-                  <p className="text-gray-500 text-sm">Datos básicos de tu empresa</p>
+                <div className="flex items-center gap-3">
+                  <Building className="h-6 w-6 text-[#014452]" />
+                  <div>
+                    <h2 className="text-xl font-semibold text-[#014452]">Información General</h2>
+                    <p className="text-gray-500 text-sm">Datos básicos, ubicación y sector económico</p>
+                  </div>
                 </div>
                 <Link href="/company-register">
                   <Button className="bg-[#014452] hover:bg-[#03636a] text-white">
@@ -146,48 +178,18 @@ export default function CompanyProfilePage() {
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[
-                  { label: "NIT", value: company.nit },
-                  { label: "Tipo de Empresa", value: company.companyType },
-                  { label: "Fecha de Constitución", value: formatDate(company.constitutionDate) },
-                  { label: "Correo Empresarial", value: company.companyEmail },
-                  { label: "Teléfono", value: company.phone },
-                  { label: "Representante Legal", value: company.legalManager },
-                ].map((field, index) => (
-                  <div key={index} className="space-y-2">
-                    <Label className="font-medium text-gray-700 text-sm">{field.label}</Label>
-                    <Input 
-                      disabled 
-                      value={field.value || "-"} 
-                      className="bg-gray-50 border-gray-200 text-gray-800 h-10"
-                    />
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Ubicación */}
-            {company.location && (
-              <section className="mb-8">
-                <div className="flex justify-between items-center mb-6">
-                  <div>
-                    <h2 className="text-xl font-semibold text-[#014452]">Ubicación y Ámbito</h2>
-                    <p className="text-gray-500 text-sm">Ubicación y rangos de contratación</p>
-                  </div>
-                  <Link href="/company-register">
-                    <Button variant="outline" className="border-[#014452] text-[#014452] hover:bg-[#014452] hover:text-white">
-                      Editar Ubicación
-                    </Button>
-                  </Link>
-                </div>
-
+              {/* Datos Básicos */}
+              <div className="mb-6">
+                <h3 className="font-medium text-gray-700 mb-4 text-lg">Datos Básicos</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {[
-                    { label: "Departamento", value: company.location.department },
-                    { label: "Municipio", value: company.location.municipality },
-                    { label: "Cuantía Mínima", value: `$ ${(company.location.minAmount || 0).toLocaleString()}` },
-                    { label: "Cuantía Máxima", value: `$ ${(company.location.maxAmount || 0).toLocaleString()}` },
+                    { label: "Nombre de la Empresa", value: company.companyName },
+                    { label: "NIT", value: company.nit },
+                    { label: "Tipo de Empresa", value: company.companyType },
+                    { label: "Fecha de Constitución", value: formatDate(company.constitutionDate) },
+                    { label: "Correo Empresarial", value: company.companyEmail },
+                    { label: "Teléfono", value: company.phone },
+                    { label: "Representante Legal", value: company.legalManager },
                   ].map((field, index) => (
                     <div key={index} className="space-y-2">
                       <Label className="font-medium text-gray-700 text-sm">{field.label}</Label>
@@ -199,52 +201,68 @@ export default function CompanyProfilePage() {
                     </div>
                   ))}
                 </div>
-              </section>
-            )}
+              </div>
 
-            {/* Sectores Económicos */}
-            {company.sectors && company.sectors.length > 0 && (
-              <section className="mb-8">
-                <div className="flex justify-between items-center mb-6">
-                  <div>
-                    <h2 className="text-xl font-semibold text-[#014452]">Sectores Económicos</h2>
-                    <p className="text-gray-500 text-sm">Actividades de tu empresa</p>
+              {/* Ubicación */}
+              {(company.department || company.municipality) && (
+                <div className="mb-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <MapPin className="h-5 w-5 text-[#014452]" />
+                    <h3 className="font-medium text-gray-700 text-lg">Ubicación</h3>
                   </div>
-                  <Link href="/company-register">
-                    <Button variant="outline" className="border-[#014452] text-[#014452] hover:bg-[#014452] hover:text-white">
-                      Editar Sectores
-                    </Button>
-                  </Link>
-                </div>
-
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {company.sectors.map((sector, index) => (
-                      <div key={index} className="flex items-start gap-3 p-3 bg-white rounded border">
-                        <div className="w-3 h-3 rounded-full bg-cyan-400 mt-1.5 flex-shrink-0"></div>
-                        <div>
-                          <p className="font-medium text-gray-800">{sector.sector}</p>
-                          {sector.subsector && (
-                            <p className="text-sm text-gray-600">{sector.subsector}</p>
-                          )}
-                          {sector.actividad && (
-                            <p className="text-sm text-gray-500">{sector.actividad}</p>
-                          )}
-                        </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {[
+                      { label: "Departamento", value: company.department },
+                      { label: "Municipio", value: company.municipality },
+                    ].map((field, index) => (
+                      <div key={index} className="space-y-2">
+                        <Label className="font-medium text-gray-700 text-sm">{field.label}</Label>
+                        <Input 
+                          disabled 
+                          value={field.value || "-"} 
+                          className="bg-gray-50 border-gray-200 text-gray-800 h-10"
+                        />
                       </div>
                     ))}
                   </div>
                 </div>
-              </section>
-            )}
+              )}
 
-            {/* Documentos */}
+              {/* Sector Económico */}
+              {company.sectors && company.sectors.length > 0 && company.sectors[0].sector && (
+                <div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Briefcase className="h-5 w-5 text-[#014452]" />
+                    <h3 className="font-medium text-gray-700 text-lg">Sector Económico</h3>
+                  </div>
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <div className="flex items-start gap-3 p-3 bg-white rounded border">
+                      <div className="w-3 h-3 rounded-full bg-cyan-400 mt-1.5 flex-shrink-0"></div>
+                      <div>
+                        <p className="font-medium text-gray-800">{company.sectors[0].sector}</p>
+                        {company.sectors[0].subsector && (
+                          <p className="text-sm text-gray-600 mt-1">{company.sectors[0].subsector}</p>
+                        )}
+                        {company.sectors[0].actividad && (
+                          <p className="text-sm text-gray-500 mt-1">{company.sectors[0].actividad}</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* Documentos (Nueva estructura con 3 categorías) */}
             {company.documents && (
               <section>
                 <div className="flex justify-between items-center mb-6">
-                  <div>
-                    <h2 className="text-xl font-semibold text-[#014452]">Documentos Legales</h2>
-                    <p className="text-gray-500 text-sm">Documentos requeridos de tu empresa</p>
+                  <div className="flex items-center gap-3">
+                    <FileText className="h-6 w-6 text-[#014452]" />
+                    <div>
+                      <h2 className="text-xl font-semibold text-[#014452]">Documentos</h2>
+                      <p className="text-gray-500 text-sm">Documentos legales, financieros y técnicos</p>
+                    </div>
                   </div>
                   <Link href="/company-register">
                     <Button variant="outline" className="border-[#014452] text-[#014452] hover:bg-[#014452] hover:text-white">
@@ -253,29 +271,94 @@ export default function CompanyProfilePage() {
                   </Link>
                 </div>
 
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <div className="space-y-3">
-                    {[
-                      { label: "RUT", completed: !!company.documents.rutUrl },
-                      { label: "Cámara de Comercio", completed: !!company.documents.chamberCommerceUrl },
-                      { label: "Cédula Representante", completed: !!company.documents.legalManagerUrl },
-                    ].map((doc, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-white rounded border">
-                        <div className="flex items-center gap-3">
-                          <div className={`w-3 h-3 rounded-full ${doc.completed ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                          <span className="font-medium text-gray-800">{doc.label}</span>
-                        </div>
-                        <span className={`text-sm font-medium ${doc.completed ? 'text-green-600' : 'text-gray-500'}`}>
-                          {doc.completed ? 'Completado' : 'Pendiente'}
+                <div className="bg-gray-50 rounded-lg p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Documentos Legales */}
+                    <div className="space-y-4">
+                      <h3 className="font-medium text-gray-800 text-lg">Legales</h3>
+                      <div className="space-y-3">
+                        {[
+                          { label: "Documento Legal 1", completed: !!company.documents.legalDocument1Url },
+                          { label: "Documento Legal 2", completed: !!company.documents.legalDocument2Url },
+                          { label: "Documento Legal 3", completed: !!company.documents.legalDocument3Url },
+                        ].map((doc, index) => (
+                          <div key={index} className="flex items-center justify-between p-3 bg-white rounded border">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-2 h-2 rounded-full ${doc.completed ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                              <span className="text-sm text-gray-700">{doc.label}</span>
+                            </div>
+                            <span className={`text-xs font-medium ${doc.completed ? 'text-green-600' : 'text-gray-500'}`}>
+                              {doc.completed ? '✓' : '○'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="text-center">
+                        <span className="text-xs text-gray-500">
+                          {getDocumentCount(company.documents, 'legal')}/3 documentos
                         </span>
                       </div>
-                    ))}
+                    </div>
+
+                    {/* Documentos Financieros */}
+                    <div className="space-y-4">
+                      <h3 className="font-medium text-gray-800 text-lg">Financieros</h3>
+                      <div className="space-y-3">
+                        {[
+                          { label: "Documento Financiero 1", completed: !!company.documents.financialDocument1Url },
+                          { label: "Documento Financiero 2", completed: !!company.documents.financialDocument2Url },
+                          { label: "Documento Financiero 3", completed: !!company.documents.financialDocument3Url },
+                        ].map((doc, index) => (
+                          <div key={index} className="flex items-center justify-between p-3 bg-white rounded border">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-2 h-2 rounded-full ${doc.completed ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                              <span className="text-sm text-gray-700">{doc.label}</span>
+                            </div>
+                            <span className={`text-xs font-medium ${doc.completed ? 'text-green-600' : 'text-gray-500'}`}>
+                              {doc.completed ? '✓' : '○'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="text-center">
+                        <span className="text-xs text-gray-500">
+                          {getDocumentCount(company.documents, 'financial')}/3 documentos
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Documentos Técnicos */}
+                    <div className="space-y-4">
+                      <h3 className="font-medium text-gray-800 text-lg">Técnicos</h3>
+                      <div className="space-y-3">
+                        {[
+                          { label: "Documento Técnico 1", completed: !!company.documents.technicalDocument1Url },
+                          { label: "Documento Técnico 2", completed: !!company.documents.technicalDocument2Url },
+                          { label: "Documento Técnico 3", completed: !!company.documents.technicalDocument3Url },
+                        ].map((doc, index) => (
+                          <div key={index} className="flex items-center justify-between p-3 bg-white rounded border">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-2 h-2 rounded-full ${doc.completed ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                              <span className="text-sm text-gray-700">{doc.label}</span>
+                            </div>
+                            <span className={`text-xs font-medium ${doc.completed ? 'text-green-600' : 'text-gray-500'}`}>
+                              {doc.completed ? '✓' : '○'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="text-center">
+                        <span className="text-xs text-gray-500">
+                          {getDocumentCount(company.documents, 'technical')}/3 documentos
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </section>
             )}
 
-            {/* Nota informativa - Igual al diseño solicitado */}
+            {/* Nota informativa */}
             <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <p className="text-blue-800 text-sm text-center">
                 💡 <strong>Nota:</strong> Para modificar cualquier información de tu empresa, 

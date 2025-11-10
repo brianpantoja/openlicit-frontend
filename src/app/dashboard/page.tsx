@@ -17,7 +17,7 @@ import {
   LineChart,
   Line,
 } from "recharts";
-import { Card } from "@/components/ui/cards";
+import { Card } from "@/shared/ui/cards";
 import {
   File,
   BadgeCheck,
@@ -26,28 +26,6 @@ import {
   Clock,
   FileCheck,
 } from "lucide-react";
-
-/*export default function DashboardPage() {
-  const [data, setData] = useState<{ stats: { totalUsers: number; activeUsers: number } } | null>(null);
-  const { user, fetchUser } = useAuthStore();
-
-  useEffect(() => {
-    // al montar, nos aseguramos de tener el user
-    fetchUser();
-
-    // pedimos los datos del dashboard
-    getDashboardData().then(setData).catch(() => {
-      setData(null);
-    });
-  }, [fetchUser]);
-}
-  if (!user) {
-    return <p className="p-6">No estás autenticado. Redirigiendo...</p>;
-  }
-
-  if (!data) {
-    return <p className="p-6">Cargando datos del dashboard...</p>;
-  } */
 
 async function getDashboardData() {
   return new Promise((resolve) => {

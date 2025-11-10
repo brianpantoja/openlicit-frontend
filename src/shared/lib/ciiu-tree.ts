@@ -1,5 +1,4 @@
-// src/shared/lib/ciiuTree.ts
-
+// src/shared/lib/ciiu-tree.ts
 export interface TreeNode {
   name: string;
   children?: TreeNode[] | string[];
@@ -7,94 +6,66 @@ export interface TreeNode {
 
 export const ciiuTree: TreeNode[] = [
   {
-    name: "Agricultura, ganadería, caza, silvicultura y pesca",
+    name: "Salud",
     children: [
-      {
-        name: "Agricultura y producción de cultivos",
-        children: ["Cultivo de café", "Cultivo de flores", "Cultivo de palma de aceite"],
-      },
-      {
-        name: "Ganadería y cría de animales",
-        children: ["Cría de bovinos", "Avicultura", "Porcicultura"],
-      },
+      "Salud - Dispositivos Médicos",
+      "Salud - Servicios de Enfermería", 
+      "Salud - Servicios Médicos",
+      "Salud - Medicamentos e Insumos",
+      "Salud - Laboratorio y Diagnóstico"
     ],
   },
   {
-    name: "Industrias manufactureras",
+    name: "Servicios Profesionales", 
     children: [
-      {
-        name: "Fabricación de alimentos y bebidas",
-        children: ["Procesamiento de carnes", "Panadería", "Producción de bebidas"],
-      },
-      {
-        name: "Textiles y confecciones",
-        children: ["Tejidos", "Confección de prendas", "Calzado"],
-      },
+      "Servicios Profesionales - Apoyo Administrativo",
+      "Servicios Profesionales - Consultoría",
+      "Servicios Profesionales - Gestión Técnica",
+      "Servicios Profesionales - Asesoría Especializada"
     ],
   },
   {
-    name: "Construcción",
+    name: "Mantenimiento e Infraestructura",
     children: [
-      {
-        name: "Obras civiles e infraestructura",
-        children: ["Carreteras", "Puentes", "Acueductos"],
-      },
-      {
-        name: "Edificaciones",
-        children: ["Vivienda", "Comercial", "Industrial"],
-      },
+      "Mantenimiento - Eléctrico y Locativo", 
+      "Mantenimiento - Ferretería y Construcción",
+      "Mantenimiento - Servicios Técnicos"
     ],
   },
   {
-    name: "Comercio al por mayor y al por menor",
+    name: "Tecnología",
     children: [
-      {
-        name: "Venta de alimentos y bebidas",
-        children: ["Supermercados", "Tiendas de barrio", "Restaurantes"],
-      },
-      {
-        name: "Venta de productos no alimenticios",
-        children: ["Electrodomésticos", "Ropa y accesorios", "Ferretería"],
-      },
+      "Tecnología - Equipos y Comunicaciones",
+      "Tecnología - Software y Desarrollo", 
+      "Tecnología - Servicios TI"
     ],
   },
   {
-    name: "Transporte y almacenamiento",
+    name: "Transporte y Logística",
     children: [
-      {
-        name: "Transporte terrestre",
-        children: ["Carga", "Pasajeros urbanos", "Intermunicipal"],
-      },
-      {
-        name: "Transporte aéreo y marítimo",
-        children: ["Aerolíneas", "Navieras"],
-      },
+      "Transporte - Combustibles",
+      "Transporte - Mensajería y Logística",
+      "Transporte - Mantenimiento Vehicular"
     ],
   },
   {
-    name: "Información y comunicaciones",
+    name: "Educación y Cultura", 
     children: [
-      {
-        name: "Tecnologías de la información",
-        children: ["Desarrollo de software", "Servicios en la nube"],
-      },
-      {
-        name: "Telecomunicaciones y medios",
-        children: ["Telefonía móvil", "Radiodifusión", "Producción audiovisual"],
-      },
+      "Educación - Materiales Educativos",
+      "Educación - Servicios de Capacitación",
+      "Cultura - Servicios Artísticos y Deportivos"
     ],
   },
   {
-    name: "Actividades financieras y de seguros",
+    name: "Seguros",
     children: [
-      {
-        name: "Servicios financieros",
-        children: ["Bancos", "Fintech", "Cooperativas"],
-      },
-      {
-        name: "Seguros y fondos de pensiones",
-        children: ["Seguros de vida", "Pensiones"],
-      },
+      "Seguros - Pólizas y Fianzas"
+    ],
+  },
+  {
+    name: "Otros",
+    children: [
+      "Otros - Suministros Generales"
     ],
   },
 ];

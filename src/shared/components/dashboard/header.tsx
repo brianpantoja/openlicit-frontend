@@ -2,16 +2,41 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, UserCircle, Menu, Search, Building } from "lucide-react";
+import { Bell, UserCircle, Menu, Settings, LogOut } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/shared/ui/sheet";
 import { DASHBOARD_LINKS } from "@/shared/constants/dashboard-links";
 import { LogoutUseCase } from "@/core/usecases/logout.usecase";
 import { useAuthStore } from "@/storage/auth.store";
+import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 
 export const Header = () => {
   const { user } = useAuthStore();
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  // Cerrar menú al hacer click fuera
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await LogoutUseCase.execute();
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+    }
+  };
 
   return (
     <header className="bg-gradient-to-r from-[#014452] to-teal-800 shadow-lg border-b border-teal-700">
@@ -32,7 +57,6 @@ export const Header = () => {
                 className="p-0 w-80 bg-gradient-to-b from-[#014452] to-teal-800 text-white"
               >
                 <div className="flex flex-col h-full">
-
                   {/* Navegación */}
                   <nav className="flex-1 px-4 py-6 space-y-2">
                     {DASHBOARD_LINKS.map((link, index) => {
@@ -51,41 +75,27 @@ export const Header = () => {
                       );
                     })}
                   </nav>
-
-                  {/* Footer del Sheet - Solo logout */}
-                  <div className="px-4 py-4 border-t border-teal-600">
-                    <Button
-                      variant="secondary"
-                      className="w-full bg-white/10 hover:bg-white/20 text-white border-white/20"
-                      onClick={() => LogoutUseCase.execute()}
-                    >
-                      Cerrar sesión
-                    </Button>
-                  </div>
                 </div>
               </SheetContent>
             </Sheet>
           </div>
 
-          {/* Logo */}
+          {/* Logo con tu imagen */}
           <Link href="/dashboard" className="flex items-center gap-3">
-            <Building className="w-8 h-8 text-white" />
+            <div className="relative w-10 h-10">
+              <Image
+                src="/images/openlicitcorto.png"
+                alt="OpenLicit Logo"
+                width={40}
+                height={40}
+                className="object-contain"
+                priority
+              />
+            </div>
             <div className="hidden sm:block">
               <h2 className="text-xl font-bold text-white">OpenLicit</h2>
-              <p className="text-teal-200 text-xs">Panel de control</p>
             </div>
           </Link>
-        </div>
-
-        {/* Buscador escritorio */}
-        <div className="hidden md:flex flex-1 max-w-2xl mx-8">
-          <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-teal-300" />
-            <Input
-              placeholder="Buscar licitaciones, documentos..."
-              className="w-full pl-10 bg-white/10 border-teal-600 text-white placeholder-teal-300 focus:bg-white/20"
-            />
-          </div>
         </div>
 
         {/* Iconos y usuario */}
@@ -96,9 +106,12 @@ export const Header = () => {
             <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-teal-800"></span>
           </button>
 
-          {/* Perfil de usuario */}
-          <Link href="/company-profile">
-            <button className="flex items-center gap-2 p-2 rounded-lg hover:bg-teal-700 transition-colors">
+          {/* Menú de usuario desplegable */}
+          <div className="relative" ref={userMenuRef}>
+            <button 
+              className="flex items-center gap-2 p-2 rounded-lg hover:bg-teal-700 transition-colors"
+              onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+            >
               <UserCircle className="w-6 h-6 text-white" />
               <div className="hidden lg:block text-left">
                 <p className="text-white text-sm font-medium">
@@ -107,7 +120,52 @@ export const Header = () => {
                 <p className="text-teal-200 text-xs">{user?.email}</p>
               </div>
             </button>
-          </Link>
+
+            {/* Menú desplegable */}
+            {isUserMenuOpen && (
+              <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
+                {/* Información del usuario */}
+                <div className="px-4 py-3 border-b border-gray-100">
+                  <p className="text-sm font-medium text-gray-900">{user?.name}</p>
+                  <p className="text-sm text-gray-500 truncate">{user?.email}</p>
+                </div>
+                
+                {/* Opciones del menú */}
+                <Link 
+                  href="/company-profile"
+                  className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                  onClick={() => setIsUserMenuOpen(false)}
+                >
+                  <UserCircle className="w-4 h-4" />
+                  <span>Perfil de empresa</span>
+                </Link>
+
+                <Link 
+                  href="/settings"
+                  className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                  onClick={() => setIsUserMenuOpen(false)}
+                >
+                  <Settings className="w-4 h-4" />
+                  <span>Configuración</span>
+                </Link>
+
+                {/* Separador */}
+                <hr className="my-1" />
+
+                {/* Cerrar sesión */}
+                <button
+                  onClick={() => {
+                    setIsUserMenuOpen(false);
+                    handleLogout();
+                  }}
+                  className="flex items-center gap-3 w-full px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Cerrar sesión</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </header>

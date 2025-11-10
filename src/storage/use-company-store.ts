@@ -1,7 +1,7 @@
 // src/storage/useCompanyStore.ts
 import { create } from "zustand";
 import { api } from "@/core/api/axios";
-import { Company, CompanyLocation, CompanyDocuments, CompanySector } from "@/core/types/company";
+import { Company, CompanyDocuments, CompanySector } from "@/core/types/company";
 
 interface CompanyStore {
   company: Company | null;
@@ -9,13 +9,22 @@ interface CompanyStore {
   error: string | null;
   setCompany: (company: Company) => void;
   updateCompany: (data: Partial<Company>) => Promise<void>;
-  updateLocation: (data: CompanyLocation) => Promise<void>;
   updateDocuments: (documents: {
-    rutFile?: File;
-    chamberCommerceFile?: File;
-    managerIdFile?: File;
+    // Documentos Legales
+    legalDocument1?: File | null;
+    legalDocument2?: File | null;
+    legalDocument3?: File | null;
+    
+    // Documentos Financieros
+    financialDocument1?: File | null;
+    financialDocument2?: File | null;
+    financialDocument3?: File | null;
+    
+    // Documentos Técnicos
+    technicalDocument1?: File | null;
+    technicalDocument2?: File | null;
+    technicalDocument3?: File | null;
   }) => Promise<void>;
-  updateSectors: (data: CompanySector[]) => Promise<void>;
   loadCompany: () => Promise<void>;
   clearError: () => void;
 }
@@ -69,41 +78,40 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
     }
   },
 
-  updateLocation: async (data) => {
-    set({ error: null });
-    try {
-      const { data: updatedLocation } = await api.put('/company/location', data);
-      set(state => ({ 
-        company: state.company ? { ...state.company, location: updatedLocation } : null 
-      }));
-    } catch (error: any) {
-      if (error.response?.status === 401) {
-        set({ error: 'Sesión expirada. Por favor inicia sesión nuevamente.' });
-      } else {
-        set({ error: 'Error al guardar la ubicación' });
-      }
-      throw error;
-    }
-  },
-
-  updateDocuments: async (documents: {
-    rutFile?: File;
-    chamberCommerceFile?: File;
-    managerIdFile?: File;
-  }) => {
+  updateDocuments: async (documents) => {
     set({ error: null });
     try {
       const formData = new FormData();
 
-      // ✅ AGREGAR ARCHIVOS CON NOMBRES DE CAMPO ESPECÍFICOS
-      if (documents.rutFile) {
-        formData.append('rutFile', documents.rutFile);
+      // ✅ AGREGAR ARCHIVOS SOLO SI NO SON NULL
+      if (documents.legalDocument1) {
+        formData.append('legalDocument1', documents.legalDocument1);
       }
-      if (documents.chamberCommerceFile) {
-        formData.append('chamberCommerceFile', documents.chamberCommerceFile);
+      if (documents.legalDocument2) {
+        formData.append('legalDocument2', documents.legalDocument2);
       }
-      if (documents.managerIdFile) {
-        formData.append('managerIdFile', documents.managerIdFile);
+      if (documents.legalDocument3) {
+        formData.append('legalDocument3', documents.legalDocument3);
+      }
+      
+      if (documents.financialDocument1) {
+        formData.append('financialDocument1', documents.financialDocument1);
+      }
+      if (documents.financialDocument2) {
+        formData.append('financialDocument2', documents.financialDocument2);
+      }
+      if (documents.financialDocument3) {
+        formData.append('financialDocument3', documents.financialDocument3);
+      }
+      
+      if (documents.technicalDocument1) {
+        formData.append('technicalDocument1', documents.technicalDocument1);
+      }
+      if (documents.technicalDocument2) {
+        formData.append('technicalDocument2', documents.technicalDocument2);
+      }
+      if (documents.technicalDocument3) {
+        formData.append('technicalDocument3', documents.technicalDocument3);
       }
 
       // ✅ SUBIDA CON CAMPOS ESPECÍFICOS
@@ -121,23 +129,6 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
         set({ error: 'Sesión expirada. Por favor inicia sesión nuevamente.' });
       } else {
         set({ error: 'Error al guardar los documentos' });
-      }
-      throw error;
-    }
-  },
-
-  updateSectors: async (data) => {
-    set({ error: null });
-    try {
-      const { data: updatedSectors } = await api.put('/company/sectors', data);
-      set(state => ({
-        company: state.company ? { ...state.company, sectors: updatedSectors } : null
-      }));
-    } catch (error: any) {
-      if (error.response?.status === 401) {
-        set({ error: 'Sesión expirada. Por favor inicia sesión nuevamente.' });
-      } else {
-        set({ error: 'Error al guardar los sectores' });
       }
       throw error;
     }
