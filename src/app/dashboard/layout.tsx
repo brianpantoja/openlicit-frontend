@@ -10,7 +10,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const isProcessPage = pathname?.includes('/dashboard/process');
   
   return (
-    <div className="flex flex-col min-h-screen bg-gradient-to-br from-cyan-50 to-blue-50">
+    <div className="flex flex-col min-h-screen bg-gradient-to-br bg-white ">
       <Header />
       
       <div className="flex flex-1">
