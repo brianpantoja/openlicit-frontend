@@ -1,7 +1,7 @@
 // middleware.ts
 import { NextRequest, NextResponse } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/register",];
+const PUBLIC_PATHS = ["/login", "/register", "/", ];
 
 export function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
