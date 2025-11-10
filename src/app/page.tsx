@@ -22,18 +22,21 @@ export default function Hero() {
         </div>
 
         <ul className="flex flex-wrap justify-center sm:justify-end items-center space-x-6 text-gray-800 font-medium text-sm sm:text-base">
-          <li className="hover:text-teal-700 cursor-pointer transition-colors">Inicio</li>
-          <li className="hover:text-teal-700 cursor-pointer transition-colors">Acerca</li>
-          <li className="hover:text-teal-700 cursor-pointer transition-colors">Contacto</li>
+          <li className="hover:text-teal-700 cursor-pointer transition-colors">
+            Inicio
+          </li>
+          <li className="hover:text-teal-700 cursor-pointer transition-colors">
+            Acerca
+          </li>
+          <li className="hover:text-teal-700 cursor-pointer transition-colors">
+            Contacto
+          </li>
           <li className="mt-2 sm:mt-0">
-            <Link
-                  href="/login"
-                  className="text-[#014452] hover:underline"
-                >
-               <button className="bg-teal-200 hover:bg-teal-300 text-gray-800 font-semibold px-4 py-2 rounded-lg shadow-sm transition">
-              Iniciar sesión
-            </button>
-           </Link>
+            <Link href="/login" className="text-[#014452] hover:underline">
+              <button className="bg-teal-200 hover:bg-teal-300 text-gray-800 font-semibold px-4 py-2 rounded-lg shadow-sm transition">
+                Iniciar sesión
+              </button>
+            </Link>
           </li>
         </ul>
       </nav>
@@ -54,15 +57,11 @@ export default function Hero() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 mt-8 justify-center md:justify-start">
-             <Link
-                  href="/register"
-                  className="text-[#014452] hover:underline"
-                >
-                   <Button className="bg-teal-700 hover:bg-teal-800 text-white px-6 py-3 rounded-lg text-lg shadow-md transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-xl">
-              Registrate 
-                
-            </Button>
-          </Link>
+            <Link href="/register" className="text-[#014452] hover:underline">
+              <Button className="bg-teal-700 hover:bg-teal-800 text-white px-6 py-3 rounded-lg text-lg shadow-md transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-xl">
+                Registrate
+              </Button>
+            </Link>
           </div>
         </div>
 

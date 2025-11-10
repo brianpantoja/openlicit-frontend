@@ -59,7 +59,7 @@ export const ProcessPagination = ({
         <button
           key={pageNum}
           onClick={() => onPageChange(pageNum as number)}
-          className={`px-3 py-2 rounded-md border text-sm font-medium transition-colors min-w-[40px] ${
+          className={`px-3 py-2 rounded-md border text-sm font-medium transition-colors min-w-10 ${
             page === pageNum
               ? "border-teal-500 bg-teal-500 text-white shadow-sm"
               : "border-gray-300 text-gray-700 hover:bg-teal-50 hover:border-teal-300"
