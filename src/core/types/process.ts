@@ -13,6 +13,9 @@ export interface SearchProcesoRequest {
   basePriceMin?: number;
   basePriceMax?: number;
   region?: string;
+  entityName?: string;
+  processTitle?: string;
+  processDescription?: string;
   page?: number;
   limit?: number;
 }
