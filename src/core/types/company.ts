@@ -11,8 +11,11 @@ export interface Company {
   department?: string;
   municipality?: string;
   status?: 'Pendiente' | 'En progreso' | 'Completado';
+  
+  yearsOfExperience?: number;
+  sector?: string;
   documents?: CompanyDocuments;
-  sectors?: CompanySector[];
+  
 }
 
 export interface CompanyDocuments {
@@ -31,10 +34,3 @@ export interface CompanyDocuments {
   technicalDocument2Url?: string;
   technicalDocument3Url?: string;
 }
-
-export interface CompanySector {
-  sector: string;
-  subsector?: string;
-  actividad?: string;
-}
- 

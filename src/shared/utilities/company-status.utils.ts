@@ -1,5 +1,4 @@
-// src/shared/utils/company-status.utils.ts
-
+// src/shared/utilities/company-status.utils.ts - CORREGIDO
 import { Company } from "@/core/types/company";
 
 export type SectionStatus = "Pendiente" | "Completado";
@@ -28,51 +27,56 @@ export const calculateCompanyProgress = (company: Company | null): number => {
   return (completedSections / 2) * 100;
 };
 
-// Funciones de validación individuales - ACTUALIZADAS
+// ✅ CORREGIDO: Usa sector (string) en lugar de sectors (array)
 const validateGeneralInfo = (company: Company): SectionStatus => {
-  return company.companyName &&
-    company.nit &&
-    company.companyType &&
-    company.constitutionDate &&
-    company.companyEmail &&
-    company.phone &&
-    company.legalManager &&
-    company.department &&
-    company.municipality &&
-    company.sectors &&
-    company.sectors.length > 0 &&
-    company.sectors[0].sector
-    ? "Completado"
-    : "Pendiente";
+  const requiredFields = [
+    company.companyName,
+    company.nit,
+    company.companyType,
+    company.constitutionDate,
+    company.companyEmail,
+    company.phone,
+    company.legalManager,
+    company.department,
+    company.municipality,
+    company.sector // ✅ CORREGIDO: Cambiado de sectors[0].sector a sector
+  ];
+  
+  const isComplete = requiredFields.every(field => {
+    // Verificar que el campo exista y no esté vacío
+    if (field === undefined || field === null) return false;
+    if (typeof field === 'string') return field.trim() !== '';
+    return true;
+  });
+  
+  return isComplete ? "Completado" : "Pendiente";
 };
 
 const validateDocuments = (company: Company): SectionStatus => {
+  if (!company.documents) return "Pendiente";
+
   // Validar que al menos un documento de cada categoría esté presente
-  const hasLegalDocuments = company.documents && (
+  const hasLegalDocuments = 
     company.documents.legalDocument1Url ||
     company.documents.legalDocument2Url || 
-    company.documents.legalDocument3Url
-  );
+    company.documents.legalDocument3Url;
   
-  const hasFinancialDocuments = company.documents && (
+  const hasFinancialDocuments = 
     company.documents.financialDocument1Url ||
     company.documents.financialDocument2Url ||
-    company.documents.financialDocument3Url
-  );
+    company.documents.financialDocument3Url;
   
-  const hasTechnicalDocuments = company.documents && (
+  const hasTechnicalDocuments = 
     company.documents.technicalDocument1Url ||
     company.documents.technicalDocument2Url ||
-    company.documents.technicalDocument3Url
-  );
+    company.documents.technicalDocument3Url;
 
-  // Considerar completado si hay al menos un documento en cada categoría
   return hasLegalDocuments && hasFinancialDocuments && hasTechnicalDocuments
     ? "Completado"
     : "Pendiente";
 };
 
-// Utilidades adicionales - ACTUALIZADAS
+// ✅ CORREGIDO: Usa la misma lógica que el store
 export const isCompanyFullyRegistered = (company: Company | null): boolean => {
   if (!company) return false;
   
@@ -93,7 +97,7 @@ export const getPendingSections = (company: Company | null): string[] => {
   return pending;
 };
 
-// Nueva función para obtener detalles específicos de qué campos faltan
+// ✅ CORREGIDO: Actualizado para usar sector (string)
 export const getMissingFields = (company: Company | null): { section: string; fields: string[] }[] => {
   if (!company) return [
     { section: "Información General", fields: ["Todos los campos"] },
@@ -102,20 +106,18 @@ export const getMissingFields = (company: Company | null): { section: string; fi
 
   const missing: { section: string; fields: string[] }[] = [];
 
-  // Verificar campos de información general
+  // Verificar campos de información general - ✅ CORREGIDO
   const generalInfoFields: string[] = [];
-  if (!company.companyName) generalInfoFields.push("Nombre de la empresa");
-  if (!company.nit) generalInfoFields.push("NIT");
-  if (!company.companyType) generalInfoFields.push("Tipo de empresa");
+  if (!company.companyName?.trim()) generalInfoFields.push("Nombre de la empresa");
+  if (!company.nit?.trim()) generalInfoFields.push("NIT");
+  if (!company.companyType?.trim()) generalInfoFields.push("Tipo de empresa");
   if (!company.constitutionDate) generalInfoFields.push("Fecha de constitución");
-  if (!company.companyEmail) generalInfoFields.push("Correo empresarial");
-  if (!company.phone) generalInfoFields.push("Teléfono");
-  if (!company.legalManager) generalInfoFields.push("Representante legal");
-  if (!company.department) generalInfoFields.push("Departamento");
-  if (!company.municipality) generalInfoFields.push("Municipio");
-  if (!company.sectors || company.sectors.length === 0 || !company.sectors[0].sector) {
-    generalInfoFields.push("Sector económico");
-  }
+  if (!company.companyEmail?.trim()) generalInfoFields.push("Correo empresarial");
+  if (!company.phone?.trim()) generalInfoFields.push("Teléfono");
+  if (!company.legalManager?.trim()) generalInfoFields.push("Representante legal");
+  if (!company.department?.trim()) generalInfoFields.push("Departamento");
+  if (!company.municipality?.trim()) generalInfoFields.push("Municipio");
+  if (!company.sector?.trim()) generalInfoFields.push("Sector económico"); // ✅ Cambiado
 
   if (generalInfoFields.length > 0) {
     missing.push({ section: "Información General", fields: generalInfoFields });

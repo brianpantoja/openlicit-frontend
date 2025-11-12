@@ -3,7 +3,6 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowLeft,
   CheckCircle,
@@ -19,10 +18,9 @@ import { ROUTES } from '@/shared/constants/routes';
 import { 
   getCompanySectionStatus, 
   calculateCompanyProgress,
-  isCompanyFullyRegistered 
 } from "@/shared/utilities/company-status.utils";
 
-// Definir las 2 secciones (reemplazando las 4 anteriores)
+// Definir las 2 secciones
 const COMPANY_SECTIONS = [
   {
     id: "1",
@@ -55,12 +53,12 @@ export default function CompanyRegisterPage() {
   const [openForm, setOpenForm] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
 
-  // Inicializar la compañía al cargar el componente
+  // ✅ SOLUCIÓN 1: Agregar loadCompany a las dependencias
   useEffect(() => {
     loadCompany();
-  }, [loadCompany]);
+  }, [loadCompany]); // ✅ Ahora incluye loadCompany
 
-  // Calcular progreso total usando la utility
+  // Calcular progreso total
   useEffect(() => {
     const calculatedProgress = calculateCompanyProgress(company);
     setProgress(calculatedProgress);
@@ -69,7 +67,6 @@ export default function CompanyRegisterPage() {
   const openById = (id: string) => setOpenForm(id);
   const closeForm = () => setOpenForm(null);
 
-  // Usar la utility function importada
   const getStatus = (sectionId: string) => {
     return getCompanySectionStatus(company, sectionId);
   };
@@ -149,6 +146,9 @@ export default function CompanyRegisterPage() {
                   {Math.round(progress)}%
                 </span>
               </div>
+              <p className="text-xs text-teal-200">
+                {progress === 100 ? "Completado" : "En progreso"}
+              </p>
             </div>
           </div>
         </div>
@@ -177,7 +177,7 @@ export default function CompanyRegisterPage() {
           </div>
         )}
 
-        {/* Grid de Secciones (ahora solo 2) */}
+        {/* Grid de Secciones */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {COMPANY_SECTIONS.map((section) => {
             const status = getStatus(section.id);
@@ -251,11 +251,17 @@ export default function CompanyRegisterPage() {
 
                 {/* Botón */}
                 <div className="mt-auto">
-                <button className="w-full mt-4 py-2 px-4 border border-primary text-primary rounded-md font-medium hover:bg-primary hover:text-primary-foreground transition-colors">
-                  {status === "Completado"
-                    ? "Editar Información"
-                    : "Completar Sección"}
-                </button>
+                  <button 
+                    className={`w-full mt-4 py-2 px-4 border rounded-md font-medium transition-colors ${
+                      status === "Completado"
+                        ? "border-green-600 text-green-600 hover:bg-green-600 hover:text-white"
+                        : "border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                    }`}
+                  >
+                    {status === "Completado"
+                      ? "Editar Información"
+                      : "Completar Sección"}
+                  </button>
                 </div>
               </div>
             );

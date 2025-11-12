@@ -3,7 +3,6 @@
 
 import Link from "next/link";
 import { Bell, UserCircle, Menu, Settings, LogOut } from "lucide-react";
-import { Button } from "@/shared/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/shared/ui/sheet";
 import { DASHBOARD_LINKS } from "@/shared/constants/dashboard-links";
 import { LogoutUseCase } from "@/core/usecases/logout.usecase";

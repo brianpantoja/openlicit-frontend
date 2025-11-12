@@ -43,7 +43,6 @@ export default function CompanyDocumentsForm({ open, onClose }: CompanyDocuments
   const [filesToUpdate, setFilesToUpdate] = useState<{ [key: string]: File | null }>({});
 
   const {
-    register,
     handleSubmit,
     formState: { errors, isSubmitting },
     reset,
@@ -84,7 +83,7 @@ export default function CompanyDocumentsForm({ open, onClose }: CompanyDocuments
     if (fileInput) fileInput.value = '';
   };
 
-  const onSubmit = async (data: DocumentsFormData) => {
+  const onSubmit = async () => {
     if (!company) return;
 
     try {

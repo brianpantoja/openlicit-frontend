@@ -1,4 +1,4 @@
-// src/storage/auth.store.ts - VERSIÓN COMPLETA CORREGIDA
+// src/storage/auth.store.ts
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { LoginUseCase } from '@/core/usecases/login.usecase';
@@ -9,66 +9,61 @@ import type { User } from '@/core/types/user';
 
 interface AuthState {
   user: User | null;
+  access_token: string | null;
   setUser: (user: User | null) => void;
+  setAccessToken: (token: string | null) => void;
   login: (email: string, password: string) => Promise<void>;
   register: (data: { name: string; email: string; password: string; phone: string }) => Promise<void>;
   logout: () => Promise<void>;
   fetchUser: () => Promise<void>;
+  initializeFromToken: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>()(
-  devtools((set) => ({
+  devtools((set, get) => ({
     user: null,
+    access_token: null,
 
     setUser: (user) => set({ user }),
+    
+    setAccessToken: (access_token) => set({ access_token }),
 
-    // LOGIN 
-    login: async (email, password) => {
-      try {
-        const result = await LoginUseCase.execute(email, password);
-        
-        if (!result) {
-          throw new Error('Credenciales inválidas');
-        }
-        
-        // ✅ CORREGIDO - extraer user del resultado
-        set({ user: result.user });
-      } catch (err: any) {
-        throw new Error(err.message || 'Error al iniciar sesión');
-      }
+    login: async (email: string, password: string) => {
+      const result = await LoginUseCase.execute(email, password);
+      set({ 
+        user: result.user, 
+        access_token: result.access_token,
+      });
     },
 
-    // REGISTER 
     register: async (data) => {
-      try {
-        const user = await RegisterUseCase.execute(data);
-        set({ user });
-      } catch (err: any) {
-        throw new Error(err.message || 'Error al registrar usuario');
-      }
+      const user = await RegisterUseCase.execute(data);
+      set({ user });
     },
 
-    // LOGOUT 
     logout: async () => {
-      try {
-        await LogoutUseCase.execute();
-      } catch (err: any) {
-        console.error('Error al cerrar sesión:', err);
-      } finally {
-        set({ user: null });
-      }
+      await LogoutUseCase.execute();
+      set({ user: null, access_token: null });
     },
 
-    //FETCH USER 
     fetchUser: async () => {
-      try {
-        const user = await FetchUserUseCase.execute();
-        set({ user });
-      } catch (err: any) {
-        if (err.response?.status === 401) {
-          set({ user: null });
-        } else {
-          console.error('Error fetching user:', err);
+      const user = await FetchUserUseCase.execute();
+      set({ user });
+    },
+
+    initializeFromToken: async () => {
+      const { user } = get(); // ✅ CORREGIDO: Removí access_token no usado
+      
+      // Si no hay usuario PERO debería haberlo (porque hay token en cookies)
+      if (!user) {
+        try {
+          console.log('🔄 Initializing user from token...');
+          await get().fetchUser();
+          console.log('✅ User initialized successfully');
+        } catch (error) {
+          console.log('❌ Failed to initialize user:', error);
+          // Si falla, el token es inválido - limpiar
+          set({ user: null, access_token: null });
         }
       }
     },

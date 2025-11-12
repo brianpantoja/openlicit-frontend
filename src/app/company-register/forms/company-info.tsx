@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react"; // ✅ Agregado useCallback
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -35,7 +35,8 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
     formState: { errors, isSubmitting },
     reset,
     setValue,
-    watch
+    watch,
+    // ✅ CORREGIDO: Removido trigger que no se usaba
   } = useForm<CompanyInfoFormData>({
     resolver: zodResolver(companyInfoSchema),
     defaultValues: {
@@ -54,59 +55,63 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
 
   const watchedDepartment = watch("department");
 
-  // Cargar datos iniciales y municipios
+  // ✅ CORREGIDO: useCallback para loadMunicipalities
+  const loadMunicipalities = useCallback(async (department: string) => {
+    const munics = await getMunicipalitiesByDepartment(department);
+    setMunicipalities(munics);
+  }, [getMunicipalitiesByDepartment]); // ✅ Dependencia incluida
+
+  // Cargar datos iniciales y municipios - CORREGIDO
   useEffect(() => {
     if (company && open) {
+      console.log("Cargando datos de empresa:", company);
+      
+      // ✅ CORREGIDO: Usar sector directamente en lugar de sectors[0].sector
+      const sectorValue = company.sector || "";
+      
       setValue("companyName", company.companyName || "");
       setValue("nit", company.nit || "");
       setValue("companyType", company.companyType || "");
-      setValue("constitutionDate", company.constitutionDate || "");
+      setValue("constitutionDate", company.constitutionDate ? new Date(company.constitutionDate).toISOString().split('T')[0] : "");
       setValue("companyEmail", company.companyEmail || "");
       setValue("phone", company.phone || "");
       setValue("legalManager", company.legalManager || "");
       setValue("department", company.department || "");
       setValue("municipality", company.municipality || "");
-      setValue("sector", company.sectors?.[0]?.sector || "");
+      setValue("sector", sectorValue);
 
       // Cargar municipios si hay departamento
       if (company.department) {
         loadMunicipalities(company.department);
       }
-    } else if (!open) {
-      reset();
-      setMunicipalities([]);
     }
-  }, [company, open, setValue, reset]);
+  }, [company, open, setValue, loadMunicipalities]); // ✅ loadMunicipalities incluido
 
-  // Cargar municipios cuando cambia el departamento
+  // Cargar municipios cuando cambia el departamento - CORREGIDO
   useEffect(() => {
-    if (watchedDepartment) {
+    if (watchedDepartment && open) {
       loadMunicipalities(watchedDepartment);
     } else {
       setMunicipalities([]);
-      setValue("municipality", "");
     }
-  }, [watchedDepartment]);
-
-  const loadMunicipalities = async (department: string) => {
-    const munics = await getMunicipalitiesByDepartment(department);
-    setMunicipalities(munics);
-  };
+  }, [watchedDepartment, open, loadMunicipalities]); // ✅ loadMunicipalities incluido
 
   const onSubmit = async (data: CompanyInfoFormData) => {
     try {
-      // Convertir sector string en array de CompanySector
+      console.log("Enviando datos:", data);
+      
+      // ✅ CORREGIDO: Usar sector directamente
       const companyData = {
         ...data,
-        sectors: data.sector ? [{ sector: data.sector }] : []
+        sector: data.sector // ✅ Enviar como string simple
       };
       
       await updateCompany(companyData);
       toast.success("Información de la empresa guardada ✅");
-      onClose();
+      handleClose();
     } catch (error) {
+      console.error("Error al guardar:", error);
       toast.error("Error al guardar la información ❌");
-      console.error(error);
     }
   };
 
@@ -119,6 +124,7 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
   const handleDepartmentChange = (value: string) => {
     setValue("department", value);
     setValue("municipality", "");
+    setMunicipalities([]);
   };
 
   return (
@@ -138,7 +144,7 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Nombre de la Empresa */}
               <div className="md:col-span-2">
-                <Label htmlFor="companyName">Nombre de la empresa</Label>
+                <Label htmlFor="companyName">Nombre de la empresa *</Label>
                 <Input
                   id="companyName"
                   {...register("companyName")}
@@ -151,7 +157,7 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
 
               {/* NIT */}
               <div>
-                <Label htmlFor="nit">NIT</Label>
+                <Label htmlFor="nit">NIT *</Label>
                 <Input
                   id="nit"
                   {...register("nit")}
@@ -164,7 +170,7 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
 
               {/* Tipo de Empresa */}
               <div>
-                <Label htmlFor="companyType">Tipo de empresa</Label>
+                <Label htmlFor="companyType">Tipo de empresa *</Label>
                 <select
                   id="companyType"
                   {...register("companyType")}
@@ -183,7 +189,7 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
 
               {/* Fecha Constitución */}
               <div>
-                <Label htmlFor="constitutionDate">Fecha de constitución</Label>
+                <Label htmlFor="constitutionDate">Fecha de constitución *</Label>
                 <Input
                   id="constitutionDate"
                   type="date"
@@ -196,7 +202,7 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
 
               {/* Correo Empresarial */}
               <div>
-                <Label htmlFor="companyEmail">Correo empresarial</Label>
+                <Label htmlFor="companyEmail">Correo empresarial *</Label>
                 <Input
                   id="companyEmail"
                   type="email"
@@ -210,7 +216,7 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
 
               {/* Teléfono */}
               <div>
-                <Label htmlFor="phone">Teléfono</Label>
+                <Label htmlFor="phone">Teléfono *</Label>
                 <Input
                   id="phone"
                   type="tel"
@@ -224,7 +230,7 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
 
               {/* Representante Legal */}
               <div className="md:col-span-2">
-                <Label htmlFor="legalManager">Representante legal</Label>
+                <Label htmlFor="legalManager">Representante legal *</Label>
                 <Input
                   id="legalManager"
                   {...register("legalManager")}
@@ -246,7 +252,7 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Departamento */}
               <div>
-                <Label htmlFor="department">Departamento</Label>
+                <Label htmlFor="department">Departamento *</Label>
                 <Select
                   value={watchedDepartment}
                   onValueChange={handleDepartmentChange}
@@ -274,14 +280,20 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
 
               {/* Municipio */}
               <div>
-                <Label htmlFor="municipality">Municipio</Label>
+                <Label htmlFor="municipality">Municipio *</Label>
                 <Select
                   value={watch("municipality")}
                   onValueChange={(value: string) => setValue("municipality", value)}
-                  disabled={!watchedDepartment}
+                  disabled={!watchedDepartment || municipalities.length === 0}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Selecciona un municipio" />
+                    <SelectValue placeholder={
+                      !watchedDepartment 
+                        ? "Primero selecciona departamento" 
+                        : municipalities.length === 0
+                        ? "Cargando municipios..."
+                        : "Selecciona un municipio"
+                    } />
                   </SelectTrigger>
                   <SelectContent>
                     {municipalities.map((mun: string) => (
@@ -309,7 +321,7 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
             </h3>
             
             <div>
-              <Label htmlFor="sector">Sector económico principal</Label>
+              <Label htmlFor="sector">Sector económico principal *</Label>
               <Input
                 id="sector"
                 {...register("sector")}
@@ -321,7 +333,10 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
             </div>
           </div>
 
-          <div className="flex justify-end pt-4">
+          <div className="flex justify-end gap-3 pt-4">
+            <Button type="button" variant="outline" onClick={handleClose}>
+              Cancelar
+            </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Guardando..." : "Guardar"}
             </Button>
@@ -331,4 +346,3 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
     </Dialog>
   );
 }
- 
