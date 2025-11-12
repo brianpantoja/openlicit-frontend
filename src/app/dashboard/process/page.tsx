@@ -7,16 +7,28 @@ import { ProcessResultsTable } from "./components/process-results-table";
 import { SearchProcesoRequest } from "@/core/types/process";
 import { parseCurrencyInput } from "@/shared/utilities/process-formatters";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 import { ROUTES } from "@/shared/constants/routes";
 
-type FilterKey = 
-  | 'estadoSeleccionado' | 'tipoSeleccionado' | 'mostrarFiltros' | 'openDropdown'
-  | 'unspscCode' | 'objetoProceso' | 'cuantiaMin' | 'cuantiaMax' 
-  | 'datosEntidad' | 'datosProceso' | 'region' | 'tituloProceso'
-  | 'fechaPublicacionDesde' | 'fechaPublicacionHasta' 
-  | 'fechaOfertasDesde' | 'fechaOfertasHasta' 
-  | 'fechaAperturaDesde' | 'fechaAperturaHasta';
+type FilterKey =
+  | "estadoSeleccionado"
+  | "tipoSeleccionado"
+  | "mostrarFiltros"
+  | "openDropdown"
+  | "unspscCode"
+  | "objetoProceso"
+  | "cuantiaMin"
+  | "cuantiaMax"
+  | "datosEntidad"
+  | "datosProceso"
+  | "region"
+  | "tituloProceso"
+  | "fechaPublicacionDesde"
+  | "fechaPublicacionHasta"
+  | "fechaOfertasDesde"
+  | "fechaOfertasHasta"
+  | "fechaAperturaDesde"
+  | "fechaAperturaHasta";
 
 export default function BuscarPorProceso() {
   const {
@@ -24,11 +36,11 @@ export default function BuscarPorProceso() {
     pagination,
     filters,
     catalogos,
-    validationErrors, 
-    hasErrors,        
+    validationErrors,
+    hasErrors,
     loading,
     catalogosLoading,
-    
+
     performSearch,
     clearSearch,
     updateFilter,
@@ -46,15 +58,22 @@ export default function BuscarPorProceso() {
     const searchParams: SearchProcesoRequest = {
       searchText: filters.datosProceso || undefined,
       unspscCode: filters.unspscCode || undefined,
-      processTypeId: filters.tipoSeleccionado !== "Seleccione" 
-        ? catalogos.tipos.find((t) => t.name === filters.tipoSeleccionado)?.id 
-        : undefined,
-      statusId: filters.estadoSeleccionado !== "Seleccione" 
-        ? catalogos.estados.find((e) => e.name === filters.estadoSeleccionado)?.id 
-        : undefined,
+      processTypeId:
+        filters.tipoSeleccionado !== "Seleccione"
+          ? catalogos.tipos.find((t) => t.name === filters.tipoSeleccionado)?.id
+          : undefined,
+      statusId:
+        filters.estadoSeleccionado !== "Seleccione"
+          ? catalogos.estados.find((e) => e.name === filters.estadoSeleccionado)
+              ?.id
+          : undefined,
       region: filters.region || undefined,
-      basePriceMin: filters.cuantiaMin ? parseCurrencyInput(filters.cuantiaMin) : undefined,
-      basePriceMax: filters.cuantiaMax ? parseCurrencyInput(filters.cuantiaMax) : undefined,
+      basePriceMin: filters.cuantiaMin
+        ? parseCurrencyInput(filters.cuantiaMin)
+        : undefined,
+      basePriceMax: filters.cuantiaMax
+        ? parseCurrencyInput(filters.cuantiaMax)
+        : undefined,
       page: page,
       limit: pagination.limit,
     };
@@ -84,13 +103,14 @@ export default function BuscarPorProceso() {
               Buscar por proceso
             </h2>
             <p className="text-teal-600 text-sm mt-1">
-              Utiliza los filtros para encontrar procesos de contratación específicos
+              Utiliza los filtros para encontrar procesos de contratación
+              específicos
             </p>
           </div>
 
           {/* Formulario de búsqueda */}
           <div className="p-6">
-            <ProcessSearchForm 
+            <ProcessSearchForm
               filters={filters}
               catalogos={catalogos}
               validationErrors={validationErrors}
@@ -108,7 +128,7 @@ export default function BuscarPorProceso() {
           <div className="px-6 pb-6">
             {resultados.length > 0 && (
               <div className="mt-6 border-t border-gray-200 pt-6">
-                <ProcessResultsTable 
+                <ProcessResultsTable
                   resultados={resultados}
                   pagination={pagination}
                   onPageChange={handlePageChange}
@@ -117,15 +137,17 @@ export default function BuscarPorProceso() {
             )}
 
             {resultados.length === 0 && !loading && (
-              <div className="mt-8 text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
-                <div className="text-gray-400 mb-3">
-                  <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
+              <div className="mt-8 text-center py-12 bg-teal-50 rounded-lg border border-teal-200">
+                <div className="text-teal-600 mb-3 flex justify-center">
+                  <Search className="w-16 h-16" strokeWidth={1.5} />
                 </div>
-                <h3 className="text-lg font-medium text-gray-600 mb-2">No se encontraron resultados</h3>
+
+                <h3 className="text-lg font-medium text-gray-600 mb-2">
+                  No se encontraron resultados
+                </h3>
                 <p className="text-gray-500 text-sm">
-                  Realice una búsqueda para ver los procesos de contratación disponibles
+                  Realice una búsqueda para ver los procesos de contratación
+                  disponibles
                 </p>
               </div>
             )}
@@ -133,8 +155,12 @@ export default function BuscarPorProceso() {
             {loading && resultados.length === 0 && (
               <div className="mt-8 text-center py-12">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600 mx-auto mb-4"></div>
-                <p className="text-gray-600 font-medium">Buscando procesos...</p>
-                <p className="text-gray-500 text-sm mt-1">Esto puede tomar unos segundos</p>
+                <p className="text-gray-600 font-medium">
+                  Buscando procesos...
+                </p>
+                <p className="text-gray-500 text-sm mt-1">
+                  Esto puede tomar unos segundos
+                </p>
               </div>
             )}
           </div>

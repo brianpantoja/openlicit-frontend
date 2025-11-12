@@ -85,7 +85,6 @@ export const ProcessSearchForm = ({
   catalogosLoading = false,
   hasResults = false,
 }: ProcessSearchFormProps) => {
-
   const handleBuscar = () => {
     console.log("🔍 DEBUG - Estado seleccionado:", filters.estadoSeleccionado);
     console.log("🔍 DEBUG - Catálogo de estados:", catalogos.estados);
@@ -137,33 +136,33 @@ export const ProcessSearchForm = ({
     onFilterChange(field, value);
   };
 
-const toggleDropdown = (dropdown: string) => {
-  // Si el dropdown ya está abierto, lo cerramos
-  if (filters.openDropdown === dropdown) {
-    onFilterChange("openDropdown", null);
-  } else {
-    // Si no, abrimos el nuevo dropdown
-    onFilterChange("openDropdown", dropdown);
-  }
-};
+  const toggleDropdown = (dropdown: string) => {
+    // Si el dropdown ya está abierto, lo cerramos
+    if (filters.openDropdown === dropdown) {
+      onFilterChange("openDropdown", null);
+    } else {
+      // Si no, abrimos el nuevo dropdown
+      onFilterChange("openDropdown", dropdown);
+    }
+  };
 
-const selectEstado = (estado: string) => {
-  console.log("✅ Estado seleccionado:", estado);
-  onFilterChange("estadoSeleccionado", estado);
-  // Cerramos el dropdown después de seleccionar
-  setTimeout(() => {
-    onFilterChange("openDropdown", null);
-  }, 100);
-};
+  const selectEstado = (estado: string) => {
+    console.log("✅ Estado seleccionado:", estado);
+    onFilterChange("estadoSeleccionado", estado);
+    // Cerramos el dropdown después de seleccionar
+    setTimeout(() => {
+      onFilterChange("openDropdown", null);
+    }, 100);
+  };
 
-const selectTipo = (tipo: string) => {
-  console.log("✅ Tipo seleccionado:", tipo);
-  onFilterChange("tipoSeleccionado", tipo);
-  // Cerramos el dropdown después de seleccionar
-  setTimeout(() => {
-    onFilterChange("openDropdown", null);
-  }, 100);
-};
+  const selectTipo = (tipo: string) => {
+    console.log("✅ Tipo seleccionado:", tipo);
+    onFilterChange("tipoSeleccionado", tipo);
+    // Cerramos el dropdown después de seleccionar
+    setTimeout(() => {
+      onFilterChange("openDropdown", null);
+    }, 100);
+  };
 
   const toggleFiltros = () => {
     onFilterChange("mostrarFiltros", !filters.mostrarFiltros);
@@ -285,9 +284,7 @@ const selectTipo = (tipo: string) => {
 
       {/* Filtros adicionales */}
       {filters.mostrarFiltros && (
-        <div
-          className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 relative"
-        >
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 relative">
           {/* Datos entidad y proceso */}
           <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col">
@@ -343,136 +340,156 @@ const selectTipo = (tipo: string) => {
           </div>
 
           {/* Estado */}
-   {/* Estado */}
-<div className="relative">
-  <label className="text-sm font-semibold text-gray-700">
-    Estado
-    {catalogosLoading && (
-      <span className="text-xs text-gray-500 ml-2">(Cargando...)</span>
-    )}
-  </label>
-  <button
-    type="button"
-    onClick={() => toggleDropdown("estado")}
-    disabled={catalogosLoading}
-    className="w-full mt-1 flex justify-between items-center rounded-lg border border-teal-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-teal-500 hover:bg-teal-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
-  >
-    <span className={filters.estadoSeleccionado === "Seleccione" ? "text-gray-400" : "text-gray-700"}>
-      {catalogosLoading ? "Cargando..." : filters.estadoSeleccionado}
-    </span>
-    {catalogosLoading ? (
-      <Loader2 className="h-4 w-4 animate-spin text-teal-700" />
-    ) : (
-      <ChevronDown 
-        size={18} 
-        className={`text-teal-700 transition-transform ${
-          filters.openDropdown === "estado" ? "rotate-180" : ""
-        }`} 
-      />
-    )}
-  </button>
-  
-  {filters.openDropdown === "estado" && !catalogosLoading && (
-    <div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto z-50"> {/* Aumenté z-index */}
-      <div
-        className={`px-3 py-2 text-sm cursor-pointer transition-colors ${
-          filters.estadoSeleccionado === "Seleccione" 
-            ? "bg-teal-100 text-teal-700 font-medium" 
-            : "hover:bg-teal-50 text-gray-700"
-        }`}
-        onClick={() => selectEstado("Seleccione")}
-      >
-        ⬜ Seleccione
-      </div>
-      {catalogos.estados.length === 0 ? (
-        <div className="px-3 py-2 text-sm text-gray-500 text-center">
-          No hay estados disponibles
-        </div>
-      ) : (
-        catalogos.estados.map((estado) => (
-          <div
-            key={estado.id}
-            className={`px-3 py-2 text-sm cursor-pointer transition-colors ${
-              filters.estadoSeleccionado === estado.name 
-                ? "bg-teal-100 text-teal-700 font-medium" 
-                : "hover:bg-teal-50 text-gray-700"
-            }`}
-            onClick={() => selectEstado(estado.name)}
-          >
-            {filters.estadoSeleccionado === estado.name ? "✅ " : "◯ "}
-            {estado.name}
+          {/* Estado */}
+          <div className="relative">
+            <label className="text-sm font-semibold text-gray-700">
+              Estado
+              {catalogosLoading && (
+                <span className="text-xs text-gray-500 ml-2">
+                  (Cargando...)
+                </span>
+              )}
+            </label>
+            <button
+              type="button"
+              onClick={() => toggleDropdown("estado")}
+              disabled={catalogosLoading}
+              className="w-full mt-1 flex justify-between items-center rounded-lg border border-teal-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-teal-500 hover:bg-teal-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span
+                className={
+                  filters.estadoSeleccionado === "Seleccione"
+                    ? "text-gray-400"
+                    : "text-gray-700"
+                }
+              >
+                {catalogosLoading ? "Cargando..." : filters.estadoSeleccionado}
+              </span>
+              {catalogosLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin text-teal-700" />
+              ) : (
+                <ChevronDown
+                  size={18}
+                  className={`text-teal-700 transition-transform ${
+                    filters.openDropdown === "estado" ? "rotate-180" : ""
+                  }`}
+                />
+              )}
+            </button>
+
+            {filters.openDropdown === "estado" && !catalogosLoading && (
+              <div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto z-50">
+                {" "}
+                {/* Aumenté z-index */}
+                <div
+                  className={`px-3 py-2 text-sm cursor-pointer transition-colors ${
+                    filters.estadoSeleccionado === "Seleccione"
+                      ? "bg-teal-100 text-teal-700 font-medium"
+                      : "hover:bg-teal-50 text-gray-700"
+                  }`}
+                  onClick={() => selectEstado("Seleccione")}
+                >
+                  ⬜ Seleccione
+                </div>
+                {catalogos.estados.length === 0 ? (
+                  <div className="px-3 py-2 text-sm text-gray-500 text-center">
+                    No hay estados disponibles
+                  </div>
+                ) : (
+                  catalogos.estados.map((estado) => (
+                    <div
+                      key={estado.id}
+                      className={`px-3 py-2 text-sm cursor-pointer transition-colors ${
+                        filters.estadoSeleccionado === estado.name
+                          ? "bg-teal-100 text-teal-700 font-medium"
+                          : "hover:bg-teal-50 text-gray-700"
+                      }`}
+                      onClick={() => selectEstado(estado.name)}
+                    >
+                      {filters.estadoSeleccionado === estado.name
+                        ? "✅ "
+                        : "◯ "}
+                      {estado.name}
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
-        ))
-      )}
-    </div>
-  )}
-</div>
 
           {/* Tipo de proceso */}
-     {/* Tipo de proceso */}
-<div className="relative">
-  <label className="text-sm font-semibold text-gray-700">
-    Tipo de proceso
-    {catalogosLoading && (
-      <span className="text-xs text-gray-500 ml-2">(Cargando...)</span>
-    )}
-  </label>
-  <button
-    type="button"
-    onClick={() => toggleDropdown("tipo")}
-    disabled={catalogosLoading}
-    className="w-full mt-1 flex justify-between items-center rounded-lg border border-teal-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-teal-500 hover:bg-teal-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
-  >
-    <span className={filters.tipoSeleccionado === "Seleccione" ? "text-gray-400" : "text-gray-700"}>
-      {catalogosLoading ? "Cargando..." : filters.tipoSeleccionado}
-    </span>
-    {catalogosLoading ? (
-      <Loader2 className="h-4 w-4 animate-spin text-teal-700" />
-    ) : (
-      <ChevronDown 
-        size={18} 
-        className={`text-teal-700 transition-transform ${
-          filters.openDropdown === "tipo" ? "rotate-180" : ""
-        }`} 
-      />
-    )}
-  </button>
-  
-  {filters.openDropdown === "tipo" && !catalogosLoading && (
-    <div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto z-50">
-      <div
-        className={`px-3 py-2 text-sm cursor-pointer transition-colors ${
-          filters.tipoSeleccionado === "Seleccione" 
-            ? "bg-teal-100 text-teal-700 font-medium" 
-            : "hover:bg-teal-50 text-gray-700"
-        }`}
-        onClick={() => selectTipo("Seleccione")}
-      >
-        ⬜ Seleccione
-      </div>
-      {catalogos.tipos.length === 0 ? (
-        <div className="px-3 py-2 text-sm text-gray-500 text-center">
-          No hay tipos disponibles
-        </div>
-      ) : (
-        catalogos.tipos.map((tipo) => (
-          <div
-            key={tipo.id}
-            className={`px-3 py-2 text-sm cursor-pointer transition-colors ${
-              filters.tipoSeleccionado === tipo.name 
-                ? "bg-teal-100 text-teal-700 font-medium" 
-                : "hover:bg-teal-50 text-gray-700"
-            }`}
-            onClick={() => selectTipo(tipo.name)}
-          >
-            {filters.tipoSeleccionado === tipo.name ? "✅ " : "◯ "}
-            {tipo.name}
+          {/* Tipo de proceso */}
+          <div className="relative">
+            <label className="text-sm font-semibold text-gray-700">
+              Tipo de proceso
+              {catalogosLoading && (
+                <span className="text-xs text-gray-500 ml-2">
+                  (Cargando...)
+                </span>
+              )}
+            </label>
+            <button
+              type="button"
+              onClick={() => toggleDropdown("tipo")}
+              disabled={catalogosLoading}
+              className="w-full mt-1 flex justify-between items-center rounded-lg border border-teal-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-teal-500 hover:bg-teal-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span
+                className={
+                  filters.tipoSeleccionado === "Seleccione"
+                    ? "text-gray-400"
+                    : "text-gray-700"
+                }
+              >
+                {catalogosLoading ? "Cargando..." : filters.tipoSeleccionado}
+              </span>
+              {catalogosLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin text-teal-700" />
+              ) : (
+                <ChevronDown
+                  size={18}
+                  className={`text-teal-700 transition-transform ${
+                    filters.openDropdown === "tipo" ? "rotate-180" : ""
+                  }`}
+                />
+              )}
+            </button>
+
+            {filters.openDropdown === "tipo" && !catalogosLoading && (
+              <div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto z-50">
+                <div
+                  className={`px-3 py-2 text-sm cursor-pointer transition-colors ${
+                    filters.tipoSeleccionado === "Seleccione"
+                      ? "bg-teal-100 text-teal-700 font-medium"
+                      : "hover:bg-teal-50 text-gray-700"
+                  }`}
+                  onClick={() => selectTipo("Seleccione")}
+                >
+                  ⬜ Seleccione
+                </div>
+                {catalogos.tipos.length === 0 ? (
+                  <div className="px-3 py-2 text-sm text-gray-500 text-center">
+                    No hay tipos disponibles
+                  </div>
+                ) : (
+                  catalogos.tipos.map((tipo) => (
+                    <div
+                      key={tipo.id}
+                      className={`px-3 py-2 text-sm cursor-pointer transition-colors ${
+                        filters.tipoSeleccionado === tipo.name
+                          ? "bg-teal-100 text-teal-700 font-medium"
+                          : "hover:bg-teal-50 text-gray-700"
+                      }`}
+                      onClick={() => selectTipo(tipo.name)}
+                    >
+                      {filters.tipoSeleccionado === tipo.name ? "✅ " : "◯ "}
+                      {tipo.name}
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
-        ))
-      )}
-    </div>
-  )}
-</div> 
 
           <div>
             <label className="text-sm font-semibold text-gray-700">
