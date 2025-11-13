@@ -109,7 +109,7 @@ export default function BuscarPorProceso() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-cyan-50 to-blue-50">
+    <div className="min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
       {/* Botón volver arriba a la izquierda */}
       <div className="max-w-7xl mx-auto px-4 py-6">
         <Link
@@ -123,13 +123,13 @@ export default function BuscarPorProceso() {
 
       {/* Contenido principal */}
       <div className="max-w-7xl mx-auto px-4 pb-8">
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-lg border border-teal-200 overflow-hidden">
           {/* Encabezado de la sección */}
-          <div className="bg-linear-to-r from-teal-50 to-cyan-50 border-b border-gray-200 px-6 py-4">
+          <div className="bg-linear-to-r border-b border-teal-200 px-6 py-4">
             <h2 className="text-xl sm:text-2xl font-bold text-teal-800">
               Buscar por proceso
             </h2>
-            <p className="text-teal-600 text-sm mt-1">
+            <p className="text-teal-600 text-sm font-semibold mt-1">
               Utiliza los filtros para encontrar procesos de contratación
               específicos
             </p>

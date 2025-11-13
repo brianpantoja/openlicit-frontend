@@ -65,7 +65,7 @@ export default function ProcessDetailPage() {
   const [process, setProcess] = useState<any | null>(null);
   const [openModal, setOpenModal] = useState<string | null>(null);
   const [requisitos, setRequisitos] = useState(requisitosIniciales);
-  const [detalleFaltante, setDetalleFaltante] = useState<any | null>(null); // para el segundo modal
+  const [detalleFaltante, setDetalleFaltante] = useState<any | null>(null);
 
   // Calcular porcentaje según los requisitos
   const calcularPorcentaje = (tipo: keyof typeof requisitos) => {
@@ -387,11 +387,11 @@ export default function ProcessDetailPage() {
                 href="https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9097970"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-teal-700 hover:text-teal-800 hover:underline break-words text-sm flex-1"
+                className="text-teal-700 hover:text-teal-800 hover:underline break-all text-sm flex-1"
               >
                 https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9097970
               </a>
-              <div className="ml-3 flex-shrink-0">
+              <div className="ml-3 shrink-0">
                 <CopyButton textToCopy="https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9097970" />
               </div>
             </div>
@@ -408,11 +408,11 @@ export default function ProcessDetailPage() {
                 href="https://www.secop.gov.co/CO1BusinessLine/Tendering/ContractNoticeView/Index?notice=CO1.NTC.9097970"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-teal-700 hover:text-teal-800 hover:underline break-words text-sm flex-1"
+                className="text-teal-700 hover:text-teal-800 hover:underline break-all text-sm flex-1"
               >
                 https://www.secop.gov.co/CO1BusinessLine/Tendering/ContractNoticeView/Index?notice=CO1.NTC.9097970
               </a>
-              <div className="ml-3 flex-shrink-0">
+              <div className="ml-3 shrink-0">
                 <CopyButton textToCopy="https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9097970" />
               </div>
             </div>

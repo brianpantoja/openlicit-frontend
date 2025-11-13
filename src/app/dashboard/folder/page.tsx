@@ -52,9 +52,9 @@ export default function CarpetaPage() {
   return (
     <div className="min-h-screen px-4 sm:px-6 lg:px-10 py-8">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-6xl mx-auto gap-4 mb-8">
-        <h1 className="text-3xl font-bold text-teal-900">Mis carpetas</h1>
+        <h1 className="text-3xl font-bold text-teal-900 mb-10">Mis carpetas</h1>
 
-        <button className="bg-teal-900 hover:bg-teal-800 text-white font-semibold px-5 py-2 rounded-lg flex items-center justify-center gap-2 w-full sm:w-auto transition-colors">
+        <button className="bg-teal-800 hover:bg-teal-700 text-white font-semibold px-5 py-2 rounded-lg flex items-center justify-center gap-2 w-full sm:w-auto transition-transform duration-300 transform hover:scale-110">
           <FolderPlus size={18} /> Nuevo
         </button>
       </div>
@@ -64,15 +64,15 @@ export default function CarpetaPage() {
         {carpetas.map((carpeta, index) => (
           <div
             key={index}
-            className="bg-teal-900 text-white p-6 rounded-xl shadow-md flex flex-col justify-between hover:shadow-lg transition-shadow min-h-[200px]"
+            className="bg-teal-800 text-white p-6 rounded-xl shadow-md flex flex-col justify-between hover:shadow-lg transition-shadow min-h-[200px]"
           >
-            <div className="flex flex-col justify-between flex-grow">
+            <div className="flex flex-col justify-between grow">
               <div>
                 <h2 className="font-semibold text-lg mb-1 flex items-center gap-2 flex-wrap">
-                  <FolderClosed size={20} className="text-teal-300 flex-shrink-0" />
+                  <FolderClosed size={20} className="text-teal-300 shrink-0" />
                   <span>{carpeta.nombre}</span>
                 </h2>
-                <p className="text-sm break-words">{carpeta.descripcion}</p>
+                <p className="text-sm word-break">{carpeta.descripcion}</p>
                 <p className="text-sm font-medium mt-3">
                   {carpeta.contratos} contratos
                 </p>
@@ -87,19 +87,19 @@ export default function CarpetaPage() {
             <div className="flex justify-end gap-4 flex-wrap mt-auto">
               <button
                 title="Ver"
-                className="hover:text-teal-300 transition-colors"
+                className="hover:text-teal-300 transition-transform transform hover:-translate-y-1 duration-300"
               >
                 <Eye size={18} className="w-5 h-5" />
               </button>
               <button
                 title="Editar"
-                className="hover:text-teal-300 transition-colors"
+                className="hover:text-teal-300 transition-transform transform hover:-translate-y-1 duration-300"
               >
                 <FolderPen size={18} className="w-5 h-5" />
               </button>
               <button
                 title="Eliminar"
-                className="hover:text-teal-300 transition-colors"
+                className="hover:text-teal-300 transition-transform transform hover:-translate-y-1 duration-300"
               >
                 <Trash2 size={18} className="w-5 h-5" />
               </button>

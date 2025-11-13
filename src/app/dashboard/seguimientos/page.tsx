@@ -39,7 +39,11 @@ export default function SeguimientoPage() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const toggleSeleccion = (lista: string[], setLista: any, opcion: string) => {
+  const toggleSeleccion = (
+    lista: string[],
+    setLista: React.Dispatch<React.SetStateAction<string[]>>,
+    opcion: string
+  ) => {
     if (lista.includes(opcion)) {
       setLista(lista.filter((item) => item !== opcion));
     } else {
@@ -47,7 +51,12 @@ export default function SeguimientoPage() {
     }
   };
 
-  const estados = ["Publicado", "Proceso adjudicado y celebrado", "Proceso cancelado", "Obsoleto"];
+  const estados = [
+    "Publicado",
+    "Proceso adjudicado y celebrado",
+    "Proceso cancelado",
+    "Obsoleto",
+  ];
   const entidades = [
     "Ministerio de educación",
     "Alcaldía de Neiva",
@@ -60,21 +69,21 @@ export default function SeguimientoPage() {
       titulo: "Adquisición de software educativo",
       entidad: "Ministerio de educación",
       publicacion: "Cierre 10 Oct 2025",
-      estado: "Abierto",
+      estado: "Publicado",
     },
     {
       id: 2,
       titulo: "Implementación de red de datos",
       entidad: "Alcaldía de Neiva",
       publicacion: "Cierre 15 Dic 2025",
-      estado: "Cerrado",
+      estado: "Proceso adjudicado y celebrado",
     },
     {
       id: 3,
       titulo: "Compra de equipos tecnológicos",
       entidad: "Gobernación del Huila",
       publicacion: "Cierre 10 Ene 2026",
-      estado: "Suspendido",
+      estado: "Proceso cancelado",
     },
   ];
 
@@ -220,7 +229,10 @@ export default function SeguimientoPage() {
               </button>
 
               {mostrarCalendario && (
-                <div className="absolute left-1/2 -translate-x-1/2 mt-2 z-50" ref={calendarRef} >
+                <div
+                  className="absolute left-1/2 -translate-x-1/2 mt-2 z-50"
+                  ref={calendarRef}
+                >
                   <Calendar
                     mode="single"
                     selected={fechaSeleccionada}
@@ -242,7 +254,7 @@ export default function SeguimientoPage() {
         {seguimientos.map((item) => (
           <div
             key={item.id}
-            className="bg-teal-900 text-white p-8 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center"
+            className="bg-teal-800 text-white p-8 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center"
           >
             <div>
               <h2 className="text-lg font-semibold">{item.titulo}</h2>
@@ -257,19 +269,19 @@ export default function SeguimientoPage() {
               <div className="flex items-center gap-3">
                 <Eye
                   size={18}
-                  className="cursor-pointer hover:text-teal-300 transition-colors"
+                  className="cursor-pointer hover:text-teal-300 transition-transform transform hover:-translate-y-1 duration-300"
                 />
                 <Bell
                   size={18}
-                  className="cursor-pointer hover:text-teal-300 transition-colors"
+                  className="cursor-pointer hover:text-teal-300 transition-transform transform hover:-translate-y-1 duration-300"
                 />
                 <Trash2
                   size={18}
-                  className="cursor-pointer hover:text-teal-300 transition-colors"
+                  className="cursor-pointer hover:text-teal-300 transition-transform transform hover:-translate-y-1 duration-300"
                 />
                 <Share2
                   size={18}
-                  className="cursor-pointer hover:text-teal-300 transition-colors"
+                  className="cursor-pointer hover:text-teal-300 transition-transform transform hover:-translate-y-1 duration-300"
                 />
               </div>
             </div>
