@@ -47,7 +47,7 @@ export default function SeguimientoPage() {
     }
   };
 
-  const estados = ["Abierto", "Cerrado", "Suspendido", "Adjudicado"];
+  const estados = ["Publicado", "Proceso adjudicado y celebrado", "Proceso cancelado", "Obsoleto"];
   const entidades = [
     "Ministerio de educación",
     "Alcaldía de Neiva",
@@ -96,7 +96,7 @@ export default function SeguimientoPage() {
       </h1>
 
       {/* Sección superior*/}
-      <div className="bg-teal-900 text-white rounded-xl p-6 md:p-8 mb-8">
+      <div className="bg-teal-800 text-white rounded-xl p-6 md:p-8 mb-8">
         <div className="flex flex-col lg:flex-row justify-between items-center gap-8 w-full">
           <div className="flex flex-col sm:flex-row gap-8 text-center w-full lg:w-auto justify-center">
             <div>
@@ -124,7 +124,7 @@ export default function SeguimientoPage() {
                   setMostrarEntidad(false);
                   setMostrarCalendario(false);
                 }}
-                className="w-full sm:w-auto bg-teal-800 px-4 py-2 rounded-lg flex items-center justify-center gap-1 hover:bg-teal-700 transition-colors"
+                className="w-full sm:w-auto bg-teal-700 px-4 py-2 rounded-lg flex items-center justify-center gap-1 hover:bg-teal-600 transition-colors"
               >
                 Estado <ChevronDown size={16} />
               </button>
@@ -167,7 +167,7 @@ export default function SeguimientoPage() {
                   setMostrarEstado(false);
                   setMostrarCalendario(false);
                 }}
-                className="w-full sm:w-auto bg-teal-800 px-4 py-2 rounded-lg flex items-center justify-center gap-1 hover:bg-teal-700 transition-colors"
+                className="w-full sm:w-auto bg-teal-700 px-4 py-2 rounded-lg flex items-center justify-center gap-1 hover:bg-teal-600 transition-colors"
               >
                 Entidad <ChevronDown size={16} />
               </button>
@@ -211,7 +211,7 @@ export default function SeguimientoPage() {
                   setMostrarEntidad(false);
                   setMostrarEstado(false);
                 }}
-                className="w-full sm:w-auto bg-teal-800 px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-teal-700 transition-colors whitespace-nowrap"
+                className="w-full sm:w-auto bg-teal-700 px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-teal-600 transition-colors whitespace-nowrap"
               >
                 <CalendarIcon size={16} />
                 {fechaSeleccionada

@@ -6,10 +6,9 @@ import {
   formatCurrency,
   formatDate,
 } from "@/shared/utilities/process-formatters";
+import { Star, Share2, ExternalLink } from "lucide-react";
 import { ProcessPagination } from "./process-pagination";
 import { useRouter } from "next/navigation";
-
-
 
 interface ProcessResultsTableProps {
   resultados: ProcesoResponse[];
@@ -27,7 +26,7 @@ export const ProcessResultsTable = ({
   pagination,
   onPageChange,
 }: ProcessResultsTableProps) => {
-    const router = useRouter();
+  const router = useRouter();
 
   return (
     <div className="w-full max-w-8xl mt-8 bg-white rounded-xl shadow-md overflow-hidden">
@@ -49,7 +48,6 @@ export const ProcessResultsTable = ({
               <th className="py-3 px-2 text-center font-semibold">
                 Fecha Publicación
               </th>
-              <th className="py-3 px-2 text-center font-semibold">Acción</th>
             </tr>
           </thead>
 
@@ -57,31 +55,74 @@ export const ProcessResultsTable = ({
             {resultados.map((item, index) => (
               <tr
                 key={`${item.processId}-${index}`}
-                onClick={() => router.push(`/dashboard/process/Detalle?processId=${item.processId}`)}
-                className="hover:bg-teal-50 transition duration-150 ease-in-out text-center cursor-pointer"
+                onClick={() =>
+                  router.push(
+                    `/dashboard/process/Detalle?processId=${item.processId}`
+                  )
+                }
+                className="group hover:bg-teal-50 transition duration-150 ease-in-out text-center cursor-pointer"
               >
                 <td className="py-3 px-2 font-semibold text-teal-800">
                   {item.entity}
                 </td>
                 <td className="py-3 px-2">{item.reference}</td>
                 <td className="py-3 px-2">{item.title}</td>
-                <td className="py-3 px-2">
-                  <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      item.status?.name === "Publicado"
-                        ? "bg-green-100 text-green-800"
-                        : item.status?.name === "Adjudicado"
-                        ? "bg-blue-100 text-blue-800"
-                        : item.status?.name === "Cerrado"
-                        ? "bg-gray-100 text-gray-800"
-                        : "bg-yellow-100 text-yellow-800"
-                    }`}
-                  >
-                    {item.status?.name || "N/A"}
-                  </span>
+                <td className="py-3 px-2 text-center align-middle relative group overflow-hidden">
+                  <div className="flex flex-col items-center justify-center h-full">
+                    <span
+                      className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium transition-transform duration-300 ease-in-out
+                      ${
+                        item.status?.name === "Publicado"
+                          ? "bg-green-100 text-green-800"
+                          : item.status?.name === "Adjudicado"
+                          ? "bg-blue-100 text-blue-800"
+                          : item.status?.name === "Cerrado"
+                          ? "bg-gray-100 text-gray-800"
+                          : "bg-yellow-100 text-yellow-800"
+                      }
+                            group-hover:-translate-y-3
+                      `}
+                    >
+                      {item.status?.name || "N/A"}
+                    </span>
+                    {/* Íconos debajo del título */}
+                    <div className="absolute left-1/2 bottom-2 -translate-x-1/2 flex items-center justify-center gap-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-in-out">
+                      {" "}
+                      {/* Favorito */}
+                      <button
+                        onClick={() =>
+                          alert(`Agregado a favoritos: ${item.title}`)
+                        }
+                        className="p-1.5 rounded-full hover:bg-yellow-100 text-yellow-500 transition-colors"
+                        title="Agregar a favoritos"
+                      >
+                        <Star className="w-4 h-4" />
+                      </button>
+                      {/* Compartir */}
+                      <button
+                        onClick={() =>
+                          navigator.clipboard.writeText(item.secopLink)
+                        }
+                        className="p-1.5 rounded-full hover:bg-blue-100 text-blue-500 transition-colors"
+                        title="Copiar enlace"
+                      >
+                        <Share2 className="w-4 h-4" />
+                      </button>
+                      {/* Ver en SECOP */}
+                      <a
+                        href={item.secopLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-1.5 rounded-full hover:bg-teal-100 text-teal-600 transition-colors"
+                        title="Ver en SECOP"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    </div>
+                  </div>
                 </td>
                 <td className="py-3 px-2">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                  <span className="inline-flex items-center px-3 py-2 text-sm text-gray-800">
                     {item.processType?.name || "N/A"}
                   </span>
                 </td>
@@ -89,17 +130,6 @@ export const ProcessResultsTable = ({
                 <td className="py-3 px-2">{formatCurrency(item.basePrice)}</td>
                 <td className="py-3 px-2">
                   {formatDate(item.publicationDate)}
-                </td>
-                <td className="py-3 px-2">
-                  <a
-                    href={`/dashboard/process/${item.processId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium 
-                   px-4 py-1.5 rounded-md shadow-sm transition duration-200 inline-block"
-                  >
-                    Ver en SECOP
-                  </a>
                 </td>
               </tr>
             ))}

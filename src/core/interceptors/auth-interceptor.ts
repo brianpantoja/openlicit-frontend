@@ -10,7 +10,6 @@ export const authErrorInterceptor = {
     }
     return Promise.reject(error);
   },
-  
   onFulfilled: (response: AxiosResponse): AxiosResponse => {
     return response;
   },
