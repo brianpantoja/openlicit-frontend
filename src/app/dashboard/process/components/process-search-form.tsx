@@ -103,8 +103,12 @@ export function ProcessSearchForm({
 
       // Buscar IDs de estado y tipo basados en los nombres seleccionados
       processTypeId:
-        filters.tipoSeleccionado !== "Seleccione"
-          ? catalogos.tipos.find((t) => t.name === filters.tipoSeleccionado)?.id
+        filters.tipoSeleccionado !== "Seleccione" && catalogos.tipos.length > 0
+          ? catalogos.tipos.find(
+              (t) =>
+                t.name.trim().toLowerCase() ===
+                filters.tipoSeleccionado.trim().toLowerCase()
+            )?.id
           : undefined,
       statusId:
         filters.estadoSeleccionado !== "Seleccione"

@@ -1,11 +1,11 @@
 // src/app/dashboard/process/hooks/use-process-search.ts
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { procesoService } from "@/core/services/process.service";
 import { SearchProcesoRequest, ProcesoResponse, CatalogoItem } from "@/core/types/process";
-import { searchProcessSchema, SearchProcessInput } from "@/shared/utilities/process-validators";
+import { searchProcessSchema } from "@/shared/utilities/process-validators";
 import { parseCurrencyInput } from "@/shared/utilities/process-formatters"; 
 
 interface ProcessSearchState {
@@ -122,38 +122,38 @@ export const useProcessSearch = () => {
   });
 
   // Validación en tiempo real para campos críticos
- const validateField = (field: string, value: any) => {
-  try {
-    // Validación específica para UNSPSC
-    if (field === 'unspscCode' && value) {
-      const unspscRegex = /^\d*$/;
-      if (!unspscRegex.test(value)) {
-        return 'Código UNSPSC debe contener solo números';
+  const validateField = (field: string, value: string) => {
+    try {
+      // Validación específica para UNSPSC
+      if (field === 'unspscCode' && value) {
+        const unspscRegex = /^\d*$/;
+        if (!unspscRegex.test(value)) {
+          return 'Código UNSPSC debe contener solo números';
+        }
       }
-    }
 
-    // Validación para Objeto de proceso
-    if (field === 'objetoProceso' && value) {
-      const objetoProcesoRegex = /^[a-zA-Z0-9\s,.-]*$/;
-      if (!objetoProcesoRegex.test(value)) {
-        return 'Solo se permiten letras, números y espacios';
+      // Validación para Objeto de proceso
+      if (field === 'objetoProceso' && value) {
+        const objetoProcesoRegex = /^[a-zA-Z0-9\s,.-]*$/;
+        if (!objetoProcesoRegex.test(value)) {
+          return 'Solo se permiten letras, números y espacios';
+        }
       }
-    }
 
-    // Validación para cuantías
-    if ((field === 'cuantiaMin' || field === 'cuantiaMax') && value) {
-      const numericValue = parseCurrencyInput(value);
-      if (isNaN(numericValue) || numericValue < 0) {
-        return 'La cuantía debe ser un número válido mayor o igual a 0';
+      // Validación para cuantías
+      if ((field === 'cuantiaMin' || field === 'cuantiaMax') && value) {
+        const numericValue = parseCurrencyInput(value);
+        if (isNaN(numericValue) || numericValue < 0) {
+          return 'La cuantía debe ser un número válido mayor o igual a 0';
+        }
       }
-    }
 
-    // Si pasa todas las validaciones, limpiar error
-    return undefined;
-  } catch (error) {
-    return 'Error de validación';
-  }
-};
+      // Si pasa todas las validaciones, limpiar error
+      return undefined;
+    } catch {
+      return 'Error de validación';
+    }
+  };
 
   // Validación completa al enviar
   const validateForm = (searchParams: SearchProcesoRequest): boolean => {
@@ -161,11 +161,12 @@ export const useProcessSearch = () => {
       searchProcessSchema.parse(searchParams);
       setState(prev => ({ ...prev, validationErrors: {} }));
       return true;
-    } catch (error: any) {
-      if (error.errors) {
+    } catch (zodError: unknown) {
+      if (zodError instanceof Error && 'errors' in zodError) {
         const errors: { [key: string]: string } = {};
-        error.errors.forEach((err: any) => {
-          if (err.path) {
+        const zodErrors = (zodError as { errors: Array<{ path?: string[]; message: string }> }).errors;
+        zodErrors.forEach((err) => {
+          if (err.path && err.path[0]) {
             errors[err.path[0]] = err.message;
           }
         });
@@ -210,31 +211,31 @@ export const useProcessSearch = () => {
     }));
   };
 
- const updateFilter = (key: FilterKey, value: any) => {
-  setState(prev => {
-    const newFilters = { ...prev.filters, [key]: value };
-    const newValidationErrors = { ...prev.validationErrors };
-    
-    // Validación en tiempo real para campos críticos
-    if (key === 'unspscCode' || key === 'objetoProceso' || key === 'cuantiaMin' || key === 'cuantiaMax') {
-      const error = validateField(key, value);
-      if (error) {
-        newValidationErrors[key] = error;
-      } else {
-        delete newValidationErrors[key];
+  const updateFilter = (key: FilterKey, value: string | Date | boolean | undefined | null) => {
+    setState(prev => {
+      const newFilters = { ...prev.filters, [key]: value };
+      const newValidationErrors = { ...prev.validationErrors };
+      
+      // Validación en tiempo real para campos críticos
+      if ((key === 'unspscCode' || key === 'objetoProceso' || key === 'cuantiaMin' || key === 'cuantiaMax') && typeof value === 'string') {
+        const error = validateField(key, value);
+        if (error) {
+          newValidationErrors[key] = error;
+        } else {
+          delete newValidationErrors[key];
+        }
       }
-    }
 
-    return {
-      ...prev,
-      filters: newFilters,
-      validationErrors: newValidationErrors,
-    };
-  });
-};
+      return {
+        ...prev,
+        filters: newFilters,
+        validationErrors: newValidationErrors,
+      };
+    });
+  };
 
   // Cerrar dropdown al hacer click fuera
-/*   useEffect(() => {
+  /* useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (state.filters.openDropdown) {
         setState(prev => ({
@@ -244,12 +245,12 @@ export const useProcessSearch = () => {
       }
     }
 
-    document.addEventListener("mousedown", handleClickOutside); */
- /*    return () => {
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [state.filters.openDropdown]);
- */
+  }, [state.filters.openDropdown]); */
+
   return {
     // State
     ...state,

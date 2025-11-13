@@ -4,10 +4,8 @@ import { useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import Image from "next/image"; // Cambiar img por Image
+import Image from "next/image";
 import * as z from "zod";
-import { RegisterUseCase } from "@/core/usecases/register.usecase";
-import { FetchUserUseCase } from "@/core/usecases/fetch-user.usecase";
 import { useAuthStore } from "@/storage/auth.store";
 
 // UI
@@ -45,20 +43,27 @@ export const RegisterForm = () => {
     formState: { errors, isSubmitting },
   } = methods;
 
-  const { setUser } = useAuthStore();
+  const { register: registerAuth } = useAuthStore();
   const [error, setError] = useState("");
 
   const onSubmit = async (data: RegisterFormData) => {
     setError("");
     try {
-      await RegisterUseCase.execute({
+      // limpiar el estado antes del register
+      const { user, access_token } = useAuthStore.getState();
+      if (user || access_token) {
+        console.log('🔄 Cleaning residual state before register');
+        useAuthStore.getState().logout();
+      }
+
+      // Usar el método register del store
+      await registerAuth({
         name: data.name,
         email: data.email,
         password: data.password,
         phone: data.phone,
       });
-      const user = await FetchUserUseCase.execute();
-      setUser(user);
+      
       router.push("/company-register");
     } catch (err: unknown) {
       // Manejar errores de forma type-safe

@@ -9,7 +9,7 @@ import '@/app/styles/globals.css';
 const queryClient = new QueryClient();
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const initializeFromToken = useAuthStore((state) => state.initializeFromToken);
+  const initializeFromToken = useAuthStore((state) => state.initializeFromStorage);
 
   // ✅ EJECUTAR SIEMPRE al cargar la aplicación
   useEffect(() => {

@@ -51,8 +51,8 @@ export default function BuscarPorProceso() {
   };
 
   const handleFilterChange = (key: FilterKey, value: string | Date | boolean | null | undefined) => {
-    updateFilter(key, value);
-  };
+  updateFilter(key, value);
+};
 
   const handlePageChange = (page: number) => {
     // Función auxiliar para formatear fechas a string ISO
@@ -71,8 +71,12 @@ export default function BuscarPorProceso() {
 
       // Buscar IDs de estado y tipo basados en los nombres seleccionados
       processTypeId:
-        filters.tipoSeleccionado !== "Seleccione"
-          ? catalogos.tipos.find((t) => t.name === filters.tipoSeleccionado)?.id
+        filters.tipoSeleccionado !== "Seleccione" && catalogos.tipos.length > 0
+          ? catalogos.tipos.find(
+              (t) =>
+                t.name.trim().toLowerCase() ===
+                filters.tipoSeleccionado.trim().toLowerCase()
+            )?.id
           : undefined,
       statusId:
         filters.estadoSeleccionado !== "Seleccione"
@@ -120,10 +124,8 @@ export default function BuscarPorProceso() {
       {/* Contenido principal */}
       <div className="max-w-7xl mx-auto px-4 pb-8">
         <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
-
           {/* Encabezado de la sección */}
           <div className="bg-linear-to-r from-teal-50 to-cyan-50 border-b border-gray-200 px-6 py-4">
-
             <h2 className="text-xl sm:text-2xl font-bold text-teal-800">
               Buscar por proceso
             </h2>
