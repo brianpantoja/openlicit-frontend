@@ -50,14 +50,26 @@ export default function BuscarPorProceso() {
     performSearch(searchParams);
   };
 
-  const handleFilterChange = (key: FilterKey, value: any) => {
+  const handleFilterChange = (key: FilterKey, value: string | Date | boolean | null | undefined) => {
     updateFilter(key, value);
   };
 
   const handlePageChange = (page: number) => {
+    // Función auxiliar para formatear fechas a string ISO
+    const formatDate = (date: Date | undefined): string | undefined => {
+      return date ? date.toISOString().split("T")[0] : undefined;
+    };
+
+    // Construir parámetros de búsqueda para la paginación
     const searchParams: SearchProcesoRequest = {
       searchText: filters.datosProceso || undefined,
+      entityName: filters.datosEntidad || undefined,
+      processTitle: filters.tituloProceso || undefined,
+      processDescription: filters.objetoProceso || undefined,
+
       unspscCode: filters.unspscCode || undefined,
+
+      // Buscar IDs de estado y tipo basados en los nombres seleccionados
       processTypeId:
         filters.tipoSeleccionado !== "Seleccione"
           ? catalogos.tipos.find((t) => t.name === filters.tipoSeleccionado)?.id
@@ -68,12 +80,23 @@ export default function BuscarPorProceso() {
               ?.id
           : undefined,
       region: filters.region || undefined,
+
+      // Convertir valores de cuantía a números
       basePriceMin: filters.cuantiaMin
         ? parseCurrencyInput(filters.cuantiaMin)
         : undefined,
       basePriceMax: filters.cuantiaMax
         ? parseCurrencyInput(filters.cuantiaMax)
         : undefined,
+
+      // Convertir fechas a formato string para la API
+      publicationDateFrom: formatDate(filters.fechaPublicacionDesde),
+      publicationDateTo: formatDate(filters.fechaPublicacionHasta),
+      offerReceptionDateFrom: formatDate(filters.fechaOfertasDesde),
+      offerReceptionDateTo: formatDate(filters.fechaOfertasHasta),
+      estimatedOpeningDateFrom: formatDate(filters.fechaAperturaDesde),
+      estimatedOpeningDateTo: formatDate(filters.fechaAperturaHasta),
+
       page: page,
       limit: pagination.limit,
     };
@@ -94,11 +117,13 @@ export default function BuscarPorProceso() {
         </Link>
       </div>
 
-      {/* Contenido principal con mejor espaciado */}
+      {/* Contenido principal */}
       <div className="max-w-7xl mx-auto px-4 pb-8">
         <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
-          {/* Header interno */}
+
+          {/* Encabezado de la sección */}
           <div className="bg-linear-to-r from-teal-50 to-cyan-50 border-b border-gray-200 px-6 py-4">
+
             <h2 className="text-xl sm:text-2xl font-bold text-teal-800">
               Buscar por proceso
             </h2>
@@ -124,7 +149,7 @@ export default function BuscarPorProceso() {
             />
           </div>
 
-          {/* Resultados */}
+          {/* Resultados de búsqueda */}
           <div className="px-6 pb-6">
             {resultados.length > 0 && (
               <div className="mt-6 border-t border-gray-200 pt-6">

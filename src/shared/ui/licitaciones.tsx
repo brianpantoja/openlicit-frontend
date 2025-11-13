@@ -1,3 +1,4 @@
+// src/shared/ui/licitaciones.tsx
 "use client";
 
 import {
@@ -5,7 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import {
@@ -18,14 +19,56 @@ import { Button } from "@/shared/ui/button";
 
 interface LicitacionesDatePickerProps {
   label: string;
+  value?: Date;
+  onChange?: (date: Date | undefined) => void;
 }
 
-export function LicitacionesDatePicker({ label }: LicitacionesDatePickerProps) {
-  const [date, setDate] = useState<Date | undefined>(undefined);
+export function LicitacionesDatePicker({ 
+  label, 
+  value, 
+  onChange 
+}: LicitacionesDatePickerProps) {
+  const [date, setDate] = useState<Date | undefined>(value);
   const [month, setMonth] = useState<Date>(new Date());
 
   // Rango de años (2020–2030)
   const years = Array.from({ length: 13 }, (_, i) => 2018 + i);
+
+  // Sincronizar con cambios externos
+  useEffect(() => {
+    setDate(value);
+  }, [value]);
+
+  const handleDateSelect = (selectedDate: Date | undefined) => {
+    setDate(selectedDate);
+    onChange?.(selectedDate);
+  };
+
+  const handleTimeChange = (timeValue: string) => {
+    if (date) {
+      const [hours, minutes] = timeValue.split(":").map(Number);
+      const newDate = new Date(date);
+      newDate.setHours(hours);
+      newDate.setMinutes(minutes);
+      setDate(newDate);
+      onChange?.(newDate);
+    } else {
+      // Si no hay fecha seleccionada, crear una nueva con la hora
+      const newDate = new Date();
+      const [hours, minutes] = timeValue.split(":").map(Number);
+      newDate.setHours(hours);
+      newDate.setMinutes(minutes);
+      setDate(newDate);
+      onChange?.(newDate);
+    }
+  };
+
+  const getDisplayText = () => {
+    if (!date) {
+      return "Seleccionar fecha";
+    }
+    return format(date, "PPP", { locale: es });
+  };
 
   return (
     <div className="flex flex-col w-full">
@@ -43,11 +86,7 @@ export function LicitacionesDatePicker({ label }: LicitacionesDatePickerProps) {
               focus:ring-2 focus:ring-teal-300 transition-all duration-200
               ${!date ? "text-gray-400" : ""}`}
           >
-            {date ? (
-              format(date, "PPP, p", { locale: es })
-            ) : (
-              <span>Seleccionar fecha y hora</span>
-            )}
+            {getDisplayText()}
             <CalendarIcon className="ml-2 h-4 w-4 text-teal-600" />
           </Button>
         </PopoverTrigger>
@@ -69,6 +108,7 @@ export function LicitacionesDatePicker({ label }: LicitacionesDatePickerProps) {
                 setMonth(new Date(month.getFullYear(), month.getMonth() - 1))
               }
               className="text-teal-600 hover:bg-teal-100 rounded-full"
+              type="button"
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -121,6 +161,7 @@ export function LicitacionesDatePicker({ label }: LicitacionesDatePickerProps) {
                 setMonth(new Date(month.getFullYear(), month.getMonth() + 1))
               }
               className="text-teal-600 hover:bg-teal-100 rounded-full"
+              type="button"
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -131,7 +172,7 @@ export function LicitacionesDatePicker({ label }: LicitacionesDatePickerProps) {
             <Calendar
               mode="single"
               selected={date}
-              onSelect={setDate}
+              onSelect={handleDateSelect}
               month={month}
               onMonthChange={setMonth}
               locale={{
@@ -167,20 +208,11 @@ export function LicitacionesDatePicker({ label }: LicitacionesDatePickerProps) {
             <label className="text-xs font-medium text-teal-700">Hora</label>
             <input
               type="time"
+              value={date ? format(date, "HH:mm") : ""}
+              onChange={(e) => handleTimeChange(e.target.value)}
               className="w-full mt-1 rounded-lg border border-teal-300 px-3 py-1 text-sm 
                 focus:outline-none focus:ring-2 focus:ring-teal-300 focus:border-teal-500 
                 bg-white text-gray-700 hover:border-teal-500 transition-all duration-200"
-              onChange={(e) => {
-                if (date) {
-                  const [hours, minutes] = e.target.value
-                    .split(":")
-                    .map(Number);
-                  const newDate = new Date(date);
-                  newDate.setHours(hours);
-                  newDate.setMinutes(minutes);
-                  setDate(newDate);
-                }
-              }}
             />
           </div>
         </PopoverContent>
