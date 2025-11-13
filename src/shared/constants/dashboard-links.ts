@@ -5,13 +5,14 @@ export interface DashboardLink {
 }
 
 export const DASHBOARD_LINKS: DashboardLink[] = [
-  { href: '/company-profile', label: 'Perfil Empresa' },
+  /* { href: '/company-profile', label: 'Perfil Empresa' }, */
+  { href: '/dashboard', label: 'Inicio' }, 
   { href: '/dashboard/process', label: 'Busqueda Procesos' }, 
-  { href: '/seguimientos', label: 'Mis Seguimientos' },
-  { href: '/carpetas', label: 'Carpetas' },
-  { href: '/mensajes', label: 'Mensajes' },
+  { href: '/dashboard/seguimientos', label: 'Mis Seguimientos' },
+  { href: '/dashboard/carpetas', label: 'Carpetas' },
+ /*  { href: '/mensajes', label: 'Mensajes' }, */
 
-  { href: '/contratos-aplicados', label: 'Contratos Aplicados' },
+  /* { href: '/contratos-aplicados', label: 'Contratos Aplicados' }, */
   { href: '#', label: '', isDivider: true }, // separador
   { href: '/documentos', label: 'Documentos' },
   { href: '/ayuda', label: 'Ayuda' },

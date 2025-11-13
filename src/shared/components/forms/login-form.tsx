@@ -1,9 +1,9 @@
 // src/shared/components/forms/login-form.tsx
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
 import * as z from "zod";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
@@ -21,8 +21,6 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export const LoginForm = () => {
-  const router = useRouter();
-  
   // Usar la mutación de React Query
   const loginMutation = useLoginMutation();
 
@@ -37,13 +35,13 @@ export const LoginForm = () => {
     // React Query maneja el loading y error automáticamente
     loginMutation.mutate({
       email: data.email,
-      password: data.password
+      password: data.password,
     });
   };
 
   // Derivar estados desde la mutación
   const isLoading = loginMutation.isPending;
-  const error = loginMutation.error?.message || '';
+  const error = loginMutation.error?.message || "";
 
   return (
     <FormProvider {...methods}>
@@ -54,11 +52,16 @@ export const LoginForm = () => {
           <Card className="bg-white/95 backdrop-blur-md shadow-2xl border border-white/30">
             <CardContent className="p-8">
               <div className="text-center mb-6">
-                <img
-                  src="/images/openlicit.png"
-                  alt="Logo"
-                  className="h-20 mx-auto mb-3"
-                />
+                <div className="flex justify-center mb-3">
+                  <Image
+                    src="/images/openlicit.png"
+                    alt="Logo"
+                    width={100} 
+                    height={100} 
+                    className="object-contain"
+                    priority
+                  />
+                </div>
                 <h1 className="text-2xl font-bold text-gray-800">
                   Iniciar sesión
                 </h1>
