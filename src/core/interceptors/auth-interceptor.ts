@@ -1,4 +1,4 @@
-// src/core/interceptors/auth-interceptor.ts
+/* // src/core/interceptors/auth-interceptor.ts
 import { AxiosError, AxiosResponse } from 'axios';
 import { useAuthStore } from '@/storage/auth.store';
 
@@ -15,3 +15,4 @@ export const authErrorInterceptor = {
     return response;
   },
 };
+ */
