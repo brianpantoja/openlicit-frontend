@@ -9,11 +9,7 @@ import {
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/shared/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Calendar } from "@/shared/ui/calendar";
 import { Button } from "@/shared/ui/button";
 
@@ -23,10 +19,10 @@ interface LicitacionesDatePickerProps {
   onChange?: (date: Date | undefined) => void;
 }
 
-export function LicitacionesDatePicker({ 
-  label, 
-  value, 
-  onChange 
+export function LicitacionesDatePicker({
+  label,
+  value,
+  onChange,
 }: LicitacionesDatePickerProps) {
   const [date, setDate] = useState<Date | undefined>(value);
   const [month, setMonth] = useState<Date>(new Date());
@@ -123,8 +119,8 @@ export function LicitacionesDatePicker({
                     )
                   }
                   className="appearance-none border border-teal-300 rounded-lg text-sm text-gray-700 
-                   px-3 py-1.5 pr-8 focus:ring-2 focus:ring-teal-300 focus:border-teal-500 
-                   capitalize w-full sm:w-auto bg-white cursor-pointer hover:border-teal-500"
+                  px-3 py-1.5 pr-8 focus:ring-2 focus:ring-teal-300 focus:border-teal-500 
+                  capitalize w-full sm:w-auto bg-white cursor-pointer hover:border-teal-500"
                 >
                   {Array.from({ length: 12 }, (_, i) => (
                     <option key={i} value={i}>
@@ -132,7 +128,7 @@ export function LicitacionesDatePicker({
                     </option>
                   ))}
                 </select>
-                <ChevronLeft className="absolute right-2 top-2.5 h-4 w-4 text-teal-600 rotate-[-90deg] pointer-events-none" />
+                <ChevronLeft className="absolute right-2 top-2.5 h-4 w-4 text-teal-600 -rotate-90 pointer-events-none" />
               </div>
               <div className="relative">
                 <select
@@ -150,7 +146,7 @@ export function LicitacionesDatePicker({
                     </option>
                   ))}
                 </select>
-                <ChevronLeft className="absolute right-2 top-2.5 h-4 w-4 text-teal-600 rotate-[-90deg] pointer-events-none" />
+                <ChevronLeft className="absolute right-2 top-2.5 h-4 w-4 text-teal-600 -rotate-90 pointer-events-none" />
               </div>
             </div>
 

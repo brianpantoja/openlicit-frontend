@@ -153,7 +153,7 @@ export default function DashboardPage() {
             Contratos por sector
           </h2>
           <div className="w-full flex justify-center">
-            <div className=" w-[95%] min-w-[250px] aspect-[16/9] flex flex-col items-center">
+            <div className=" w-[95%] min-w-[250px] aspect-video flex flex-col items-center">
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={data.contractsBySector}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />

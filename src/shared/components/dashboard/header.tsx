@@ -12,7 +12,7 @@ import Image from "next/image";
 
 export const Header = () => {
   const { user, isInitialized } = useAuthStore();
-  
+
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -20,7 +20,10 @@ export const Header = () => {
   // Cerrar menú al hacer click fuera
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+      if (
+        userMenuRef.current &&
+        !userMenuRef.current.contains(event.target as Node)
+      ) {
         setIsUserMenuOpen(false);
       }
     }
@@ -35,15 +38,14 @@ export const Header = () => {
     try {
       // Cerrar el menú primero
       setIsUserMenuOpen(false);
-      
+
       // Ejecutar logout
       await LogoutUseCase.execute();
-      
+
       // Forzar una recarga completa para limpiar cualquier estado residual
       window.location.href = "/login";
-      
     } catch (error) {
-      console.error('Error al cerrar sesión:', error);
+      console.error("Error al cerrar sesión:", error);
       // Si hay error, igual redirigir al login
       window.location.href = "/login";
     }
@@ -55,7 +57,7 @@ export const Header = () => {
 
   if (!isInitialized) {
     return (
-      <header className="bg-gradient-to-r from-[#014452] to-teal-800 shadow-lg border-b border-teal-700">
+      <header className="bg-linear-to-r from-[#014452] to-teal-800 shadow-lg border-b border-teal-700">
         <div className="flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-teal-600 rounded-lg animate-pulse"></div>
@@ -72,7 +74,7 @@ export const Header = () => {
   }
 
   return (
-    <header className="bg-gradient-to-r from-[#014452] to-teal-800 shadow-lg border-b border-teal-700">
+    <header className="bg-linear-to-r from-[#014452] to-teal-800 shadow-lg border-b border-teal-700">
       <div className="flex items-center justify-between px-6 py-4">
         {/* Logo y menú móvil */}
         <div className="flex items-center gap-4">
@@ -80,7 +82,7 @@ export const Header = () => {
           <div className="md:hidden">
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
               <SheetTrigger asChild>
-                <button 
+                <button
                   className="p-2 rounded-lg hover:bg-teal-700 transition-colors"
                   aria-label="Abrir menú"
                 >
@@ -90,7 +92,7 @@ export const Header = () => {
 
               <SheetContent
                 side="left"
-                className="p-0 w-80 bg-gradient-to-b from-[#014452] to-teal-800 text-white"
+                className="p-0 w-80 bg-linear-to-b from-[#014452] to-teal-800 text-white"
               >
                 <div className="flex flex-col h-full">
                   {/* Navegación */}
@@ -117,28 +119,27 @@ export const Header = () => {
             </Sheet>
           </div>
 
-          {/* Logo con l aimagen */}
+          {/* Logo con la imagen */}
           <Link href="/dashboard" className="flex items-center gap-3">
-            <div className="relative w-10 h-10">
-              <Image
-                src="/images/openlicitcorto.png"
-                alt="OpenLicit Logo"
-                width={40}
-                height={40}
-                className="object-contain"
-                priority
-              />
-            </div>
-            <div className="hidden sm:block">
-              <h2 className="text-xl font-bold text-white">OpenLicit</h2>
-            </div>
+        <div className="flex items-center space-x-3">
+          <Image
+            src="/images/logo.png"
+            alt="Logo OpenLicit"
+            width={50}
+            height={50}
+            className="object-contain"
+          />
+          <h2 className="text-teal-50 font-bold text-lg sm:text-xl tracking-wide">
+            OpenLicit
+          </h2>
+        </div>
           </Link>
         </div>
 
         {/* Iconos y usuario */}
         <div className="flex items-center gap-3">
           {/* Notificaciones */}
-          <button 
+          <button
             className="p-2 rounded-lg hover:bg-teal-700 transition-colors relative"
             aria-label="Notificaciones"
           >
@@ -148,7 +149,7 @@ export const Header = () => {
 
           {/* Menú de usuario desplegable */}
           <div className="relative" ref={userMenuRef}>
-            <button 
+            <button
               className="flex items-center gap-2 p-2 rounded-lg hover:bg-teal-700 transition-colors"
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
               aria-label="Menú de usuario"
@@ -168,12 +169,16 @@ export const Header = () => {
               <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
                 {/* Información del usuario */}
                 <div className="px-4 py-3 border-b border-gray-100">
-                  <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-                  <p className="text-sm text-gray-500 truncate">{user?.email}</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    {user?.name}
+                  </p>
+                  <p className="text-sm text-gray-500 truncate">
+                    {user?.email}
+                  </p>
                 </div>
-                
+
                 {/* Opciones del menú */}
-                <Link 
+                <Link
                   href="/company-profile"
                   className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                   onClick={() => setIsUserMenuOpen(false)}
@@ -182,7 +187,7 @@ export const Header = () => {
                   <span>Perfil de empresa</span>
                 </Link>
 
-                <Link 
+                <Link
                   href="/settings"
                   className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                   onClick={() => setIsUserMenuOpen(false)}
