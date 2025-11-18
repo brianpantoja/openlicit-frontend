@@ -64,7 +64,7 @@ export const trackingService = {
     createTrackingDto: CreateTrackingDto
   ): Promise<Tracking> {
     console.log("📝 [SERVICE] Creando seguimiento:", createTrackingDto);
-    return fetchWithAuth<Tracking>(`${API_BASE_URL}/tracking`, {
+    return fetchWithAuth<Tracking>(`${API_BASE_URL}/api/tracking`, {
       method: "POST",
       body: JSON.stringify(createTrackingDto),
     });
@@ -81,7 +81,7 @@ export const trackingService = {
       });
     }
 
-    const url = `${API_BASE_URL}/tracking${
+    const url = `${API_BASE_URL}/api/tracking${
       queryParams.toString() ? `?${queryParams.toString()}` : ""
     }`;
 
@@ -102,7 +102,7 @@ export const trackingService = {
 
   async getTracking(id: number): Promise<Tracking> {
     console.log(`🔍 [SERVICE] Obteniendo tracking ID: ${id}`);
-    return fetchWithAuth<Tracking>(`${API_BASE_URL}/tracking/${id}`);
+    return fetchWithAuth<Tracking>(`${API_BASE_URL}/api/tracking/${id}`);
   },
 
   async updateTracking(
@@ -110,7 +110,7 @@ export const trackingService = {
     updateTrackingDto: UpdateTrackingDto
   ): Promise<Tracking> {
     console.log(`✏️ [SERVICE] Actualizando tracking ${id}:`, updateTrackingDto);
-    return fetchWithAuth<Tracking>(`${API_BASE_URL}/tracking/${id}`, {
+    return fetchWithAuth<Tracking>(`${API_BASE_URL}/api/tracking/${id}`, {
       method: "PUT",
       body: JSON.stringify(updateTrackingDto),
     });
@@ -118,14 +118,14 @@ export const trackingService = {
 
   async deleteTracking(id: number): Promise<void> {
     console.log(`🗑️ [SERVICE] Eliminando tracking ID: ${id}`);
-    await fetchWithAuth(`${API_BASE_URL}/tracking/${id}`, {
+    await fetchWithAuth(`${API_BASE_URL}/api/tracking/${id}`, {
       method: "DELETE",
     });
   },
 
   async toggleFavorite(id: number): Promise<Tracking> {
     console.log(`⭐ [SERVICE] Alternando favorito para tracking ID: ${id}`);
-    return fetchWithAuth<Tracking>(`${API_BASE_URL}/tracking/${id}/favorite`, {
+    return fetchWithAuth<Tracking>(`${API_BASE_URL}/api/tracking/${id}/favorite`, {
       method: "PUT",
     });
   },
@@ -134,7 +134,7 @@ export const trackingService = {
     console.log(`🔍 [SERVICE] Buscando tracking por processId: ${processId}`);
     try {
       const result = await fetchWithAuth<Tracking | null>(
-        `${API_BASE_URL}/tracking/process/${processId}`
+        `${API_BASE_URL}/api/tracking/process/${processId}`
       );
       console.log(`📭 [SERVICE] Resultado para processId ${processId}:`, result);
       return result;
