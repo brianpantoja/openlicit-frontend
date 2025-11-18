@@ -7,8 +7,8 @@ pipeline {
     NAMESPACE  = 'secop-qa'
     APP_NAME   = 'secop-front'
     IMAGE_REPO = 'secop/front'
-    K8S_DIR    = 'k8s/front'
-    KUBECONFIG = '/var/jenkins_home/.kube/config'
+    K8S_DIR    = 'k8s/overlays/qa'
+    KUBECONFIG = '/root/.kube/config'
 
     DOCKERFILE_PATH = 'infra/docker/Dockerfile'
     BUILD_CONTEXT   = '.'
@@ -20,17 +20,17 @@ pipeline {
         script {
           env.IMAGE_TAG = "${REGISTRY}/${IMAGE_REPO}:${env.BUILD_NUMBER}"
         }
-        withCredentials([
-          string(credentialsId: 'NEXT_PUBLIC_API_URL', variable: 'NEXT_PUBLIC_API_URL')
-        ]) {
-          sh """
-            set -eux
-            docker build \
-              --build-arg NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
-              -t "${IMAGE_TAG}" -f "${DOCKERFILE_PATH}" "${BUILD_CONTEXT}"
-            docker push "${IMAGE_TAG}"
-          """
-        }
+        sh """
+          set -eux
+
+          echo "Usando NEXT_PUBLIC_API_URL=\${NEXT_PUBLIC_API_URL}"
+
+          docker build \\
+            --build-arg NEXT_PUBLIC_API_URL=\${NEXT_PUBLIC_API_URL} \\
+            -t "\${IMAGE_TAG}" -f "\${DOCKERFILE_PATH}" "\${BUILD_CONTEXT}"
+
+          docker push "\${IMAGE_TAG}"
+        """
       }
     }
 
@@ -38,10 +38,10 @@ pipeline {
       steps {
         sh """
           set -eux
-          kubectl get ns "${NAMESPACE}" || kubectl create ns "${NAMESPACE}"
-          kubectl apply -k "${K8S_DIR}"
-          kubectl -n "${NAMESPACE}" set image deploy/${APP_NAME} ${APP_NAME}="${IMAGE_TAG}"
-          kubectl -n "${NAMESPACE}" rollout status deploy/${APP_NAME} --timeout=180s
+          kubectl get ns "\${NAMESPACE}" || kubectl create ns "\${NAMESPACE}"
+          kubectl apply -k "\${K8S_DIR}"
+          kubectl -n "\${NAMESPACE}" set image deploy/\${APP_NAME} \${APP_NAME}="\${IMAGE_TAG}"
+          kubectl -n "\${NAMESPACE}" rollout status deploy/\${APP_NAME} --timeout=180s
         """
       }
     }
@@ -50,7 +50,7 @@ pipeline {
       steps {
         sh """
           set -eux
-          NP=\$(kubectl -n "${NAMESPACE}" get svc ${APP_NAME} -o jsonpath='{.spec.ports[0].nodePort}')
+          NP=\$(kubectl -n "\${NAMESPACE}" get svc \${APP_NAME} -o jsonpath='{.spec.ports[0].nodePort}')
           docker run --rm --network host curlimages/curl:8.8.0 -fsS "http://127.0.0.1:\$NP/" | tee /dev/stderr
         """
       }
