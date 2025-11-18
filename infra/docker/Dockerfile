@@ -1,11 +1,11 @@
 # ---- deps ----
-FROM node:20-alpine AS deps
+FROM node:20 AS deps
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
 # ---- build ----
-FROM node:20-alpine AS build
+FROM node:20 AS build
 WORKDIR /app
 
 # Inyectar variables en tiempo de build
@@ -24,7 +24,7 @@ RUN npm run build
 
 
 # ---- runtime ----
-FROM node:20-alpine AS runner
+FROM node:20 AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 # runtime con prod deps
