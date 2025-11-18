@@ -9,7 +9,6 @@ import { parseCurrencyInput } from "@/shared/utilities/process-formatters";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { ROUTES } from "@/shared/constants/routes";
-import SidebarProcesos from "@/shared/components/dashboard/SidebarProcesos";
 
 
 type FilterKey =
@@ -112,9 +111,6 @@ export default function BuscarPorProceso() {
 
   return (
     <div className="flex min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
-
-      {/* --- SIDEBAR IZQUIERDO --- */}
-      <SidebarProcesos />
 
       {/* --- CONTENIDO PRINCIPAL --- */}
       <div className="flex-1">
