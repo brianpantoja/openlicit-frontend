@@ -14,7 +14,7 @@ export default function SidebarBuscarProcesos() {
     {label: "Mis seguimientos", icon: <Eye size={20} />, path: "/dashboard/tracking" },
     { label: "Carpetas", icon: <Folder size={20} />, path: "/dashboard/folder" },
     { label: "Documentos", icon: <FileText size={20} />, path: "/docs" },
-    { label: "Ayuda", icon: <HelpCircle size={20} />, path: "/ayuda" },
+    { label: "Ayuda", icon: <HelpCircle size={20} />, path: "/dashboard/help" },
   ];
 
   return (

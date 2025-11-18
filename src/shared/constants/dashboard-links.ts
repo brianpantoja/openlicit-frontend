@@ -15,5 +15,5 @@ export const DASHBOARD_LINKS: DashboardLink[] = [
   /* { href: '/contratos-aplicados', label: 'Contratos Aplicados' }, */
   { href: '#', label: '', isDivider: true }, // separador
   { href: '/documentos', label: 'Documentos' },
-  { href: '/ayuda', label: 'Ayuda' },
+  { href: 'dashboard/help', label: 'Ayuda' },
 ];
