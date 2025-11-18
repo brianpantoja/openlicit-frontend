@@ -119,7 +119,7 @@ export const Header = () => {
             </Sheet>
           </div>
 
-          {/* Logo con l aimagen */}
+          {/* Logo con la imagen */}
           <Link href="/dashboard" className="flex items-center gap-3">
         <div className="flex items-center space-x-3">
           <Image

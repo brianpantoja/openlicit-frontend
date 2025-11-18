@@ -7,8 +7,10 @@ import { ProcessResultsTable } from "./components/process-results-table";
 import { SearchProcesoRequest } from "@/core/types/process";
 import { parseCurrencyInput } from "@/shared/utilities/process-formatters";
 import Link from "next/link";
-import { ArrowLeft, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { ROUTES } from "@/shared/constants/routes";
+import SidebarProcesos from "@/shared/components/dashboard/SidebarProcesos";
+
 
 type FilterKey =
   | "estadoSeleccionado"
@@ -109,18 +111,20 @@ export default function BuscarPorProceso() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
-      {/* Botón volver arriba a la izquierda */}
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        <Link
-          href={ROUTES.DASHBOARD}
-          className="inline-flex items-center gap-2 text-teal-700 hover:text-teal-900 transition-colors font-medium mb-4"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Volver al Dashboard</span>
-        </Link>
-      </div>
+    <div className="flex min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
 
+      {/* --- SIDEBAR IZQUIERDO --- */}
+      <SidebarProcesos />
+
+      {/* --- CONTENIDO PRINCIPAL --- */}
+      <div className="flex-1">
+        <div className="max-w-7xl mx-auto px-4 py-2">
+          <Link
+            href={ROUTES.DASHBOARD}
+            className="inline-flex items-center gap-2 text-teal-700 hover:text-teal-900 transition-colors font-medium mb-4"
+          >
+          </Link>
+        </div>
       {/* Contenido principal */}
       <div className="max-w-7xl mx-auto px-4 pb-8">
         <div className="bg-white rounded-xl shadow-lg border border-teal-200 overflow-hidden">
@@ -193,6 +197,7 @@ export default function BuscarPorProceso() {
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }
