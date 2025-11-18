@@ -16,7 +16,7 @@ import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Textarea } from '@/shared/ui/textarea';
 import { formatDate } from '@/shared/utilities/process-formatters';
-
+import SidebarProcesos from '@/shared/components/dashboard/SidebarProcesos';
 // Función auxiliar para formatear fechas desde string
 const formatDateString = (dateString: string): string => {
   try {
@@ -118,19 +118,28 @@ export default function TrackingPage() {
     }
   };
 
-  if (trackingsQuery.isLoading) {
-    return (
-      <div className="min-h-screen p-4 md:p-8 flex items-center justify-center">
+if (trackingsQuery.isLoading) {
+  return (
+    <div className="flex min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
+      <SidebarProcesos />
+      <div className="flex-1 p-4 md:p-8 flex items-center justify-center">
         <div className="flex items-center gap-3">
           <Loader2 className="h-6 w-6 animate-spin text-teal-600" />
           <p className="text-teal-700 font-medium">Cargando seguimientos...</p>
         </div>
       </div>
-    );
-  }
+    </div>
+  );
+}
 
   return (
-    <div className="min-h-screen p-4 md:p-8">
+  <div className="flex min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
+    
+    {/* --- SIDEBAR IZQUIERDO --- */}
+    <SidebarProcesos />
+
+    {/* --- CONTENIDO PRINCIPAL --- */}
+    <div className="flex-1 p-4 md:p-8">
       <h1 className="text-teal-900 font-bold text-3xl mb-6">
         Mis Seguimientos
       </h1>
@@ -364,5 +373,6 @@ export default function TrackingPage() {
         )}
       </div>
     </div>
+  </div>
   );
 }
