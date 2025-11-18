@@ -1,46 +1,76 @@
 // src/core/types/tracking.ts
-export interface TrackedProcess {
-  id: string;
-  processId: string;
-  userId: string;
-  title: string;
-  entity: string;
-  reference: string;
-  region: string;
-  basePrice?: number;
-  publicationDate?: Date;
-  status?: string;
-  processType?: string;
-  secopLink: string;
-  notes?: string;
-  isFavorite: boolean;
-  folderId?: string;
-  createdAt: Date;
-  updatedAt: Date;
+export enum TrackingStatus {
+  ACTIVE = 'active',
+  FINISHED = 'finished',
+  ARCHIVED = 'archived'
 }
 
-export interface ProcessFolder {
-  id: string;
-  name: string;
+// Interface para los datos del proceso cacheados
+export interface ProcessData {
+  processId: string;
+  reference?: string;
+  title?: string;
   description?: string;
-  userId: string;
-  color?: string;
-  icon?: string;
-  createdAt: Date;
-  processCount: number;
+  entity?: string;
+  region?: string;
+  basePrice?: number;
+  publicationDate?: string;
+  offerReceptionDate?: string;
+  estimatedOpeningDate?: string;
+  contractingMode?: string;
+  status?: {
+    id: number;
+    name: string;
+  };
+  processType?: {
+    id: number;
+    name: string;
+  };
+  unspsc?: {
+    code: string;
+    description: string;
+  };
+  secopLink?: string;
 }
 
-export interface TrackProcessRequest {
+export interface Tracking {
+  id: number;
+  userId: number;
   processId: string;
-  title: string;
-  entity: string;
-  reference: string;
-  region: string;
-  basePrice?: number;
-  publicationDate?: Date;
-  status?: string;
-  processType?: string;
-  secopLink: string;
-  notes?: string;
-  folderId?: string;
+  processData?: ProcessData;
+  isFavorite: boolean;
+  personalNotes?: string;
+  status: TrackingStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTrackingDto {
+  processId: string;
+  isFavorite?: boolean;
+  personalNotes?: string;
+  status?: TrackingStatus;
+}
+
+export interface UpdateTrackingDto {
+  isFavorite?: boolean;
+  personalNotes?: string;
+  status?: TrackingStatus;
+}
+
+export interface TrackingQueryDto {
+  status?: TrackingStatus;
+  isFavorite?: string;
+  page?: string;
+  limit?: string;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
+}
+
+export interface TrackingResponse {
+  data: Tracking[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }

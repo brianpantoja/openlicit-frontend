@@ -6,9 +6,11 @@ import {
   formatCurrency,
   formatDate,
 } from "@/shared/utilities/process-formatters";
-import { Star, Share2, ExternalLink } from "lucide-react";
+import { Star, Share2, ExternalLink, Loader2 } from "lucide-react";
 import { ProcessPagination } from "./process-pagination";
 import { useRouter } from "next/navigation";
+import { useTracking } from "@/shared/hooks/use-tracking"; // ✅ Importar el hook
+import { TrackingStatus } from "@/core/types/tracking"; // ✅ Importar el enum
 
 interface ProcessResultsTableProps {
   resultados: ProcesoResponse[];
@@ -20,6 +22,69 @@ interface ProcessResultsTableProps {
   };
   onPageChange: (page: number) => void;
 }
+
+// Componente interno compacto para el botón de seguimiento
+const CompactTrackingButton = ({ process }: { process: ProcesoResponse }) => {
+  const { tracking, createTracking, deleteTracking, isCreating, isDeleting } =
+    useTracking(process.processId);
+
+  const handleToggleTracking = (e: React.MouseEvent): void => {
+    e.stopPropagation();
+    console.log(
+      "⭐ [TABLE] Click en botón de seguimiento para:",
+      process.processId
+    );
+
+    if (tracking) {
+      // Si ya está siguiendo, eliminar
+      console.log("🗑️ [TABLE] Eliminando seguimiento existente:", tracking.id);
+      deleteTracking(tracking.id);
+    } else {
+      // Si no está siguiendo, crear nuevo seguimiento SIN processData
+      console.log(
+        "📝 [TABLE] Creando nuevo seguimiento para:",
+        process.processId
+      );
+
+      const createTrackingDto = {
+        processId: process.processId,
+        personalNotes: "",
+        isFavorite: true,
+        status: TrackingStatus.ACTIVE,
+        // ❌ NO incluir processData - el backend lo rechaza
+      };
+
+      console.log("📤 [TABLE] Enviando DTO básico:", createTrackingDto);
+      createTracking(createTrackingDto);
+    }
+  };
+
+  const isTracking = Boolean(tracking);
+  const isLoading = isCreating || isDeleting;
+
+  return (
+    <button
+      onClick={handleToggleTracking}
+      disabled={isLoading}
+      className="p-1.5 rounded-full hover:bg-yellow-100 text-yellow-500 transition-colors disabled:opacity-50"
+      title={isTracking ? "Dejar de seguir" : "Seguir proceso"}
+    >
+      {isLoading ? (
+        <Loader2 className="w-4 h-4 animate-spin" />
+      ) : isTracking ? (
+        <Star
+          className={`w-4 h-4 ${
+            tracking?.isFavorite
+              ? "fill-yellow-400 text-yellow-400"
+              : "text-yellow-500"
+          }`}
+        />
+      ) : (
+        <Star className="w-4 h-4 text-yellow-500" />
+      )}
+    </button>
+  );
+};
 
 export const ProcessResultsTable = ({
   resultados,
@@ -85,24 +150,18 @@ export const ProcessResultsTable = ({
                     >
                       {item.status?.name || "N/A"}
                     </span>
-                    {/* Íconos debajo del título */}
+                    {/* Íconos debajo del título - VERSIÓN COMPACTA */}
                     <div className="absolute left-1/2 bottom-2 -translate-x-1/2 flex items-center justify-center gap-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-in-out">
-                      {" "}
-                      {/* Favorito */}
-                      <button
-                        onClick={() =>
-                          alert(`Agregado a favoritos: ${item.title}`)
-                        }
-                        className="p-1.5 rounded-full hover:bg-yellow-100 text-yellow-500 transition-colors"
-                        title="Agregar a favoritos"
-                      >
-                        <Star className="w-4 h-4" />
-                      </button>
+                      {/* ✅ BOTÓN DE SEGUIMIENTO COMPACTO */}
+                      <CompactTrackingButton process={item} />
+
                       {/* Compartir */}
                       <button
-                        onClick={() =>
-                          navigator.clipboard.writeText(item.secopLink)
-                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigator.clipboard.writeText(item.secopLink || "");
+                          alert("Enlace copiado al portapapeles");
+                        }}
                         className="p-1.5 rounded-full hover:bg-blue-100 text-blue-500 transition-colors"
                         title="Copiar enlace"
                       >
@@ -113,6 +172,7 @@ export const ProcessResultsTable = ({
                         href={item.secopLink}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
                         className="p-1.5 rounded-full hover:bg-teal-100 text-teal-600 transition-colors"
                         title="Ver en SECOP"
                       >

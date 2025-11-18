@@ -1,4 +1,4 @@
-// src/app/dashboard/process/utils/process-formatters.ts
+// src/shared/utilities/process-formatters.ts
 export const formatCurrency = (amount?: number): string => {
   if (!amount) return "N/A";
   return new Intl.NumberFormat("es-CO", {
@@ -8,23 +8,29 @@ export const formatCurrency = (amount?: number): string => {
   }).format(amount);
 };
 
-export const formatDate = (date?: Date): string => {
-  if (!date) return "N/A";
-  return new Date(date).toLocaleDateString("es-CO");
+export const formatDate = (dateString?: string | Date): string => {
+  if (!dateString) return "N/A";
+  
+  const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
+  
+  if (isNaN(date.getTime())) return "Fecha inválida";
+  
+  return new Intl.DateTimeFormat('es-CO', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
 };
 
 export const formatCurrencyInput = (value: string): string => {
-  // Remover todos los caracteres no numéricos excepto puntos y comas
   const numericValue = value.replace(/[^\d,]/g, '');
   
   if (!numericValue) return '';
   
-  // Convertir a número
   const numberValue = parseFloat(numericValue.replace(',', '.'));
   
   if (isNaN(numberValue)) return value;
   
-  // Formatear como moneda
   return new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency: "COP",

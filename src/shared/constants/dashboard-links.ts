@@ -8,7 +8,7 @@ export const DASHBOARD_LINKS: DashboardLink[] = [
   /* { href: '/company-profile', label: 'Perfil Empresa' }, */
   { href: '/dashboard', label: 'Inicio' }, 
   { href: '/dashboard/process', label: 'Busqueda Procesos' }, 
-  { href: '/dashboard/seguimientos', label: 'Mis Seguimientos' },
+  { href: '/dashboard/tracking', label: 'Mis Seguimientos' },
   { href: '/dashboard/carpetas', label: 'Carpetas' },
  /*  { href: '/mensajes', label: 'Mensajes' }, */
 
