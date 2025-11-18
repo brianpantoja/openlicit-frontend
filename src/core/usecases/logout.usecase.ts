@@ -17,7 +17,7 @@ export const LogoutUseCase = {
       useAuthStore.getState().clearAuth();
     } finally {
       // Redirigir después de limpiar TODO
-      window.location.href = '/login';
+      window.location.replace('/login');
     }
   },
 };

@@ -3,18 +3,45 @@
 import { ReactNode, useEffect } from "react";
 import { Header } from "@/shared/components/dashboard/header";
 import { Sidebar } from "@/shared/components/dashboard/sidebar";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/storage/auth.store";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { initializeFromStorage, isInitialized } = useAuthStore();
+  const router = useRouter();
+  const { initializeFromStorage, isInitialized, user } = useAuthStore();
   const isProcessPage = pathname?.includes("/dashboard/process");
   const isTrackingPage = pathname?.includes("/dashboard/tracking");
 
   useEffect(() => {
     initializeFromStorage();
   }, [initializeFromStorage]);
+
+  // 🔹 NUEVO: Verificación de autenticación en cliente
+  useEffect(() => {
+    const checkAuth = () => {
+      const token = document.cookie.includes('secop_token');
+      if (!token && !user) {
+        // Usar replace para evitar que el botón "atrás" funcione
+        router.replace('/login');
+      }
+    };
+
+    checkAuth();
+
+    // Verificar también cuando la página se vuelve visible (pestaña cambia)
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        checkAuth();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [router, user]);
 
   if (!isInitialized) {
     return (

@@ -13,13 +13,24 @@ export function useAuthGuard() {
   useEffect(() => {
     const checkAuth = async () => {
       await fetchUser();
-      if (!useAuthStore.getState().user) {
+      
+      // Verificar tanto el store como la cookie directamente
+      const hasUser = useAuthStore.getState().user;
+      const hasToken = document.cookie.includes('secop_token');
+      
+      if (!hasUser || !hasToken) {
+        // Usar replace para evitar historial de navegación
         router.replace('/login');
       }
     };
+
     checkAuth();
+
+    // Verificación periódica cada 45 segundos
+    const interval = setInterval(checkAuth, 45000);
+
+    return () => clearInterval(interval);
   }, [fetchUser, router]);
 
-  // Retornar estado para manejar loader en la página
   return { user };
 }
