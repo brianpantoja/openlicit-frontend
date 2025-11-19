@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, UserCircle, Menu, Settings, LogOut } from "lucide-react";
+import { /* Bell,  */UserCircle, Menu, Settings, LogOut } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/shared/ui/sheet";
 import { DASHBOARD_LINKS } from "@/shared/constants/dashboard-links";
 import { LogoutUseCase } from "@/core/usecases/logout.usecase";
@@ -139,13 +139,13 @@ export const Header = () => {
         {/* Iconos y usuario */}
         <div className="flex items-center gap-3">
           {/* Notificaciones */}
-          <button
+          {/* <button
             className="p-2 rounded-lg hover:bg-teal-700 transition-colors relative"
             aria-label="Notificaciones"
           >
             <Bell className="w-5 h-5 text-white" />
             <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-teal-800"></span>
-          </button>
+          </button> */}
 
           {/* Menú de usuario desplegable */}
           <div className="relative" ref={userMenuRef}>

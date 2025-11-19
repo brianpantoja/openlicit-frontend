@@ -188,7 +188,7 @@ export default function DashboardPage() {
               
               {stats.sectors.length > 0 ? (
                 <div className="space-y-4">
-                  {stats.sectors.map((sector, index) => (
+                  {stats.sectors.map((sector) => (
                     <div key={sector.sector} className="flex items-center justify-between p-3 bg-teal-50 rounded-lg">
                       <div className="flex items-center gap-3">
                         <div className="w-3 h-3 bg-teal-500 rounded-full"></div>
