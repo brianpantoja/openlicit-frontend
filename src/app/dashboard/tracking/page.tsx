@@ -17,6 +17,14 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import { formatDate } from "@/shared/utilities/process-formatters";
+import SidebarProcesos from "@/shared/components/dashboard/SidebarProcesos";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/shared/ui/select";
 import { useRouter } from "next/navigation";
 
 // Función auxiliar para formatear fechas desde string
@@ -235,12 +243,19 @@ export default function TrackingPage() {
         "_blank",
         "noopener,noreferrer"
       );
+    } else {
+      // Fallback: navegar a la página de detalle del proceso
+      window.open(
+        `/dashboard/process/Detalle?processId=${tracking.processId}`,
+        "_blank"
+      );
     }
   };
 
   if (trackingsQuery.isLoading) {
     return (
       <div className="flex min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
+        <SidebarProcesos />
         <div className="flex-1 p-4 md:p-8 flex items-center justify-center">
           <div className="flex items-center gap-3">
             <Loader2 className="h-6 w-6 animate-spin text-teal-600" />
@@ -253,8 +268,15 @@ export default function TrackingPage() {
     );
   }
 
+  function handleViewProcess(tracking: Tracking): void {
+    throw new Error("Function not implemented.");
+  }
+
   return (
     <div className="flex min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
+      {/* --- SIDEBAR IZQUIERDO --- */}
+      <SidebarProcesos />
+
       {/* --- CONTENIDO PRINCIPAL --- */}
       <div className="flex-1 p-4 md:p-8">
         <h1 className="text-teal-900 font-bold text-3xl mb-6">
@@ -309,39 +331,80 @@ export default function TrackingPage() {
 
               {/* Filtro Estado */}
               <div className="relative">
-                <select
+                <Select
                   value={selectedStatus}
-                  onChange={(e) =>
-                    setSelectedStatus(e.target.value as TrackingStatus | "all")
+                  onValueChange={(value) =>
+                    setSelectedStatus(value as TrackingStatus | "all")
                   }
-                  className="bg-teal-700 px-4 py-2 rounded-lg text-white border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 appearance-none cursor-pointer"
                 >
-                  <option value="all">Todos los estados</option>
-                  <option value={TrackingStatus.ACTIVE}>Activos</option>
-                  <option value={TrackingStatus.FINISHED}>Finalizados</option>
-                  <option value={TrackingStatus.ARCHIVED}>Archivados</option>
-                </select>
+                  <SelectTrigger className="bg-teal-700 text-white border-none hover:bg-teal-600 flex items-center justify-between">
+                    <SelectValue placeholder="Todos los estados" />
+                  </SelectTrigger>
+
+                  <SelectContent className="bg-white border border-teal-400 shadow-xl rounded-lg">
+                    <SelectItem
+                      className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
+                      value="all"
+                    >
+                      Todos los estados
+                    </SelectItem>
+                    <SelectItem
+                      className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
+                      value={TrackingStatus.ACTIVE}
+                    >
+                      Activos
+                    </SelectItem>
+                    <SelectItem
+                      className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
+                      value={TrackingStatus.FINISHED}
+                    >
+                      Finalizados
+                    </SelectItem>
+                    <SelectItem
+                      className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
+                      value={TrackingStatus.ARCHIVED}
+                    >
+                      Archivados
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               {/* Filtro Favoritos */}
               <div className="relative">
-                <select
+                <Select
                   value={
                     showFavorite === null ? "all" : showFavorite.toString()
                   }
-                  onChange={(e) =>
-                    setShowFavorite(
-                      e.target.value === "all"
-                        ? null
-                        : e.target.value === "true"
-                    )
+                  onValueChange={(value) =>
+                    setShowFavorite(value === "all" ? null : value === "true")
                   }
-                  className="bg-teal-700 px-4 py-2 rounded-lg text-white border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 appearance-none cursor-pointer"
                 >
-                  <option value="all">Todos</option>
-                  <option value="true">Solo favoritos</option>
-                  <option value="false">Sin favoritos</option>
-                </select>
+                  <SelectTrigger className="bg-teal-700 text-white border-none px-4 py-2 rounded-lg hover:bg-teal-600">
+                    <SelectValue placeholder="Todos" />
+                  </SelectTrigger>
+
+                  <SelectContent className="bg-white border border-teal-400 shadow-xl rounded-lg">
+                    <SelectItem
+                      className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
+                      value="all"
+                    >
+                      Todos
+                    </SelectItem>
+                    <SelectItem
+                      className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
+                      value="true"
+                    >
+                      Solo favoritos
+                    </SelectItem>
+                    <SelectItem
+                      className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
+                      value="false"
+                    >
+                      Sin favoritos
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>
@@ -422,7 +485,7 @@ export default function TrackingPage() {
                             })
                           }
                           placeholder="Agregar notas personales..."
-                          className="flex-1 text-sm"
+                          className="flex-1 text-sm border-teal-400"
                           rows={2}
                         />
                         <div className="flex flex-col gap-1">
@@ -442,6 +505,7 @@ export default function TrackingPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => setEditingNotes(null)}
+                            className="text-teal-800 border-teal-400 hover:bg-teal-100"
                             type="button"
                           >
                             Cancelar
@@ -470,7 +534,7 @@ export default function TrackingPage() {
                         role="button"
                         tabIndex={0}
                       >
-                        <Bookmark className="h-4 w-4 text-teal-600 mt-0.5 flex-shrink-0" />
+                        <Bookmark className="h-4 w-4 text-teal-600 mt-0.5 shrink-0" />
                         <p className="text-sm text-gray-600 group-hover:text-gray-800 flex-1">
                           {tracking.personalNotes ||
                             "Haz click para agregar notas..."}
@@ -481,56 +545,57 @@ export default function TrackingPage() {
                 </div>
 
                 {/* Acciones */}
-                <div
-                  className="flex items-center gap-2 flex-shrink-0"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {/* Botón para ver detalles en la aplicación */}
+                <div className="flex items-center gap-2 shrink-0">
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={(e) => handleViewDetails(tracking, e)}
-                    type="button"
+                    className="flex w-fit items-center gap-1 rounded-md border border-teal-400 text-teal-600 px-3 py-2 font-semibold shadow-xs transition hover:bg-teal-100"
+                    onClick={() => handleViewProcess(tracking)}
                   >
-                    <Eye className="h-4 w-4 mr-1" />
-                    Detalles
+                    <Eye className="h-4 w-4 mr-1 opacity-70" />
+                    Ver
                   </Button>
 
-                  {/* Botón para ver en SECOP */}
-                  {tracking.processData?.secopLink && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={(e) => handleViewSecop(tracking, e)}
-                      type="button"
-                    >
-                      <ExternalLink className="h-4 w-4 mr-1" />
-                      SECOP
-                    </Button>
-                  )}
-
-                  <select
+                  <Select
                     value={tracking.status}
-                    onChange={(e) =>
-                      handleStatusChange(
-                        tracking.id,
-                        e.target.value as TrackingStatus
-                      )
+                    onValueChange={(value) =>
+                      handleStatusChange(tracking.id, value as TrackingStatus)
                     }
-                    className="text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                   >
-                    <option value={TrackingStatus.ACTIVE}>Activo</option>
-                    <option value={TrackingStatus.FINISHED}>Finalizado</option>
-                    <option value={TrackingStatus.ARCHIVED}>Archivado</option>
-                  </select>
+                    <SelectTrigger className="w-28 bg-white border text-teal-600 border-teal-400 font-semibold rounded-md px-2 py-1.5 flex items-center gap-1 focus:ring-2 focus:ring-teal-500">
+                      <SelectValue placeholder="Estado" />
+                    </SelectTrigger>
 
-                  {/* CORREGIDO: Botón para dejar de seguir */}
+                    <SelectContent className="bg-white border border-teal-400 shadow-xl rounded-lg">
+                      <SelectItem
+                        value={TrackingStatus.ACTIVE}
+                        className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
+                      >
+                        Activo
+                      </SelectItem>
+
+                      <SelectItem
+                        value={TrackingStatus.FINISHED}
+                        className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
+                      >
+                        Finalizado
+                      </SelectItem>
+
+                      <SelectItem
+                        value={TrackingStatus.ARCHIVED}
+                        className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
+                      >
+                        Archivado
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={(e) => handleStopTracking(tracking.id, e)}
+                    onClick={() => deleteTracking(tracking.id)}
                     disabled={isDeleting}
-                    className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                    className="text-red-600 hover:text-red-700 px-3 py-2 hover:bg-red-50 border-red-200"
                     type="button"
                   >
                     {isDeleting ? (

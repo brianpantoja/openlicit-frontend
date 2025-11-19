@@ -1,6 +1,6 @@
 // src/shared/components/dashboard/SidebarProcesos.tsx
-import Link from 'next/link';
-import { House, Search, Eye,  HelpCircle } from "lucide-react";
+import Link from "next/link";
+import { House, Search, Eye, HelpCircle } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -12,9 +12,17 @@ import {
 export default function SidebarProcesos() {
   const menuItems = [
     { label: "Inicio", icon: <House size={20} />, path: "/dashboard" },
-    { label: "Busqueda Procesos", icon: <Search size={20} />, path: "/dashboard/process" },
-    { label: "Mis seguimientos", icon: <Eye size={20} />, path: "/dashboard/tracking" },
-   /*  { label: "Carpetas", icon: <Folder size={20} />, path: "/dashboard/folder" },
+    {
+      label: "Busqueda Procesos",
+      icon: <Search size={20} />,
+      path: "/dashboard/process",
+    },
+    {
+      label: "Mis seguimientos",
+      icon: <Eye size={20} />,
+      path: "/dashboard/tracking",
+    },
+    /*  { label: "Carpetas", icon: <Folder size={20} />, path: "/dashboard/folder" },
     { label: "Documentos", icon: <FileText size={20} />, path: "/docs" }, */
     { label: "Ayuda", icon: <HelpCircle size={20} />, path: "/ayuda" },
   ];
@@ -38,9 +46,7 @@ export default function SidebarProcesos() {
                   {icon}
                 </Link>
               </TooltipTrigger>
-              <TooltipContent side="right">
-                {label}
-              </TooltipContent>
+              <TooltipContent side="right">{label}</TooltipContent>
             </Tooltip>
           ))}
         </nav>
