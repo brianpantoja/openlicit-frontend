@@ -17,7 +17,7 @@ interface CompanyDocumentsFormProps {
   onClose: () => void;
 }
 
-// Schema para documentos (3 categorías)
+// ✅ NUEVO: Schema expandido con documentos de experiencia
 const documentsSchema = z.object({
   // Documentos Legales
   legalDocument1: z.instanceof(File).optional(),
@@ -32,7 +32,12 @@ const documentsSchema = z.object({
   // Documentos Técnicos
   technicalDocument1: z.instanceof(File).optional(),
   technicalDocument2: z.instanceof(File).optional(),
-  technicalDocument3: z.instanceof(File).optional()
+  technicalDocument3: z.instanceof(File).optional(),
+
+  // ✅ NUEVOS: Documentos de experiencia
+  experienceCertificates: z.instanceof(File).optional(),
+  financialStatements: z.instanceof(File).optional(),
+  taxCertificates: z.instanceof(File).optional()
 });
 
 type DocumentsFormData = z.infer<typeof documentsSchema>;
@@ -60,7 +65,11 @@ export default function CompanyDocumentsForm({ open, onClose }: CompanyDocuments
       financialDocument3: undefined,
       technicalDocument1: undefined,
       technicalDocument2: undefined,
-      technicalDocument3: undefined
+      technicalDocument3: undefined,
+      // ✅ NUEVOS
+      experienceCertificates: undefined,
+      financialStatements: undefined,
+      taxCertificates: undefined
     }
   });
 
@@ -207,13 +216,16 @@ export default function CompanyDocumentsForm({ open, onClose }: CompanyDocuments
     return null;
   };
 
-  const renderDocumentSection = (title: string, fields: { id: keyof DocumentsFormData; label: string }[]) => (
+  const renderDocumentSection = (title: string, fields: { id: keyof DocumentsFormData; label: string; description?: string }[]) => (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold text-foreground border-b pb-2">{title}</h3>
       <div className="grid grid-cols-1 gap-4">
-        {fields.map(({ id, label }) => (
+        {fields.map(({ id, label, description }) => (
           <div key={id}>
             <Label htmlFor={id}>{label}</Label>
+            {description && (
+              <p className="text-xs text-gray-500 mb-1">{description}</p>
+            )}
             <Input 
               id={id}
               type="file" 
@@ -259,6 +271,25 @@ export default function CompanyDocumentsForm({ open, onClose }: CompanyDocuments
             { id: "technicalDocument1", label: "Documento Técnico 1" },
             { id: "technicalDocument2", label: "Documento Técnico 2" },
             { id: "technicalDocument3", label: "Documento Técnico 3" }
+          ])}
+
+          {/* ✅ NUEVA SECCIÓN: Documentos de Experiencia */}
+          {renderDocumentSection("Documentos de Experiencia y Capacidad", [
+            { 
+              id: "experienceCertificates", 
+              label: "Certificados de Experiencia",
+              description: "Certificados de contratos anteriores ejecutados" 
+            },
+            { 
+              id: "financialStatements", 
+              label: "Estados Financieros",
+              description: "Estados financieros de los últimos 2 años" 
+            },
+            { 
+              id: "taxCertificates", 
+              label: "Certificados Tributarios",
+              description: "Certificados de retención en la fuente, etc." 
+            }
           ])}
 
           <div className="flex justify-end pt-4">
