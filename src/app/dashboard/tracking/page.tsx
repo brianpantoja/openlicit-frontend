@@ -2,14 +2,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import {
-  Star,
-  Trash2,
-  Eye,
-  Bookmark,
-  Search,
-  Loader2,
-} from "lucide-react";
+import { Star, Trash2, Eye, Bookmark, Search, Loader2 } from "lucide-react";
 import { useTracking } from "@/shared/hooks/use-tracking";
 import { Tracking, TrackingStatus } from "@/core/types/tracking";
 import { Button } from "@/shared/ui/button";
@@ -250,8 +243,11 @@ export default function TrackingPage() {
     }
   };
 
-  //Función handleViewProcess 
-  const handleViewProcess = (tracking: Tracking, e?: React.MouseEvent): void => {
+  //Función handleViewProcess
+  const handleViewProcess = (
+    tracking: Tracking,
+    e?: React.MouseEvent
+  ): void => {
     if (e) {
       e.stopPropagation();
     }
@@ -275,7 +271,6 @@ export default function TrackingPage() {
 
   return (
     <div className="flex min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
-
       {/* --- CONTENIDO PRINCIPAL --- */}
       <div className="flex-1 p-4 md:p-8">
         <h1 className="text-teal-900 font-bold text-3xl mb-6">
@@ -544,7 +539,7 @@ export default function TrackingPage() {
                 </div>
 
                 {/* Acciones */}
-                <div 
+                <div
                   className="flex items-center gap-2 shrink-0"
                   onClick={(e) => e.stopPropagation()}
                 >
@@ -559,7 +554,7 @@ export default function TrackingPage() {
                     Ver
                   </Button>
 
-                  {/* Botón SECOP */}
+                  {/* Botón para ver en SECOP */}
                   {tracking.processData?.secopLink && (
                     <Button
                       variant="outline"
@@ -606,13 +601,12 @@ export default function TrackingPage() {
                     </SelectContent>
                   </Select>
 
-                  
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={(e) => handleStopTracking(tracking.id, e)}
                     disabled={isDeleting}
-                    className="text-red-600 hover:text-red-700 px-3 py-2 hover:bg-red-50 border-red-200"
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
                     type="button"
                   >
                     {isDeleting ? (
