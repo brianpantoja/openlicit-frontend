@@ -5,7 +5,7 @@ import {
   CatalogoItem,
 } from "@/core/types/process";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
 export const procesoService = {
   async searchProcesses(
@@ -39,10 +39,10 @@ export const procesoService = {
 
     // ✅ DEBUG: Mostrar parámetros formateados
     console.log('🔍 [FRONTEND DEBUG] Parámetros FORMATEADOS para enviar:', JSON.stringify(formattedParams, null, 2));
-    console.log('🔍 [FRONTEND DEBUG] URL destino:', `${API_BASE_URL}/api/procesos/search`);
+    console.log('🔍 [FRONTEND DEBUG] URL destino:', `${API_BASE_URL}/procesos/search`);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/procesos/search`, {
+      const response = await fetch(`${API_BASE_URL}/procesos/search`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -82,7 +82,7 @@ export const procesoService = {
 
   async getStatuses(): Promise<CatalogoItem[]> {
     console.log('🔍 [FRONTEND DEBUG] Obteniendo estados...');
-    const response = await fetch(`${API_BASE_URL}/api/procesos/statuses`);
+    const response = await fetch(`${API_BASE_URL}/procesos/statuses`);
     if (!response.ok) {
       throw new Error("Error al obtener estados");
     }
@@ -91,7 +91,7 @@ export const procesoService = {
 
   async getProcessTypes(): Promise<CatalogoItem[]> {
     console.log('🔍 [FRONTEND DEBUG] Obteniendo tipos de proceso...');
-    const response = await fetch(`${API_BASE_URL}/api/procesos/process-types`);
+    const response = await fetch(`${API_BASE_URL}/procesos/process-types`);
     if (!response.ok) {
       throw new Error("Error al obtener tipos de proceso");
     }
