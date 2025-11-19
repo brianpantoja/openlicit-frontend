@@ -554,7 +554,7 @@ export default function TrackingPage() {
                     Ver
                   </Button>
 
-                  {/* Botón para ver en SECOP */}
+                  {/* Botón SECOP */}
                   {tracking.processData?.secopLink && (
                     <Button
                       variant="outline"
