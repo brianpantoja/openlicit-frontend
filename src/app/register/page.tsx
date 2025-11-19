@@ -1,9 +1,7 @@
-'use client';
+"use client";
 
-import { RegisterForm } from '@/shared/components/forms/register-form';
+import { RegisterForm } from "@/shared/components/forms/register-form";
 
 export default function RegisterPage() {
-  return (
-      <RegisterForm />
-  );
+  return <RegisterForm />;
 }

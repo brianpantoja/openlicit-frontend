@@ -3,6 +3,7 @@
 import { ReactNode, useEffect } from "react";
 import { Header } from "@/shared/components/dashboard/header";
 import { Sidebar } from "@/shared/components/dashboard/sidebar";
+import SidebarProcesos from "@/shared/components/dashboard/SidebarProcesos"; // ✅ IMPORTAR
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/storage/auth.store";
 
@@ -10,26 +11,30 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { initializeFromStorage, isInitialized, user } = useAuthStore();
+  
+  // DEFINIR QUÉ SIDEBAR MOSTRAR EN CADA RUTA
   const isProcessPage = pathname?.includes("/dashboard/process");
   const isTrackingPage = pathname?.includes("/dashboard/tracking");
+  const isFolderPage = pathname?.includes("/dashboard/folder");
+  
+  const showSidebarProcesos = isProcessPage || isTrackingPage || isFolderPage;
+  const showMainSidebar = !showSidebarProcesos;
 
   useEffect(() => {
     initializeFromStorage();
   }, [initializeFromStorage]);
 
-  // 🔹 NUEVO: Verificación de autenticación en cliente
+  //Verificacin de autenticación 
   useEffect(() => {
     const checkAuth = () => {
       const token = document.cookie.includes('secop_token');
       if (!token && !user) {
-        // Usar replace para evitar que el botón "atrás" funcione
         router.replace('/login');
       }
     };
 
     checkAuth();
 
-    // Verificar también cuando la página se vuelve visible (pestaña cambia)
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         checkAuth();
@@ -55,17 +60,20 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-linear-to-br bg-white ">
+    <div className="flex flex-col min-h-screen bg-linear-to-br bg-white">
       <Header />
 
       <div className="flex flex-1">
-        {!isProcessPage && !isTrackingPage && <Sidebar />}
+        {/* RENDERIZAR LA SIDEBAR CORRECTA SEGÚN LA RUTA */}
+        {showMainSidebar && <Sidebar />}
+        {showSidebarProcesos && <SidebarProcesos />}
+        
         <main
-          className={`flex-1 overflow-y-auto ${isProcessPage || isTrackingPage ? "p-0" : "p-8"}`}
+          className={`flex-1 overflow-y-auto ${showSidebarProcesos ? "p-0" : "p-8"}`}
         >
           <div
             className={`${
-              isProcessPage || isTrackingPage ? "w-full h-full" : "max-w-7xl mx-auto"
+              showSidebarProcesos ? "w-full h-full" : "max-w-7xl mx-auto"
             }`}
           >
             {children}

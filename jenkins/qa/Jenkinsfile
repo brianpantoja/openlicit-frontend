@@ -1,0 +1,68 @@
+pipeline {
+  agent any
+  triggers { githubPush() }
+
+  environment {
+    REGISTRY   = 'localhost:5000'
+    NAMESPACE  = 'secop-qa'
+    APP_NAME   = 'secop-front'
+    IMAGE_REPO = 'secop/front'
+    K8S_DIR    = 'k8s/overlays/qa'
+    KUBECONFIG = '/root/.kube/config'
+
+    DOCKERFILE_PATH = 'infra/docker/Dockerfile'
+    BUILD_CONTEXT   = '.'
+  }
+
+  stages {
+    stage('Build') {
+      steps {
+        script {
+          env.IMAGE_TAG = "${REGISTRY}/${IMAGE_REPO}:${env.BUILD_NUMBER}"
+        }
+        sh """
+          set -eux
+
+          # Valores por defecto para QA (puedes cambiarlos o quitarlos
+          : "\${NEXT_PUBLIC_API_BASE_URL:=/api}"
+          : "\${NEXT_PUBLIC_API_BASE_URL_MODEL:=/api-model}"
+          : "\${NEXT_PUBLIC_APP_CLIENT_NAME:=secop-qa}"
+
+          echo "NEXT_PUBLIC_API_BASE_URL=\${NEXT_PUBLIC_API_BASE_URL}"
+          echo "NEXT_PUBLIC_API_BASE_URL_MODEL=\${NEXT_PUBLIC_API_BASE_URL_MODEL}"
+          echo "NEXT_PUBLIC_APP_CLIENT_NAME=\${NEXT_PUBLIC_APP_CLIENT_NAME}"
+
+          docker build \\
+            --build-arg NEXT_PUBLIC_API_BASE_URL="\${NEXT_PUBLIC_API_BASE_URL}" \\
+            --build-arg NEXT_PUBLIC_API_BASE_URL_MODEL="\${NEXT_PUBLIC_API_BASE_URL_MODEL}" \\
+            --build-arg NEXT_PUBLIC_APP_CLIENT_NAME="\${NEXT_PUBLIC_APP_CLIENT_NAME}" \\
+            -t "\${IMAGE_TAG}" -f "\${DOCKERFILE_PATH}" "\${BUILD_CONTEXT}"
+
+          docker push "\${IMAGE_TAG}"
+        """
+      }
+    }
+
+    stage('Deploy') {
+      steps {
+        sh """
+          set -eux
+          kubectl get ns "\${NAMESPACE}" || kubectl create ns "\${NAMESPACE}"
+          kubectl apply -k "\${K8S_DIR}"
+          kubectl -n "\${NAMESPACE}" set image deploy/\${APP_NAME} \${APP_NAME}="\${IMAGE_TAG}"
+          kubectl -n "\${NAMESPACE}" rollout status deploy/\${APP_NAME} --timeout=180s
+        """
+      }
+    }
+
+    stage('Health') {
+      steps {
+        sh """
+          set -eux
+          NP=\$(kubectl -n "\${NAMESPACE}" get svc \${APP_NAME} -o jsonpath='{.spec.ports[0].nodePort}')
+          docker run --rm --network host curlimages/curl:8.8.0 -fsS "http://127.0.0.1:\$NP/" | tee /dev/stderr
+        """
+      }
+    }
+  }
+}

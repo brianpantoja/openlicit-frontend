@@ -1,4 +1,4 @@
-// src/app/dashboard/process/components/process-results-table.tsx
+// src/app/dashboard/process/components/process-results-table.tsx - CORREGIDO
 "use client";
 
 import { ProcesoResponse } from "@/core/types/process";
@@ -9,8 +9,8 @@ import {
 import { Star, Share2, ExternalLink, Loader2 } from "lucide-react";
 import { ProcessPagination } from "./process-pagination";
 import { useRouter } from "next/navigation";
-import { useTracking } from "@/shared/hooks/use-tracking"; // ✅ Importar el hook
-import { TrackingStatus } from "@/core/types/tracking"; // ✅ Importar el enum
+import { useTracking } from "@/shared/hooks/use-tracking";
+import { TrackingStatus } from "@/core/types/tracking";
 
 interface ProcessResultsTableProps {
   resultados: ProcesoResponse[];
@@ -23,64 +23,76 @@ interface ProcessResultsTableProps {
   onPageChange: (page: number) => void;
 }
 
-// Componente interno compacto para el botón de seguimiento
-const CompactTrackingButton = ({ process }: { process: ProcesoResponse }) => {
-  const { tracking, createTracking, deleteTracking, isCreating, isDeleting } =
-    useTracking(process.processId);
+// Componente interno CORREGIDO para el botón de estrella
+const StarButton = ({ process }: { process: ProcesoResponse }) => {
+  const { 
+    tracking, 
+    createTracking, 
+    deleteTracking,
+    isCreating, 
+    isDeleting
+  } = useTracking({ processId: process.processId });
 
-  const handleToggleTracking = (e: React.MouseEvent): void => {
+  const handleStarClick = async (e: React.MouseEvent): Promise<void> => {
     e.stopPropagation();
-    console.log(
-      "⭐ [TABLE] Click en botón de seguimiento para:",
-      process.processId
-    );
+    console.log("⭐ [TABLE] Click en estrella para:", process.processId);
 
     if (tracking) {
-      // Si ya está siguiendo, eliminar
-      console.log("🗑️ [TABLE] Eliminando seguimiento existente:", tracking.id);
-      deleteTracking(tracking.id);
+      // Si ya está siguiendo, ELIMINAR
+      console.log(" [TABLE] Eliminando seguimiento:", tracking.id);
+      try {
+        await deleteTracking(tracking.id);
+        console.log(" [TABLE] Seguimiento eliminado exitosamente");
+        // El hook ya debería invalidar las queries y actualizar el estado
+      } catch (error) {
+        console.error(" [TABLE] Error eliminando seguimiento:", error);
+      }
     } else {
-      // Si no está siguiendo, crear nuevo seguimiento SIN processData
-      console.log(
-        "📝 [TABLE] Creando nuevo seguimiento para:",
-        process.processId
-      );
+      // Si no está siguiendo, CREAR
+      console.log("📝 [TABLE] Creando seguimiento para:", process.processId);
 
       const createTrackingDto = {
         processId: process.processId,
         personalNotes: "",
         isFavorite: true,
         status: TrackingStatus.ACTIVE,
-        // ❌ NO incluir processData - el backend lo rechaza
       };
 
-      console.log("📤 [TABLE] Enviando DTO básico:", createTrackingDto);
-      createTracking(createTrackingDto);
+      try {
+        await createTracking(createTrackingDto);
+        console.log("✅ [TABLE] Seguimiento creado exitosamente");
+      } catch (error) {
+        console.error("❌ [TABLE] Error creando seguimiento:", error);
+      }
     }
   };
 
   const isTracking = Boolean(tracking);
   const isLoading = isCreating || isDeleting;
 
+  console.log(`🔄 [TABLE] Estado para ${process.processId}:`, {
+    isTracking,
+    trackingId: tracking?.id,
+    isLoading
+  });
+
   return (
     <button
-      onClick={handleToggleTracking}
+      onClick={handleStarClick}
       disabled={isLoading}
-      className="p-1.5 rounded-full hover:bg-yellow-100 text-yellow-500 transition-colors disabled:opacity-50"
+      className="p-1.5 rounded-full hover:bg-yellow-100 transition-colors disabled:opacity-50"
       title={isTracking ? "Dejar de seguir" : "Seguir proceso"}
     >
       {isLoading ? (
-        <Loader2 className="w-4 h-4 animate-spin" />
-      ) : isTracking ? (
+        <Loader2 className="w-4 h-4 animate-spin text-yellow-500" />
+      ) : (
         <Star
           className={`w-4 h-4 ${
-            tracking?.isFavorite
+            isTracking
               ? "fill-yellow-400 text-yellow-400"
               : "text-yellow-500"
           }`}
         />
-      ) : (
-        <Star className="w-4 h-4 text-yellow-500" />
       )}
     </button>
   );
@@ -100,19 +112,13 @@ export const ProcessResultsTable = ({
           <thead className="bg-teal-600 text-white rounded-t-xl">
             <tr>
               <th className="py-3 px-2 text-center font-semibold">Entidad</th>
-              <th className="py-3 px-2 text-center font-semibold">
-                Referencia
-              </th>
+              <th className="py-3 px-2 text-center font-semibold">Referencia</th>
               <th className="py-3 px-2 text-center font-semibold">Título</th>
               <th className="py-3 px-2 text-center font-semibold">Estado</th>
               <th className="py-3 px-2 text-center font-semibold">Tipo</th>
               <th className="py-3 px-2 text-center font-semibold">Región</th>
-              <th className="py-3 px-2 text-center font-semibold">
-                Precio Base
-              </th>
-              <th className="py-3 px-2 text-center font-semibold">
-                Fecha Publicación
-              </th>
+              <th className="py-3 px-2 text-center font-semibold">Precio Base</th>
+              <th className="py-3 px-2 text-center font-semibold">Fecha Publicación</th>
             </tr>
           </thead>
 
@@ -145,15 +151,17 @@ export const ProcessResultsTable = ({
                           ? "bg-gray-100 text-gray-800"
                           : "bg-yellow-100 text-yellow-800"
                       }
-                            group-hover:-translate-y-3
+                      group-hover:-translate-y-3
                       `}
                     >
                       {item.status?.name || "N/A"}
                     </span>
-                    {/* Íconos debajo del título - VERSIÓN COMPACTA */}
+                    
+                    {/* Íconos debajo del título */}
                     <div className="absolute left-1/2 bottom-2 -translate-x-1/2 flex items-center justify-center gap-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-in-out">
-                      {/* ✅ BOTÓN DE SEGUIMIENTO COMPACTO */}
-                      <CompactTrackingButton process={item} />
+                      
+                      {/*BOTÓN DE ESTRELLA*/}
+                      <StarButton process={item} />
 
                       {/* Compartir */}
                       <button
@@ -167,6 +175,7 @@ export const ProcessResultsTable = ({
                       >
                         <Share2 className="w-4 h-4" />
                       </button>
+                      
                       {/* Ver en SECOP */}
                       <a
                         href={item.secopLink}

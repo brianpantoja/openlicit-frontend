@@ -8,7 +8,8 @@ import {
   Eye,
   Bookmark,
   Search,
-  Loader2
+  Loader2,
+  ExternalLink,
 } from "lucide-react";
 import { useTracking } from "@/shared/hooks/use-tracking";
 import { Tracking, TrackingStatus } from "@/core/types/tracking";
@@ -24,6 +25,8 @@ import {
   SelectContent,
   SelectItem,
 } from "@/shared/ui/select";
+import { useRouter } from "next/navigation";
+
 // Función auxiliar para formatear fechas desde string
 const formatDateString = (dateString: string): string => {
   try {
@@ -32,6 +35,87 @@ const formatDateString = (dateString: string): string => {
   } catch {
     return "Fecha inválida";
   }
+};
+
+// Función para construir los parámetros de la URL de detalles
+const buildDetailUrl = (tracking: Tracking): string => {
+  const params = new URLSearchParams();
+
+  // Parámetro principal
+  params.append("processId", tracking.processId);
+
+  // Datos del proceso para la página de detalles
+  if (tracking.processData) {
+    const pd = tracking.processData;
+
+    if (pd.title) params.append("nombre_del_procedimiento", pd.title);
+    if (pd.reference) params.append("referencia_del_proceso", pd.reference);
+    if (pd.description)
+      params.append("descripci_n_del_procedimiento", pd.description);
+    if (pd.entity) params.append("entidad", pd.entity);
+    if (pd.region) params.append("departamento_entidad", pd.region);
+    if (pd.basePrice) params.append("precio_base", pd.basePrice.toString());
+    if (pd.publicationDate)
+      params.append("fecha_de_publicacion_del", pd.publicationDate);
+    if (pd.offerReceptionDate)
+      params.append("fecha_de_recepcion_de", pd.offerReceptionDate);
+    if (pd.estimatedOpeningDate)
+      params.append("fecha_de_apertura_de_respuesta", pd.estimatedOpeningDate);
+    if (pd.contractingMode)
+      params.append("modalidad_de_contratacion", pd.contractingMode);
+    if (pd.entityNit) params.append("nit_entidad", pd.entityNit);
+    if (pd.entityCity) params.append("ciudad_entidad", pd.entityCity);
+    if (pd.entityOrder) params.append("ordenentidad", pd.entityOrder);
+    if (pd.phase) params.append("fase", pd.phase);
+    if (pd.duration) params.append("duracion", pd.duration.toString());
+    if (pd.durationUnit) params.append("unidad_de_duracion", pd.durationUnit);
+    if (pd.contractType) params.append("tipo_de_contrato", pd.contractType);
+    if (pd.procedureState)
+      params.append("estado_del_procedimiento", pd.procedureState);
+    if (pd.adjudicated)
+      params.append("adjudicado", pd.adjudicated ? "Si" : "No");
+    if (pd.adjudicatedValue)
+      params.append("valor_total_adjudicacion", pd.adjudicatedValue.toString());
+    if (pd.adjudicatedDate)
+      params.append("fecha_adjudicacion", pd.adjudicatedDate);
+    if (pd.providersWithOffers)
+      params.append(
+        "proveedores_unicos_con",
+        pd.providersWithOffers.toString()
+      );
+    if (pd.visualizations)
+      params.append("visualizaciones_del", pd.visualizations.toString());
+    if (pd.lotsNumber)
+      params.append("numero_de_lotes", pd.lotsNumber.toString());
+
+    // Estado y tipo
+    if (pd.status) {
+      params.append(
+        "id_estado_del_procedimiento",
+        pd.status.id?.toString() || ""
+      );
+      params.append("estado_del_procedimiento", pd.status.name || "");
+    }
+
+    if (pd.processType) {
+      params.append("processTypeId", pd.processType.id?.toString() || "");
+      params.append("tipo_de_contrato", pd.processType.name || "");
+    }
+
+    // UNSPSC
+    if (pd.unspsc) {
+      params.append("codigo_principal_de_categoria", pd.unspsc.code || "");
+      params.append("unspscDesc", pd.unspsc.description || "");
+    }
+
+    // Enlace SECOP - manejar como objeto JSON
+    if (pd.secopLink) {
+      const secopObj = { url: pd.secopLink };
+      params.append("urlproceso", JSON.stringify(secopObj));
+    }
+  }
+
+  return `/dashboard/process/Detalle?${params.toString()}`;
 };
 
 export default function TrackingPage() {
@@ -44,6 +128,7 @@ export default function TrackingPage() {
     id: number;
     notes: string;
   } | null>(null);
+  const router = useRouter();
 
   const {
     trackings,
@@ -91,9 +176,13 @@ export default function TrackingPage() {
     }
   };
 
-  const handleDeleteTracking = (id: number): void => {
-    if (confirm("¿Estás seguro de que quieres eliminar este seguimiento?")) {
-      deleteTracking(id);
+  const handleStopTracking = (
+    trackingId: number,
+    e: React.MouseEvent
+  ): void => {
+    e.stopPropagation();
+    if (confirm("¿Estás seguro de que quieres dejar de seguir este proceso?")) {
+      deleteTracking(trackingId);
     }
   };
 
@@ -133,7 +222,21 @@ export default function TrackingPage() {
     });
   };
 
-  const handleViewProcess = (tracking: Tracking): void => {
+  // MODIFICADO: Ahora navega a la página de detalles
+  const handleViewDetails = (
+    tracking: Tracking,
+    e?: React.MouseEvent
+  ): void => {
+    if (e) {
+      e.stopPropagation(); // Prevenir que el click se propague a la tarjeta
+    }
+    const detailUrl = buildDetailUrl(tracking);
+    router.push(detailUrl);
+  };
+
+  // MODIFICADO: Abrir SECOP en nueva pestaña
+  const handleViewSecop = (tracking: Tracking, e: React.MouseEvent): void => {
+    e.stopPropagation(); // Prevenir que el click se propague a la tarjeta
     if (tracking.processData?.secopLink) {
       window.open(
         tracking.processData.secopLink,
@@ -163,6 +266,10 @@ export default function TrackingPage() {
         </div>
       </div>
     );
+  }
+
+  function handleViewProcess(tracking: Tracking): void {
+    throw new Error("Function not implemented.");
   }
 
   return (
@@ -210,10 +317,10 @@ export default function TrackingPage() {
             </div>
 
             {/* Filtros */}
-            <div className="flex flex-wrap justify-center lg:justify-end items-center gap-5 w-full lg:w-auto">
+            <div className="flex flex-wrap justify-center lg:justify-end items-center gap-4 w-full lg:w-auto">
               {/* Búsqueda */}
-              <div className="relative w-full sm:w-80">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-teal-400 h-4 w-4" />
+              <div className="relative w-full sm:w-64">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
                   placeholder="Buscar en seguimientos..."
                   value={searchTerm}
@@ -308,14 +415,15 @@ export default function TrackingPage() {
           {filteredTrackings.map((tracking: Tracking) => (
             <div
               key={tracking.id}
-              className="bg-white border border-teal-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow"
+              onClick={() => handleViewDetails(tracking)}
+              className="bg-white border border-teal-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer group"
             >
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 {/* Información del proceso */}
                 <div className="flex-1">
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
-                      <h2 className="text-base font-semibold text-teal-900 mb-1">
+                      <h2 className="text-lg font-semibold text-teal-900 mb-1 group-hover:text-teal-700 transition-colors">
                         {tracking.processData?.title || "Proceso no disponible"}
                       </h2>
                       <p className="text-sm text-gray-600 mb-1">
@@ -338,10 +446,14 @@ export default function TrackingPage() {
                         {getStatusDisplay(tracking.status)}
                       </span>
 
+                      {/* CORREGIDO: Botón de favorito con estrella */}
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => toggleFavorite(tracking.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFavorite(tracking.id);
+                        }}
                         disabled={isTogglingFavorite}
                         className="p-1 h-8 w-8"
                         type="button"
@@ -360,7 +472,10 @@ export default function TrackingPage() {
                   {/* Notas personales */}
                   <div className="mt-3">
                     {editingNotes?.id === tracking.id ? (
-                      <div className="flex gap-2">
+                      <div
+                        className="flex gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <Textarea
                           value={editingNotes.notes}
                           onChange={(e) =>
@@ -378,7 +493,6 @@ export default function TrackingPage() {
                             size="sm"
                             onClick={() => handleUpdateNotes(tracking)}
                             disabled={isUpdating}
-                            className="bg-teal-800 hover:bg-teal-700"
                             type="button"
                           >
                             {isUpdating ? (
@@ -401,14 +515,16 @@ export default function TrackingPage() {
                     ) : (
                       <div
                         className="flex items-start gap-2 cursor-pointer group"
-                        onClick={() =>
+                        onClick={(e) => {
+                          e.stopPropagation();
                           setEditingNotes({
                             id: tracking.id,
                             notes: tracking.personalNotes || "",
-                          })
-                        }
+                          });
+                        }}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {
+                            e.stopPropagation();
                             setEditingNotes({
                               id: tracking.id,
                               notes: tracking.personalNotes || "",
@@ -418,8 +534,8 @@ export default function TrackingPage() {
                         role="button"
                         tabIndex={0}
                       >
-                        <Bookmark className="h-4 w-4 text-teal-600 mt-0.5 flex-shrink-0" />
-                        <p className="text-sm text-teal-600 group-hover:text-teal-800 flex-1">
+                        <Bookmark className="h-4 w-4 text-teal-600 mt-0.5 shrink-0" />
+                        <p className="text-sm text-gray-600 group-hover:text-gray-800 flex-1">
                           {tracking.personalNotes ||
                             "Haz click para agregar notas..."}
                         </p>
@@ -429,7 +545,7 @@ export default function TrackingPage() {
                 </div>
 
                 {/* Acciones */}
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   <Button
                     variant="outline"
                     size="sm"
@@ -447,7 +563,6 @@ export default function TrackingPage() {
                     }
                   >
                     <SelectTrigger className="w-28 bg-white border text-teal-600 border-teal-400 font-semibold rounded-md px-2 py-1.5 flex items-center gap-1 focus:ring-2 focus:ring-teal-500">
-                      {" "}
                       <SelectValue placeholder="Estado" />
                     </SelectTrigger>
 
@@ -478,7 +593,7 @@ export default function TrackingPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handleDeleteTracking(tracking.id)}
+                    onClick={() => deleteTracking(tracking.id)}
                     disabled={isDeleting}
                     className="text-red-600 hover:text-red-700 px-3 py-2 hover:bg-red-50 border-red-200"
                     type="button"
@@ -486,7 +601,10 @@ export default function TrackingPage() {
                     {isDeleting ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <Trash2 className="h-4 w-4" />
+                      <>
+                        <Trash2 className="h-4 w-4 mr-1" />
+                        Dejar de seguir
+                      </>
                     )}
                   </Button>
                 </div>
