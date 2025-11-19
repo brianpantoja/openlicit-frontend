@@ -44,7 +44,7 @@ export const Header = () => {
   };
 
   return (
-    <header className="bg-linear-to-r from-[#014452] to-teal-800 shadow-lg border-b border-teal-700">
+    <header className="bg-linear-to-r from-[#014452] to-teal-800 shadow-lg border-b border-teal-700 sticky top-0">
       <div className="flex items-center justify-between px-6 py-4">
         {/* Logo y menú móvil */}
         <div className="flex items-center gap-4">

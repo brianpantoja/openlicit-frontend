@@ -29,7 +29,7 @@ export default function SidebarProcesos() {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen w-20 bg-linear-to-b from-[#014452] to-teal-800 text-white flex flex-col py-6 gap-4">
+      <div className="text-white flex flex-col py-6 gap-4">
         {/* MENU */}
         <nav className="flex flex-col gap-2 px-3 mt-5">
           {menuItems.map(({ label, icon, path }) => (

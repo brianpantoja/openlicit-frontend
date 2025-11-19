@@ -9,7 +9,7 @@ export const Sidebar = () => {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden md:flex w-80 bg-linear-to-b from-[#014452] to-teal-800 flex-col shadow-xl">
+    <div className="hidden md:flex flex-col w-72">
       {/* Navegación */}
       <nav className="flex-1 px-4 py-6 space-y-1">
         {DASHBOARD_LINKS.map((link, index) => {
@@ -37,6 +37,6 @@ export const Sidebar = () => {
           );
         })}
       </nav>
-    </aside>
+    </div>
   );
 };
