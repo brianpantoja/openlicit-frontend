@@ -555,7 +555,18 @@ export default function TrackingPage() {
                     <Eye className="h-4 w-4 mr-1 opacity-70" />
                     Ver
                   </Button>
-
+                  {/* Botón para ver en SECOP */}
+                  {tracking.processData?.secopLink && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => handleViewSecop(tracking, e)}
+                      type="button"
+                    >
+                      <ExternalLink className="h-4 w-4 mr-1" />
+                      SECOP
+                    </Button>
+                  )}
                   <Select
                     value={tracking.status}
                     onValueChange={(value) =>
@@ -593,9 +604,9 @@ export default function TrackingPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => deleteTracking(tracking.id)}
+                    onClick={(e) => handleStopTracking(tracking.id, e)}
                     disabled={isDeleting}
-                    className="text-red-600 hover:text-red-700 px-3 py-2 hover:bg-red-50 border-red-200"
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
                     type="button"
                   >
                     {isDeleting ? (
