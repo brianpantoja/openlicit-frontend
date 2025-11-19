@@ -61,7 +61,7 @@ export const companyInfoSchema = z.object({
     .max(100, "El sector es demasiado largo")
     ,
   yearsOfExperience: z.number().optional(),
-  unspscCodes: z.array(z.string()).optional(),
+  unspscCodes: (z.string()).optional(),
   contractSpecializations: z.array(z.string()).optional(),
   operatingRegions: z.array(z.string()).optional(),
   financialCapacity: z.number().optional(),
