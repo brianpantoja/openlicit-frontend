@@ -10,7 +10,6 @@ export function middleware(req: NextRequest) {
   // 🔹 1. No hay token -> proteger rutas privadas
   // --------------------------
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p);
-  console.log({ hastoken: !!token, isPublic });
 
   if (!token && !isPublic) {
     const loginUrl = new URL("/login", req.url);

@@ -105,7 +105,6 @@ export const useTracking = ({
       console.error("❌ [HOOK] Error creando seguimiento:", error);
     },
   });
-
   // Mutation para actualizar tracking
   const updateTrackingMutation = useMutation({
     mutationFn: ({
@@ -132,7 +131,7 @@ export const useTracking = ({
   // Mutation para eliminar tracking
   const deleteTrackingMutation = useMutation({
     mutationFn: (id: number) => trackingService.deleteTracking(id),
-    onSuccess: (_, id) => {
+    onSuccess: () => {
       // Invalidar ambas queries para forzar refresco
       queryClient.invalidateQueries({ queryKey: ["trackings"] });
       queryClient.invalidateQueries({ queryKey: ["tracking", processId] });

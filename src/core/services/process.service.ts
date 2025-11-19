@@ -12,8 +12,6 @@ export const procesoService = {
     params: SearchProcesoRequest
   ): Promise<SearchProcesoResponse> {
     // ✅ DEBUG: Mostrar parámetros originales
-    console.log('🔍 [FRONTEND DEBUG] Parámetros ORIGINALES recibidos:', JSON.stringify(params, null, 2));
-
     // Convertir fechas a formato YYYY-MM-DD para la API SECOP
     const formattedParams = {
       ...params,
@@ -37,10 +35,6 @@ export const procesoService = {
         : undefined,
     };
 
-    // ✅ DEBUG: Mostrar parámetros formateados
-    console.log('🔍 [FRONTEND DEBUG] Parámetros FORMATEADOS para enviar:', JSON.stringify(formattedParams, null, 2));
-    console.log('🔍 [FRONTEND DEBUG] URL destino:', `${API_BASE_URL}/procesos/search`);
-
     try {
       const response = await fetch(`${API_BASE_URL}/procesos/search`, {
         method: "POST",
@@ -51,25 +45,14 @@ export const procesoService = {
       });
 
       // ✅ DEBUG: Mostrar respuesta HTTP
-      console.log('🔍 [FRONTEND DEBUG] Response status:', response.status, response.statusText);
 
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('❌ [FRONTEND DEBUG] Error response:', errorText);
         throw new Error(`Error al buscar procesos: ${response.status} ${response.statusText}`);
       }
 
       const responseData = await response.json();
-      // ✅ DEBUG: Mostrar datos de respuesta
-      console.log('✅ [FRONTEND DEBUG] Respuesta exitosa:', {
-        total: responseData.total,
-        resultsCount: responseData.results?.length || 0,
-        page: responseData.page
-      });
-
       return responseData;
     } catch (error) {
-      console.error('❌ [FRONTEND DEBUG] Error en fetch:', error);
       throw error;
     }
   },
@@ -81,7 +64,6 @@ export const procesoService = {
   },
 
   async getStatuses(): Promise<CatalogoItem[]> {
-    console.log('🔍 [FRONTEND DEBUG] Obteniendo estados...');
     const response = await fetch(`${API_BASE_URL}/procesos/statuses`);
     if (!response.ok) {
       throw new Error("Error al obtener estados");
@@ -90,7 +72,6 @@ export const procesoService = {
   },
 
   async getProcessTypes(): Promise<CatalogoItem[]> {
-    console.log('🔍 [FRONTEND DEBUG] Obteniendo tipos de proceso...');
     const response = await fetch(`${API_BASE_URL}/procesos/process-types`);
     if (!response.ok) {
       throw new Error("Error al obtener tipos de proceso");

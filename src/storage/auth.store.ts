@@ -1,4 +1,4 @@
-// src/storage/auth.store.ts 
+// src/storage/auth.store.ts
 import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware"; // ← AGREGAR persist
 import { LoginUseCase } from "@/core/usecases/login.usecase";
@@ -22,13 +22,14 @@ interface AuthState {
   }) => Promise<void>;
   logout: () => Promise<void>;
   fetchUser: () => Promise<void>;
-  initializeFromStorage: () => Promise<void>; 
+  initializeFromStorage: () => Promise<void>;
   clearAuth: () => void; // limpiar completamente
 }
 
 export const useAuthStore = create<AuthState>()(
   devtools(
-    persist( //  persist middleware
+    persist(
+      //  persist middleware
       (set, get) => ({
         user: null,
         access_token: null,
@@ -78,22 +79,19 @@ export const useAuthStore = create<AuthState>()(
 
         initializeFromStorage: async () => {
           // Solo ejecutar en cliente
-          if (typeof window === 'undefined') {
+          if (typeof window === "undefined") {
             set({ isInitialized: true });
             return;
           }
 
           try {
             const { access_token, user } = get();
-            
+
             // Si hay token pero no usuario, sincronizar con backend
             if (access_token && !user) {
-              console.log("🔄 Syncing user from token...");
               await get().fetchUser();
-              console.log("✅ User synced successfully");
             }
-          } catch (error: unknown) {
-            console.log("❌ Failed to sync user:", error);
+          } catch {
             get().clearAuth(); // ← Limpiar si hay error
           } finally {
             set({ isInitialized: true }); // ← Marcar como inicializado
@@ -102,10 +100,10 @@ export const useAuthStore = create<AuthState>()(
 
         clearAuth: () => {
           // Limpiar TODO el estado de autenti
-          set({ 
-            user: null, 
+          set({
+            user: null,
             access_token: null,
-            isInitialized: true 
+            isInitialized: true,
           });
         },
       }),

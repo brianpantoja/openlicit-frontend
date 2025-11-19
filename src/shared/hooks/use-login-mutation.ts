@@ -12,7 +12,6 @@ export const useLoginMutation = () => {
       // LIMPIAR ANTES DE LOGIN
       const { user, access_token } = useAuthStore.getState();
       if (user || access_token) {
-        console.log("🔄 Cleaning residual state before login");
         useAuthStore.getState().logout();
       }
 
@@ -27,9 +26,6 @@ export const useLoginMutation = () => {
       if (result && result.user && result.access_token) {
         useAuthStore.getState().setUser(result.user);
         useAuthStore.getState().setAccessToken(result.access_token);
-
-        // Verificar que se actualizó
-        const updatedState = useAuthStore.getState();
       }
       Cookies.set("secop_token", result.access_token, { expires: 7, path: "" });
       router.push("/dashboard");

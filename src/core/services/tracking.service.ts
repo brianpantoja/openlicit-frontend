@@ -10,7 +10,6 @@ import { trackingRepository } from "@/core/repositories/tracking.repository";
 
 export const trackingService = {
   async createTracking(createTrackingDto: CreateTrackingDto): Promise<Tracking> {
-    console.log("📝 [SERVICE] Creando seguimiento:", createTrackingDto);
     return trackingRepository.create(createTrackingDto);
   },
 

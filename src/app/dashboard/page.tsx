@@ -16,9 +16,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import { useTracking } from "@/shared/hooks/use-tracking";
-import { TrackingResponse, TrackingStatus } from "@/core/types/tracking";
-import { useQuery } from "@tanstack/react-query";
-import { trackingService } from "@/core/services/tracking.service";
+import { TrackingStatus } from "@/core/types/tracking";
 
 // Tipos para los datos del dashboard
 interface DashboardStats {
@@ -43,14 +41,6 @@ export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const { trackings, trackingsQuery } = useTracking();
-
-  const { data } = useQuery<TrackingResponse, Error>({
-    queryKey: ["trackings"],
-    queryFn: () => {
-      return trackingService.getTrackings();
-    },
-  });
-  console.log(data);
 
   useEffect(() => {
     if (trackingsQuery.isSuccess) {

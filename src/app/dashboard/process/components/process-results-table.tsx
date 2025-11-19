@@ -25,31 +25,16 @@ interface ProcessResultsTableProps {
 
 // Componente interno CORREGIDO para el botón de estrella
 const StarButton = ({ process }: { process: ProcesoResponse }) => {
-  const { 
-    tracking, 
-    createTracking, 
-    deleteTracking,
-    isCreating, 
-    isDeleting
-  } = useTracking({ processId: process.processId });
+  const { tracking, createTracking, deleteTracking, isCreating, isDeleting } =
+    useTracking({ processId: process.processId });
 
   const handleStarClick = async (e: React.MouseEvent): Promise<void> => {
     e.stopPropagation();
-    console.log("⭐ [TABLE] Click en estrella para:", process.processId);
 
     if (tracking) {
-      // Si ya está siguiendo, ELIMINAR
-      console.log(" [TABLE] Eliminando seguimiento:", tracking.id);
-      try {
-        await deleteTracking(tracking.id);
-        console.log(" [TABLE] Seguimiento eliminado exitosamente");
-        // El hook ya debería invalidar las queries y actualizar el estado
-      } catch (error) {
-        console.error(" [TABLE] Error eliminando seguimiento:", error);
-      }
+      await deleteTracking(tracking.id);
     } else {
       // Si no está siguiendo, CREAR
-      console.log("📝 [TABLE] Creando seguimiento para:", process.processId);
 
       const createTrackingDto = {
         processId: process.processId,
@@ -57,25 +42,12 @@ const StarButton = ({ process }: { process: ProcesoResponse }) => {
         isFavorite: true,
         status: TrackingStatus.ACTIVE,
       };
-
-      try {
-        await createTracking(createTrackingDto);
-        console.log("✅ [TABLE] Seguimiento creado exitosamente");
-      } catch (error) {
-        console.error("❌ [TABLE] Error creando seguimiento:", error);
-      }
+      await createTracking(createTrackingDto);
     }
   };
 
   const isTracking = Boolean(tracking);
   const isLoading = isCreating || isDeleting;
-
-  console.log(`🔄 [TABLE] Estado para ${process.processId}:`, {
-    isTracking,
-    trackingId: tracking?.id,
-    isLoading
-  });
-
   return (
     <button
       onClick={handleStarClick}
@@ -88,9 +60,7 @@ const StarButton = ({ process }: { process: ProcesoResponse }) => {
       ) : (
         <Star
           className={`w-4 h-4 ${
-            isTracking
-              ? "fill-yellow-400 text-yellow-400"
-              : "text-yellow-500"
+            isTracking ? "fill-yellow-400 text-yellow-400" : "text-yellow-500"
           }`}
         />
       )}
@@ -112,13 +82,19 @@ export const ProcessResultsTable = ({
           <thead className="bg-teal-600 text-white rounded-t-xl">
             <tr>
               <th className="py-3 px-2 text-center font-semibold">Entidad</th>
-              <th className="py-3 px-2 text-center font-semibold">Referencia</th>
+              <th className="py-3 px-2 text-center font-semibold">
+                Referencia
+              </th>
               <th className="py-3 px-2 text-center font-semibold">Título</th>
               <th className="py-3 px-2 text-center font-semibold">Estado</th>
               <th className="py-3 px-2 text-center font-semibold">Tipo</th>
               <th className="py-3 px-2 text-center font-semibold">Región</th>
-              <th className="py-3 px-2 text-center font-semibold">Precio Base</th>
-              <th className="py-3 px-2 text-center font-semibold">Fecha Publicación</th>
+              <th className="py-3 px-2 text-center font-semibold">
+                Precio Base
+              </th>
+              <th className="py-3 px-2 text-center font-semibold">
+                Fecha Publicación
+              </th>
             </tr>
           </thead>
 
@@ -156,10 +132,9 @@ export const ProcessResultsTable = ({
                     >
                       {item.status?.name || "N/A"}
                     </span>
-                    
+
                     {/* Íconos debajo del título */}
                     <div className="absolute left-1/2 bottom-2 -translate-x-1/2 flex items-center justify-center gap-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-in-out">
-                      
                       {/*BOTÓN DE ESTRELLA*/}
                       <StarButton process={item} />
 
@@ -175,7 +150,7 @@ export const ProcessResultsTable = ({
                       >
                         <Share2 className="w-4 h-4" />
                       </button>
-                      
+
                       {/* Ver en SECOP */}
                       <a
                         href={item.secopLink}

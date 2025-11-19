@@ -70,7 +70,6 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const { data: company } = await api.get("/company/me");
-      console.log("Compañía cargada:", company);
       const completionInfo = checkCompanyCompletion(company);
       set({
         company,
@@ -82,7 +81,6 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
       if (axiosError.response?.status === 401) {
         set({ error: "No estás autenticado. Por favor inicia sesión." });
       } else if (axiosError.response?.status === 404) {
-        console.log("No se encontró compañía");
         const completionInfo = checkCompanyCompletion(null);
         set({
           company: null,
@@ -109,9 +107,6 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
         currentCompany.id.includes("temp-id") ||
         !currentCompany.companyName;
 
-      console.log("📤 Enviando datos al backend:", JSON.stringify(data, null, 2));
-      console.log("🔍 Es compañía temporal?", isTempCompany);
-
       // ✅ CORREGIDO: Asegurar que los arrays se envíen correctamente
       const processedData = {
         ...data,
@@ -121,17 +116,12 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
       };
 
       if (isTempCompany) {
-        console.log("🆕 Creando nueva compañía");
         const { data: newCompany } = await api.post("/company", processedData);
         updatedCompany = newCompany;
       } else {
-        console.log("📝 Actualizando compañía existente");
         const { data: companyData } = await api.put("/company", processedData);
         updatedCompany = companyData;
       }
-
-      console.log("✅ Compañía guardada:", updatedCompany);
-
       const completionInfo = checkCompanyCompletion(updatedCompany);
       set({
         company: updatedCompany,
@@ -194,8 +184,6 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
         }
       });
 
-      console.log("📤 Enviando documentos:", Object.keys(documents));
-
       const { data: updatedDocuments } = await api.put(
         "/company/documents",
         formData,
@@ -205,8 +193,6 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
           },
         }
       );
-
-      console.log("✅ Documentos actualizados:", updatedDocuments);
 
       set((state) => {
         const updatedCompany = state.company

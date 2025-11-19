@@ -64,8 +64,6 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
   // Cargar datos iniciales y municipios - CORREGIDO
   useEffect(() => {
     if (company && open) {
-      console.log("Cargando datos de empresa:", company);
-      
       // ✅ CORREGIDO: Usar sector directamente en lugar de sectors[0].sector
       const sectorValue = company.sector || "";
       
@@ -98,8 +96,6 @@ export default function CompanyInfoForm({ open, onClose }: CompanyInfoFormProps)
 
   const onSubmit = async (data: CompanyInfoFormData) => {
     try {
-      console.log("Enviando datos:", data);
-      
       const companyData = {
         ...data,
         sector: data.sector // ✅ Enviar como string simple

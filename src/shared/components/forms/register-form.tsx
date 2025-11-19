@@ -52,7 +52,6 @@ export const RegisterForm = () => {
       // limpiar el estado antes del register
       const { user, access_token } = useAuthStore.getState();
       if (user || access_token) {
-        console.log('🔄 Cleaning residual state before register');
         useAuthStore.getState().logout();
       }
 
