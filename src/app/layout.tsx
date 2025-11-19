@@ -1,27 +1,18 @@
 // src/app/layout.tsx
-'use client';
+import type { ReactNode } from "react";
+import "./styles/globals.css";
+import ClientProviders from "@/core/providers/ClientProviders";
 
-import { ReactNode, useEffect } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useAuthStore } from '@/storage/auth.store';
-import '@/app/styles/globals.css';
-
-const queryClient = new QueryClient();
+export const metadata = {
+  title: "OpenLicit",
+  description: "Plataforma de automatización de procesos públicos",
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const initializeFromToken = useAuthStore((state) => state.initializeFromStorage);
-
-  // ✅ EJECUTAR SIEMPRE al cargar la aplicación
-  useEffect(() => {
-    initializeFromToken();
-  }, [initializeFromToken]);
-
   return (
     <html lang="es">
       <body>
-        <QueryClientProvider client={queryClient}>
-          {children}
-        </QueryClientProvider>
+        <ClientProviders>{children}</ClientProviders>
       </body>
     </html>
   );

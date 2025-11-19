@@ -1,36 +1,22 @@
-'use client';
+import { cookies } from "next/headers";
+import { LoginForm } from "@/shared/components/forms/login-form";
+import ClientLoginWrapper from "./components/client-wrapper";
 
-import { LoginForm } from '@/shared/components/forms/login-form';
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-
-export default function LoginPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    // 🔹 NUEVO: Si ya está autenticado, redirigir al dashboard
-    const token = document.cookie.includes('secop_token');
-    if (token) {
-      router.replace('/dashboard');
-    }
-
-    // 🔹 NUEVO: Limpiar cualquier cache residual al cargar login
-    const clearCaches = () => {
-      // Limpiar storages del cliente
-      localStorage.removeItem('auth-storage');
-      sessionStorage.clear();
-    };
-
-    clearCaches();
-  }, [router]);
+export default async function LoginPage() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("secop_token")?.value || null;
 
   return (
     <main className="relative flex items-center justify-center h-screen w-full overflow-hidden bg-[url('/images/FONDO_IA.jpg')] bg-cover bg-center">
-      {/* Capa oscura */}
+      {/* Overlay */}
       <div className="absolute inset-0 bg-black/70" />
 
       {/* Contenido */}
       <div className="relative z-10 w-full max-w-md p-4">
+        {/* Client wrapper que maneja redirección + limpieza */}
+        <ClientLoginWrapper token={token} />
+
+        {/* Formulario */}
         <LoginForm />
       </div>
     </main>
