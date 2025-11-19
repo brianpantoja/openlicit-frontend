@@ -3,7 +3,7 @@ kind: Service
 metadata:
   name: secop-front
 spec:
-  type: ClusterIP
+  type: NodePort
   selector: { app: secop-front }
   ports:
     - name: http
