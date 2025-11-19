@@ -9,7 +9,6 @@ import {
   Bookmark,
   Search,
   Loader2,
-  ExternalLink,
 } from "lucide-react";
 import { useTracking } from "@/shared/hooks/use-tracking";
 import { Tracking, TrackingStatus } from "@/core/types/tracking";
@@ -17,7 +16,6 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import { formatDate } from "@/shared/utilities/process-formatters";
-import SidebarProcesos from "@/shared/components/dashboard/SidebarProcesos";
 import {
   Select,
   SelectTrigger,
@@ -252,10 +250,17 @@ export default function TrackingPage() {
     }
   };
 
+  //Función handleViewProcess 
+  const handleViewProcess = (tracking: Tracking, e?: React.MouseEvent): void => {
+    if (e) {
+      e.stopPropagation();
+    }
+    handleViewDetails(tracking, e);
+  };
+
   if (trackingsQuery.isLoading) {
     return (
       <div className="flex min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
-        <SidebarProcesos />
         <div className="flex-1 p-4 md:p-8 flex items-center justify-center">
           <div className="flex items-center gap-3">
             <Loader2 className="h-6 w-6 animate-spin text-teal-600" />
@@ -268,14 +273,8 @@ export default function TrackingPage() {
     );
   }
 
-  function handleViewProcess(tracking: Tracking): void {
-    throw new Error("Function not implemented.");
-  }
-
   return (
     <div className="flex min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
-      {/* --- SIDEBAR IZQUIERDO --- */}
-      <SidebarProcesos />
 
       {/* --- CONTENIDO PRINCIPAL --- */}
       <div className="flex-1 p-4 md:p-8">
@@ -545,16 +544,33 @@ export default function TrackingPage() {
                 </div>
 
                 {/* Acciones */}
-                <div className="flex items-center gap-2 shrink-0">
+                <div 
+                  className="flex items-center gap-2 shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Botón Ver */}
                   <Button
                     variant="outline"
                     size="sm"
                     className="flex w-fit items-center gap-1 rounded-md border border-teal-400 text-teal-600 px-3 py-2 font-semibold shadow-xs transition hover:bg-teal-100"
-                    onClick={() => handleViewProcess(tracking)}
+                    onClick={(e) => handleViewProcess(tracking, e)}
                   >
                     <Eye className="h-4 w-4 mr-1 opacity-70" />
                     Ver
                   </Button>
+
+                  {/* Botón SECOP */}
+                  {tracking.processData?.secopLink && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex w-fit items-center gap-1 rounded-md border border-teal-400 text-teal-600 px-3 py-2 font-semibold shadow-xs transition hover:bg-teal-100"
+                      onClick={(e) => handleViewSecop(tracking, e)}
+                    >
+                      <Eye className="h-4 w-4 mr-1 opacity-70" />
+                      SECOP
+                    </Button>
+                  )}
 
                   <Select
                     value={tracking.status}
@@ -590,10 +606,11 @@ export default function TrackingPage() {
                     </SelectContent>
                   </Select>
 
+                  
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => deleteTracking(tracking.id)}
+                    onClick={(e) => handleStopTracking(tracking.id, e)}
                     disabled={isDeleting}
                     className="text-red-600 hover:text-red-700 px-3 py-2 hover:bg-red-50 border-red-200"
                     type="button"
