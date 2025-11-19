@@ -111,9 +111,9 @@ export class ProcessEvaluator {
     let matched = false;
     let description = "Sector no evaluado";
 
-    if (company.unspscCodes && processData.unspsc) {
+    if (company&&company?.unspscCodes && processData.unspsc) {
       const processCode = processData.unspsc.code;
-      const companyCode = company.unspscCodes;
+      const companyCode = company?.unspscCodes;
 
       const exactMatch = companyCode === processCode;
 
@@ -140,7 +140,7 @@ export class ProcessEvaluator {
       } else if (
         this.areRelatedSectors(
           processData.unspsc.description,
-          company.sector || ""
+          company?.sector || ""
         )
       ) {
         score = 50;
@@ -150,11 +150,11 @@ export class ProcessEvaluator {
         score = 15;
         description = "Sector diferente";
       }
-    } else if (company.sector && processData.unspsc) {
+    } else if (company?.sector && processData.unspsc) {
       // Fallback a matching por texto si no hay códigos UNSPSC
       score = this.evaluateSectorByText(
         processData.unspsc.description,
-        company.sector
+        company?.sector
       );
       matched = score >= 50;
       description = score >= 50 ? "Sector relacionado" : "Sector diferente";
@@ -199,11 +199,11 @@ export class ProcessEvaluator {
     let matched = false;
     let description = "Evaluación de ubicación";
 
-    if (company.operatingRegions && company.operatingRegions.length > 0) {
+    if (company?.operatingRegions && company?.operatingRegions.length > 0) {
       const processRegion = processData.region?.toLowerCase() || "";
 
       // Verificar si la empresa opera en la región del proceso
-      const operatesInRegion = company.operatingRegions.some(
+      const operatesInRegion = company?.operatingRegions.some(
         (region) =>
           processRegion.includes(region.toLowerCase()) ||
           region.toLowerCase().includes(processRegion)
@@ -214,7 +214,7 @@ export class ProcessEvaluator {
         matched = true;
         description = "Opera en la región";
       } else if (
-        this.areAdjacentRegions(processRegion, company.department || "")
+        this.areAdjacentRegions(processRegion, company?.department || "")
       ) {
         score = 70;
         matched = true;
@@ -223,10 +223,10 @@ export class ProcessEvaluator {
         score = 30;
         description = "No opera en la región";
       }
-    } else if (company.department && processData.region) {
+    } else if (company?.department && processData.region) {
       // Fallback a evaluación básica por departamento
       const processRegion = processData.region.toLowerCase();
-      const companyDepartment = company.department.toLowerCase();
+      const companyDepartment = company?.department.toLowerCase();
 
       if (
         processRegion.includes(companyDepartment) ||
@@ -262,9 +262,9 @@ export class ProcessEvaluator {
     let matched = false;
     let description = "Experiencia básica";
 
-    const years = company.yearsOfExperience || 0;
-    const previousContracts = company.previousContractsCount || 0;
-    const employeeCount = company.employeeCount || 0;
+    const years = company?.yearsOfExperience || 0;
+    const previousContracts = company?.previousContractsCount || 0;
+    const employeeCount = company?.employeeCount || 0;
 
     // Evaluación multidimensional
     let experienceScore = 0;
@@ -322,7 +322,7 @@ export class ProcessEvaluator {
     let description = "Tipo de contrato evaluado";
 
     const processContractType = processData.contractType?.toLowerCase() || "";
-    const companySpecializations = company.contractSpecializations || [];
+    const companySpecializations = company?.contractSpecializations || [];
 
     if (processContractType && companySpecializations.length > 0) {
       // Verificar especializaciones específicas
@@ -353,7 +353,7 @@ export class ProcessEvaluator {
         compraventa: ["comercio", "retail", "distribución"],
       };
 
-      const companySector = company.sector?.toLowerCase() || "";
+      const companySector = company?.sector?.toLowerCase() || "";
 
       for (const [contractType, specializations] of Object.entries(
         contractSpecializations
@@ -391,9 +391,9 @@ export class ProcessEvaluator {
 
     if (processData.basePrice) {
       const contractValue = processData.basePrice;
-      const companyMaxValue = company.maxContractValue || 0;
-      const financialCapacity = company.financialCapacity || 0;
-      const annualRevenue = company.annualRevenue || 0;
+      const companyMaxValue = company?.maxContractValue || 0;
+      const financialCapacity = company?.financialCapacity || 0;
+      const annualRevenue = company?.annualRevenue || 0;
 
       // Evaluación multifactorial
       let maxValueScore = 0;
@@ -434,9 +434,9 @@ export class ProcessEvaluator {
       } else {
         // Evaluación básica por documentación
         const hasFullFinancialDocs =
-          company.documents?.financialDocument1Url &&
-          company.documents?.financialDocument2Url;
-        const hasBasicFinancialDocs = company.documents?.financialDocument1Url;
+          company?.documents?.financialDocument1Url &&
+          company?.documents?.financialDocument2Url;
+        const hasBasicFinancialDocs = company?.documents?.financialDocument1Url;
 
         if (contractValue > 500000000) {
           score = hasFullFinancialDocs ? 85 : hasBasicFinancialDocs ? 60 : 25;
@@ -469,7 +469,7 @@ export class ProcessEvaluator {
     let description = "Modalidad estándar";
 
     const processModality = processData.contractingMode?.toLowerCase() || "";
-    const companyType = company.companyType?.toLowerCase() || "";
+    const companyType = company?.companyType?.toLowerCase() || "";
 
     // Mapeo mejorado de modalidades con tipos de empresa
     const modalityPreferences: Record<
@@ -533,9 +533,9 @@ export class ProcessEvaluator {
     let matched = false;
     let description = "Capacidad vs valor del contrato";
 
-    if (processData.basePrice && company.annualRevenue) {
+    if (processData.basePrice && company?.annualRevenue) {
       const contractValue = processData.basePrice;
-      const annualRevenue = company.annualRevenue;
+      const annualRevenue = company?.annualRevenue;
       const ratio = contractValue / annualRevenue;
 
       if (ratio <= 0.05) {
@@ -578,7 +578,7 @@ export class ProcessEvaluator {
 
     const processDescription = processData.description?.toLowerCase() || "";
     const processTitle = processData.title?.toLowerCase() || "";
-    const companySector = company.sector?.toLowerCase() || "";
+    const companySector = company?.sector?.toLowerCase() || "";
 
     if (processDescription || processTitle) {
       const processText = `${processTitle} ${processDescription}`;

@@ -39,7 +39,7 @@ export default function ProcessDetailPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const processId = searchParams.get("processId");
-  
+
   //  Obtener datos de la empresa desde el store
   const { company } = useCompanyStore();
 
@@ -49,7 +49,7 @@ export default function ProcessDetailPage() {
 
     // Manejar correctamente el urlproceso que viene como objeto
     let secopLink = searchParams.get("secopLink") || "";
-    
+
     // Si no hay secopLink directo, buscar en urlproceso (que viene como objeto JSON)
     if (!secopLink) {
       const urlProcesoParam = searchParams.get("urlproceso");
@@ -58,7 +58,7 @@ export default function ProcessDetailPage() {
           // Intentar parsear como JSON (viene como {"url": "https://..."})
           const urlProcesoObj = JSON.parse(urlProcesoParam);
           secopLink = urlProcesoObj.url || "";
-        } catch  {
+        } catch {
           // Si no es JSON, usar directamente
           secopLink = urlProcesoParam;
         }
@@ -67,17 +67,44 @@ export default function ProcessDetailPage() {
 
     return {
       processId: processId,
-      title: searchParams.get("nombre_del_procedimiento") || searchParams.get("title") || "Proceso de contratación",
-      reference: searchParams.get("referencia_del_proceso") || searchParams.get("reference") || "",
-      description: searchParams.get("descripci_n_del_procedimiento") || searchParams.get("description") || "",
+      title:
+        searchParams.get("nombre_del_procedimiento") ||
+        searchParams.get("title") ||
+        "Proceso de contratación",
+      reference:
+        searchParams.get("referencia_del_proceso") ||
+        searchParams.get("reference") ||
+        "",
+      description:
+        searchParams.get("descripci_n_del_procedimiento") ||
+        searchParams.get("description") ||
+        "",
       entity: searchParams.get("entidad") || "Entidad pública",
-      region: searchParams.get("departamento_entidad") || searchParams.get("region") || "",
-      basePrice: Number(searchParams.get("precio_base")) || Number(searchParams.get("basePrice")) || 0,
-      publicationDate: searchParams.get("fecha_de_publicacion_del") || searchParams.get("publicationDate") || "",
-      offerReceptionDate: searchParams.get("fecha_de_recepcion_de") || searchParams.get("offerReceptionDate") || "",
-      estimatedOpeningDate: searchParams.get("fecha_de_apertura_de_respuesta") || searchParams.get("estimatedOpeningDate") || "",
-      contractingMode: searchParams.get("modalidad_de_contratacion") || searchParams.get("contractingMode") || "",
-      
+      region:
+        searchParams.get("departamento_entidad") ||
+        searchParams.get("region") ||
+        "",
+      basePrice:
+        Number(searchParams.get("precio_base")) ||
+        Number(searchParams.get("basePrice")) ||
+        0,
+      publicationDate:
+        searchParams.get("fecha_de_publicacion_del") ||
+        searchParams.get("publicationDate") ||
+        "",
+      offerReceptionDate:
+        searchParams.get("fecha_de_recepcion_de") ||
+        searchParams.get("offerReceptionDate") ||
+        "",
+      estimatedOpeningDate:
+        searchParams.get("fecha_de_apertura_de_respuesta") ||
+        searchParams.get("estimatedOpeningDate") ||
+        "",
+      contractingMode:
+        searchParams.get("modalidad_de_contratacion") ||
+        searchParams.get("contractingMode") ||
+        "",
+
       entityNit: searchParams.get("nit_entidad") || "",
       entityCity: searchParams.get("ciudad_entidad") || "",
       entityOrder: searchParams.get("ordenentidad") || "",
@@ -87,31 +114,36 @@ export default function ProcessDetailPage() {
       contractType: searchParams.get("tipo_de_contrato") || "",
       procedureState: searchParams.get("estado_del_procedimiento") || "",
       adjudicated: searchParams.get("adjudicado") === "Si",
-      adjudicatedValue: Number(searchParams.get("valor_total_adjudicacion")) || 0,
+      adjudicatedValue:
+        Number(searchParams.get("valor_total_adjudicacion")) || 0,
       adjudicatedDate: searchParams.get("fecha_adjudicacion") || "",
-      providersWithOffers: Number(searchParams.get("proveedores_unicos_con")) || 0,
+      providersWithOffers:
+        Number(searchParams.get("proveedores_unicos_con")) || 0,
       visualizations: Number(searchParams.get("visualizaciones_del")) || 0,
       lotsNumber: Number(searchParams.get("numero_de_lotes")) || 0,
-      
-      status: { 
-        id: Number(searchParams.get("id_estado_del_procedimiento")) || 1, 
-        name: searchParams.get("estado_del_procedimiento") || "Publicado" 
+
+      status: {
+        id: Number(searchParams.get("id_estado_del_procedimiento")) || 1,
+        name: searchParams.get("estado_del_procedimiento") || "Publicado",
       },
-      processType: { 
-        id: Number(searchParams.get("processTypeId")) || 1, 
-        name: searchParams.get("tipo_de_contrato") || "No especificado" 
+      processType: {
+        id: Number(searchParams.get("processTypeId")) || 1,
+        name: searchParams.get("tipo_de_contrato") || "No especificado",
       },
-      unspsc: { 
-        code: searchParams.get("codigo_principal_de_categoria") || searchParams.get("unspscCode") || "No especificado", 
-        description: searchParams.get("unspscDesc") || "Sin descripción" 
+      unspsc: {
+        code:
+          searchParams.get("codigo_principal_de_categoria") ||
+          searchParams.get("unspscCode") ||
+          "No especificado",
+        description: searchParams.get("unspscDesc") || "Sin descripción",
       },
-      secopLink: secopLink //maneja el urlproceso
+      secopLink: secopLink, //maneja el urlproceso
     };
   }, [processId, searchParams]);
 
   const { tracking, isLoading, error } = useTracking({
     processId: processId || undefined,
-    processData: processData
+    processData: processData,
   });
 
   const displayProcessData = tracking?.processData || processData;
@@ -119,7 +151,7 @@ export default function ProcessDetailPage() {
   //Evaluación independiente para cualquier proceso
   const evaluation = useMemo(() => {
     if (!processData || !company) return undefined;
-    
+
     // Evaluar cualquier proceso, no solo los seguidos
     return ProcessEvaluator.evaluateProcess(processData, company);
   }, [processData, company]); // Depende de processData y company, no del tracking
@@ -199,13 +231,15 @@ export default function ProcessDetailPage() {
               {displayProcessData?.title || "Proceso sin título"}
             </h1>
             <p className="text-gray-600 mb-2">
-              {displayProcessData?.reference && `Referencia: ${displayProcessData.reference}`}
+              {displayProcessData?.reference &&
+                `Referencia: ${displayProcessData.reference}`}
             </p>
             <div className="flex flex-wrap gap-2">
               {displayProcessData?.status && (
                 <span
                   className={`px-3 py-1 rounded-full text-sm font-medium ${
-                    displayProcessData.status.name === "Convocatoria" || displayProcessData.status.name === "Publicado"
+                    displayProcessData.status.name === "Convocatoria" ||
+                    displayProcessData.status.name === "Publicado"
                       ? "bg-green-100 text-green-800"
                       : displayProcessData.status.name === "Adjudicado"
                       ? "bg-blue-100 text-blue-800"
@@ -242,12 +276,16 @@ export default function ProcessDetailPage() {
           <div className="space-y-4">
             {displayProcessData?.entity && (
               <div>
-                <div className="font-bold text-teal-900">Entidad Contratante:</div>
+                <div className="font-bold text-teal-900">
+                  Entidad Contratante:
+                </div>
                 <div className="font-semibold text-gray-700">
-                  {displayProcessData.entity}
+                  {displayProcessData.entity ? displayProcessData.entity : "-"}
                 </div>
                 {displayProcessData.entityNit && (
-                  <div className="text-xs text-gray-500">NIT: {displayProcessData.entityNit}</div>
+                  <div className="text-xs text-gray-500">
+                    NIT: {displayProcessData.entityNit}
+                  </div>
                 )}
               </div>
             )}
@@ -297,19 +335,21 @@ export default function ProcessDetailPage() {
 
           {/* Columna derecha */}
           <div className="space-y-4">
-            {displayProcessData?.publicationDate && (
+            {displayProcessData?.publicationDate ? (
               <div>
                 <div className="font-bold text-teal-900 flex items-center gap-1">
                   <Calendar className="w-4 h-4" />
                   Fecha de publicación:
                 </div>
                 <div className="font-semibold text-gray-700">
-                  {formatDate(displayProcessData.publicationDate)}
+                  {displayProcessData.publicationDate
+                    ? formatDate(displayProcessData.publicationDate)
+                    : "-"}
                 </div>
               </div>
-            )}
+            ) : null}
 
-            {displayProcessData?.offerReceptionDate && (
+            {displayProcessData?.offerReceptionDate ? (
               <div>
                 <div className="font-bold text-teal-900 flex items-center gap-1">
                   <Target className="w-4 h-4" />
@@ -319,7 +359,7 @@ export default function ProcessDetailPage() {
                   {formatDate(displayProcessData.offerReceptionDate)}
                 </div>
               </div>
-            )}
+            ) : null}
 
             {displayProcessData?.estimatedOpeningDate && (
               <div>
@@ -333,7 +373,8 @@ export default function ProcessDetailPage() {
               </div>
             )}
 
-            {displayProcessData?.basePrice && displayProcessData.basePrice > 0 && (
+            {displayProcessData?.basePrice &&
+            displayProcessData.basePrice > 0 ? (
               <div>
                 <div className="font-bold text-teal-900 flex items-center gap-1">
                   <DollarSign className="w-4 h-4" />
@@ -343,19 +384,20 @@ export default function ProcessDetailPage() {
                   {formatCurrency(displayProcessData.basePrice)}
                 </div>
               </div>
-            )}
+            ) : null}
 
-            {displayProcessData?.duration && displayProcessData.duration > 0 && (
+            {displayProcessData?.duration && displayProcessData.duration > 0 ? (
               <div>
                 <div className="font-bold text-teal-900 flex items-center gap-1">
                   <Clock className="w-4 h-4" />
                   Duración:
                 </div>
                 <div className="font-semibold text-gray-700">
-                  {displayProcessData.duration} {displayProcessData.durationUnit}
+                  {displayProcessData.duration}{" "}
+                  {displayProcessData.durationUnit}
                 </div>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
 
@@ -391,14 +433,15 @@ export default function ProcessDetailPage() {
                 </div>
               </div>
             )}
-            {displayProcessData?.entityCity && displayProcessData.entityCity !== "No Definido" && (
-              <div>
-                <div className="font-bold text-teal-900">Ciudad:</div>
-                <div className="font-semibold text-gray-700">
-                  {displayProcessData.entityCity}
+            {displayProcessData?.entityCity &&
+              displayProcessData.entityCity !== "No Definido" && (
+                <div>
+                  <div className="font-bold text-teal-900">Ciudad:</div>
+                  <div className="font-semibold text-gray-700">
+                    {displayProcessData.entityCity}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
 
           {/* Información de clasificación */}
@@ -411,16 +454,18 @@ export default function ProcessDetailPage() {
                   Clasificación UNSPSC:
                 </div>
                 <div className="font-semibold text-gray-700">
-                  {displayProcessData.unspsc.code} - {displayProcessData.unspsc.description}
+                  {displayProcessData.unspsc.code} -{" "}
+                  {displayProcessData.unspsc.description}
                 </div>
               </div>
             )}
           </div>
         </div>
       </div>
-
       {/* Estadísticas del proceso */}
-      {(displayProcessData?.visualizations || displayProcessData?.providersWithOffers || displayProcessData?.lotsNumber) && (
+      {displayProcessData?.visualizations ||
+      displayProcessData?.providersWithOffers ||
+      displayProcessData?.lotsNumber ? (
         <div className="bg-white shadow-md rounded-xl p-6 mt-8 border border-teal-100">
           <h2 className="text-lg font-bold text-teal-800 mb-4 flex items-center gap-2">
             <BarChart3 className="w-5 h-5" />
@@ -428,28 +473,36 @@ export default function ProcessDetailPage() {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {displayProcessData?.visualizations && displayProcessData.visualizations > 0 && (
+            {displayProcessData?.visualizations &&
+            displayProcessData.visualizations > 0 ? (
               <div className="text-center p-4 bg-blue-50 rounded-lg">
-                <div className="text-2xl font-bold text-blue-700">{displayProcessData.visualizations}</div>
+                <div className="text-2xl font-bold text-blue-700">
+                  {displayProcessData.visualizations}
+                </div>
                 <div className="text-sm text-blue-600">Visualizaciones</div>
               </div>
-            )}
-            {displayProcessData?.providersWithOffers && displayProcessData.providersWithOffers > 0 && (
-              <div className="text-center p-4 bg-green-50 rounded-lg">
-                <div className="text-2xl font-bold text-green-700">{displayProcessData.providersWithOffers}</div>
-                <div className="text-sm text-green-600">Ofertantes</div>
-              </div>
-            )}
-            {displayProcessData?.lotsNumber && displayProcessData.lotsNumber > 0 && (
-              <div className="text-center p-4 bg-purple-50 rounded-lg">
-                <div className="text-2xl font-bold text-purple-700">{displayProcessData.lotsNumber}</div>
-                <div className="text-sm text-purple-600">Lotes</div>
-              </div>
-            )}
+            ) : null}
+            {displayProcessData?.providersWithOffers &&
+              displayProcessData.providersWithOffers > 0 && (
+                <div className="text-center p-4 bg-green-50 rounded-lg">
+                  <div className="text-2xl font-bold text-green-700">
+                    {displayProcessData.providersWithOffers}
+                  </div>
+                  <div className="text-sm text-green-600">Ofertantes</div>
+                </div>
+              )}
+            {displayProcessData?.lotsNumber &&
+              displayProcessData.lotsNumber > 0 && (
+                <div className="text-center p-4 bg-purple-50 rounded-lg">
+                  <div className="text-2xl font-bold text-purple-700">
+                    {displayProcessData.lotsNumber}
+                  </div>
+                  <div className="text-sm text-purple-600">Lotes</div>
+                </div>
+              )}
           </div>
         </div>
-      )}
-
+      ) : null}
       {/* SECCIÓN 3: Evaluación de Compatibilidad */}
       {evaluation && (
         <div className="bg-white shadow-md rounded-xl p-6 mt-8 border border-teal-100">
@@ -460,11 +513,15 @@ export default function ProcessDetailPage() {
 
           {/* Puntuación general */}
           <div className="text-center mb-6">
-            <div className={`inline-flex items-center justify-center w-24 h-24 rounded-full mb-4 ${
-              evaluation.overallScore >= 80 ? 'bg-gradient-to-br from-green-500 to-green-700' :
-              evaluation.overallScore >= 45 ? 'bg-gradient-to-br from-yellow-500 to-yellow-700' :
-              'bg-gradient-to-br from-red-500 to-red-700'
-            }`}>
+            <div
+              className={`inline-flex items-center justify-center w-24 h-24 rounded-full mb-4 ${
+                evaluation.overallScore >= 80
+                  ? "bg-gradient-to-br from-green-500 to-green-700"
+                  : evaluation.overallScore >= 45
+                  ? "bg-gradient-to-br from-yellow-500 to-yellow-700"
+                  : "bg-gradient-to-br from-red-500 to-red-700"
+              }`}
+            >
               <span className="text-2xl font-bold text-white">
                 {evaluation.overallScore}%
               </span>
@@ -482,38 +539,40 @@ export default function ProcessDetailPage() {
             <h4 className="font-semibold text-teal-700">
               Criterios Evaluados:
             </h4>
-            {evaluation.criteria.map((criterion: EvaluationCriterion, index: number) => (
-              <div
-                key={index}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
-              >
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-medium text-gray-800">
-                      {criterion.name}
-                    </span>
-                    <span className="text-sm font-bold text-teal-700">
-                      {criterion.score}%
-                    </span>
+            {evaluation.criteria.map(
+              (criterion: EvaluationCriterion, index: number) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                >
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-medium text-gray-800">
+                        {criterion.name}
+                      </span>
+                      <span className="text-sm font-bold text-teal-700">
+                        {criterion.score}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className={`h-2 rounded-full ${
+                          criterion.score >= 80
+                            ? "bg-green-500"
+                            : criterion.score >= 60
+                            ? "bg-yellow-500"
+                            : "bg-red-500"
+                        }`}
+                        style={{ width: `${criterion.score}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">
+                      {criterion.description}
+                    </p>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className={`h-2 rounded-full ${
-                        criterion.score >= 80
-                          ? "bg-green-500"
-                          : criterion.score >= 60
-                          ? "bg-yellow-500"
-                          : "bg-red-500"
-                      }`}
-                      style={{ width: `${criterion.score}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-gray-600 mt-1">
-                    {criterion.description}
-                  </p>
                 </div>
-              </div>
-            ))}
+              )
+            )}
           </div>
 
           {/* Fortalezas y mejoras */}
@@ -564,17 +623,18 @@ export default function ProcessDetailPage() {
         <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mt-8">
           <div className="text-center">
             <p className="text-yellow-700 mb-3">
-              ⚠️ Completa tu perfil empresarial para obtener una evaluación precisa de compatibilidad
+              ⚠️ Completa tu perfil empresarial para obtener una evaluación
+              precisa de compatibilidad
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button 
-                onClick={() => router.push('/company-profile')}
+              <button
+                onClick={() => router.push("/company-profile")}
                 className="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg transition"
               >
                 Completar Perfil
               </button>
-              <button 
-                onClick={() => router.push('/dashboard/company')}
+              <button
+                onClick={() => router.push("/dashboard/company")}
                 className="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-2 px-4 rounded-lg transition"
               >
                 Ver Mi Empresa
@@ -588,17 +648,18 @@ export default function ProcessDetailPage() {
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mt-8">
           <div className="text-center">
             <p className="text-blue-700 mb-3">
-              ℹ️ Regístrate como empresa para obtener evaluaciones de compatibilidad con procesos SECOP
+              ℹ️ Regístrate como empresa para obtener evaluaciones de
+              compatibilidad con procesos SECOP
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button 
-                onClick={() => router.push('/register')}
+              <button
+                onClick={() => router.push("/register")}
                 className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition"
               >
                 Registrar Empresa
               </button>
-              <button 
-                onClick={() => router.push('/login')}
+              <button
+                onClick={() => router.push("/login")}
                 className="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-2 px-4 rounded-lg transition"
               >
                 Iniciar Sesión
