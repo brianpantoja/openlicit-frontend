@@ -11,6 +11,7 @@ import { ProcessPagination } from "./process-pagination";
 import { useRouter } from "next/navigation";
 import { useTracking } from "@/shared/hooks/use-tracking";
 import { TrackingStatus } from "@/core/types/tracking";
+import { formatDateFns } from "@/shared/utilities/format-date";
 
 interface ProcessResultsTableProps {
   resultados: ProcesoResponse[];
@@ -173,7 +174,7 @@ export const ProcessResultsTable = ({
                 <td className="py-3 px-2">{item.region}</td>
                 <td className="py-3 px-2">{formatCurrency(item.basePrice)}</td>
                 <td className="py-3 px-2">
-                  {formatDate(item.publicationDate)}
+                  {formatDateFns(String(item.publicationDate ))}
                 </td>
               </tr>
             ))}
