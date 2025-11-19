@@ -6,11 +6,15 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Building,
-  FileText,
   MapPin,
   Briefcase,
   Award,
   Calendar,
+  Users,
+  DollarSign,
+  Target,
+  Globe,
+  FileCheck,
 } from "lucide-react";
 
 import { useCompanyStore } from "@/storage/use-company-store";
@@ -22,49 +26,26 @@ import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
 import { ROUTES } from "@/shared/constants/routes";
 
-// ----------------------
-// Helper fechas
-// ----------------------
 const formatDate = (d?: string | Date | null) => {
   if (!d) return "-";
   const dateObj = d instanceof Date ? d : new Date(d);
   return isNaN(dateObj.getTime()) ? "-" : dateObj.toLocaleDateString();
 };
 
-// Helper para documentos
-const getDocumentCount = (documents: CompanyDocuments, category: string) => {
-  if (!documents) return 0;
-
-  const categoryFields = {
-    legal: ["legalDocument1Url", "legalDocument2Url", "legalDocument3Url"],
-    financial: [
-      "financialDocument1Url",
-      "financialDocument2Url",
-      "financialDocument3Url",
-    ],
-    technical: [
-      "technicalDocument1Url",
-      "technicalDocument2Url",
-      "technicalDocument3Url",
-    ],
-  };
-
-  const fields = categoryFields[category as keyof typeof categoryFields] || [];
-  return fields.filter((field) => documents[field as keyof CompanyDocuments])
-    .length;
+const formatNumber = (value?: number) => {
+  if (!value && value !== 0) return "-";
+  return new Intl.NumberFormat("es-CO").format(value);
 };
 
-interface CompanyDocuments {
-  legalDocument1Url?: string;
-  legalDocument2Url?: string;
-  legalDocument3Url?: string;
-  financialDocument1Url?: string;
-  financialDocument2Url?: string;
-  financialDocument3Url?: string;
-  technicalDocument1Url?: string;
-  technicalDocument2Url?: string;
-  technicalDocument3Url?: string;
-}
+const formatCurrency = (value?: number) => {
+  if (!value && value !== 0) return "-";
+  return new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value);
+};
 
 export default function CompanyProfilePage() {
   const router = useRouter();
@@ -72,7 +53,6 @@ export default function CompanyProfilePage() {
   const { company, loadCompany, isLoading } = useCompanyStore();
   const [loading, setLoading] = useState(true);
 
-  // 🔹 Verificar autenticación y cargar empresa
   useEffect(() => {
     if (!user) {
       router.replace("/login");
@@ -92,7 +72,6 @@ export default function CompanyProfilePage() {
     initializeData();
   }, [user, router, loadCompany]);
 
-  // 🔹 Redirigir si no hay empresa registrada (después de cargar)
   useEffect(() => {
     if (!isLoading && !loading) {
       if (!company || !company.id || company.id.includes("temp-id")) {
@@ -101,7 +80,6 @@ export default function CompanyProfilePage() {
     }
   }, [company, isLoading, loading, router]);
 
-  // 🔹 Loaders
   if (!user || isLoading || loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -133,9 +111,15 @@ export default function CompanyProfilePage() {
     );
   }
 
+  const hasUnspscCodes = !!company.unspscCodes;
+  const hasContractSpecializations =
+    company.contractSpecializations &&
+    company.contractSpecializations.length > 0;
+  const hasOperatingRegions =
+    company.operatingRegions && company.operatingRegions.length > 0;
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Header - Igual al company-register */}
       <div className="bg-gradient-to-r from-[#014452] to-teal-800 shadow-sm border-b border-teal-700">
         <div className="max-w-6xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
@@ -156,7 +140,6 @@ export default function CompanyProfilePage() {
               </p>
             </div>
 
-            {/* Información del usuario en lugar de progress bar */}
             <div className="text-right whitespace-nowrap">
               <div className="flex items-center gap-3 mb-2">
                 <div className="text-right">
@@ -171,12 +154,9 @@ export default function CompanyProfilePage() {
         </div>
       </div>
 
-      {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Tarjeta principal */}
         <Card className="bg-white/95 backdrop-blur-sm border border-gray-200 shadow-xl">
           <CardContent className="p-8">
-            {/* Información General (Expandida) */}
             <section className="mb-8">
               <div className="flex justify-between items-center mb-6">
                 <div className="flex items-center gap-3">
@@ -197,7 +177,6 @@ export default function CompanyProfilePage() {
                 </Link>
               </div>
 
-              {/* Datos Básicos */}
               <div className="mb-6">
                 <h3 className="font-medium text-gray-700 mb-4 text-lg">
                   Datos Básicos
@@ -238,8 +217,9 @@ export default function CompanyProfilePage() {
                 </div>
               </div>
 
-              {/* ✅ NUEVA SECCIÓN: EXPERIENCIA DE LA EMPRESA */}
-              {(company.constitutionDate || company.yearsOfExperience) && (
+              {(company.constitutionDate ||
+                company.yearsOfExperience ||
+                company.previousContractsCount) && (
                 <div className="mb-6">
                   <div className="flex items-center gap-2 mb-4">
                     <Award className="h-5 w-5 text-[#014452]" />
@@ -247,7 +227,7 @@ export default function CompanyProfilePage() {
                       Experiencia de la Empresa
                     </h3>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
                       <Label className="font-medium text-gray-700 text-sm">
                         Fecha de Constitución
@@ -275,24 +255,182 @@ export default function CompanyProfilePage() {
                         </span>
                       </div>
                     </div>
+                    {company.previousContractsCount !== undefined && (
+                      <div className="space-y-2">
+                        <Label className="font-medium text-gray-700 text-sm">
+                          Contratos Previos
+                        </Label>
+                        <div className="flex items-center gap-2 p-2 bg-green-50 rounded border border-green-200">
+                          <FileCheck className="h-4 w-4 text-green-600" />
+                          <span className="text-green-800 font-medium">
+                            {formatNumber(company.previousContractsCount)}{" "}
+                            contratos
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                   {company.yearsOfExperience !== undefined &&
                     company.yearsOfExperience > 0 && (
                       <div className="mt-3 p-3 bg-teal-50 border border-teal-200 rounded-md">
                         <p className="text-teal-800 text-sm">
-                          🎉 Su empresa cuenta con{" "}
+                          Su empresa cuenta con{" "}
                           <strong>
                             {company.yearsOfExperience}{" "}
                             {company.yearsOfExperience === 1 ? "año" : "años"}
                           </strong>{" "}
                           de experiencia en el mercado.
+                          {company.previousContractsCount &&
+                            company.previousContractsCount > 0 && (
+                              <>
+                                {" "}
+                                Ha ejecutado{" "}
+                                <strong>
+                                  {formatNumber(company.previousContractsCount)}{" "}
+                                  contratos
+                                </strong>{" "}
+                                previamente.
+                              </>
+                            )}
                         </p>
                       </div>
                     )}
                 </div>
               )}
 
-              {/* Ubicación */}
+              {(company.employeeCount ||
+                company.financialCapacity ||
+                company.annualRevenue ||
+                company.maxContractValue) && (
+                <div className="mb-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Users className="h-5 w-5 text-[#014452]" />
+                    <h3 className="font-medium text-gray-700 text-lg">
+                      Capacidad Empresarial
+                    </h3>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {company.employeeCount !== undefined && (
+                      <div className="space-y-2">
+                        <Label className="font-medium text-gray-700 text-sm">
+                          Número de Empleados
+                        </Label>
+                        <div className="flex items-center gap-2 p-2 bg-purple-50 rounded border border-purple-200">
+                          <Users className="h-4 w-4 text-purple-600" />
+                          <span className="text-purple-800 font-medium">
+                            {formatNumber(company.employeeCount)} empleados
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    {company.financialCapacity !== undefined && (
+                      <div className="space-y-2">
+                        <Label className="font-medium text-gray-700 text-sm">
+                          Capacidad Financiera
+                        </Label>
+                        <div className="flex items-center gap-2 p-2 bg-amber-50 rounded border border-amber-200">
+                          <DollarSign className="h-4 w-4 text-amber-600" />
+                          <span className="text-amber-800 font-medium">
+                            {formatCurrency(company.financialCapacity)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    {company.annualRevenue !== undefined && (
+                      <div className="space-y-2">
+                        <Label className="font-medium text-gray-700 text-sm">
+                          Ingresos Anuales
+                        </Label>
+                        <div className="flex items-center gap-2 p-2 bg-emerald-50 rounded border border-emerald-200">
+                          <DollarSign className="h-4 w-4 text-emerald-600" />
+                          <span className="text-emerald-800 font-medium">
+                            {formatCurrency(company.annualRevenue)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    {company.maxContractValue !== undefined && (
+                      <div className="space-y-2">
+                        <Label className="font-medium text-gray-700 text-sm">
+                          Valor Máximo de Contrato
+                        </Label>
+                        <div className="flex items-center gap-2 p-2 bg-red-50 rounded border border-red-200">
+                          <Target className="h-4 w-4 text-red-600" />
+                          <span className="text-red-800 font-medium">
+                            {formatCurrency(company.maxContractValue)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {(hasUnspscCodes ||
+                hasContractSpecializations ||
+                hasOperatingRegions) && (
+                <div className="mb-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Target className="h-5 w-5 text-[#014452]" />
+                    <h3 className="font-medium text-gray-700 text-lg">
+                      Especializaciones y Alcance
+                    </h3>
+                  </div>
+
+                  {company.unspscCodes && (
+                    <div className="mb-4">
+                      <Label className="font-medium text-gray-700 text-sm mb-2 block">
+                        Código UNSPSC Principal
+                      </Label>
+                      <div className="flex flex-wrap gap-2">
+                        <span className="px-3 py-1 bg-cyan-100 text-cyan-800 rounded-full text-sm font-medium">
+                          {company.unspscCodes}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {hasContractSpecializations && (
+                    <div className="mb-4">
+                      <Label className="font-medium text-gray-700 text-sm mb-2 block">
+                        Especializaciones de Contrato
+                      </Label>
+                      <div className="flex flex-wrap gap-2">
+                        {company.contractSpecializations!.map(
+                          (specialization, index) => (
+                            <span
+                              key={index}
+                              className="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium"
+                            >
+                              {specialization}
+                            </span>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {hasOperatingRegions && (
+                    <div>
+                      <Label className="font-medium text-gray-700 text-sm mb-2 block">
+                        Regiones de Operación
+                      </Label>
+                      <div className="flex flex-wrap gap-2">
+                        {company.operatingRegions!.map((region, index) => (
+                          <span
+                            key={index}
+                            className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium flex items-center gap-1"
+                          >
+                            <Globe className="h-3 w-3" />
+                            {region}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {(company.department || company.municipality) && (
                 <div className="mb-6">
                   <div className="flex items-center gap-2 mb-4">
@@ -321,7 +459,6 @@ export default function CompanyProfilePage() {
                 </div>
               )}
 
-              {/* Sector Económico - ACTUALIZADO */}
               {company.sector && (
                 <div>
                   <div className="flex items-center gap-2 mb-4">
@@ -344,211 +481,10 @@ export default function CompanyProfilePage() {
               )}
             </section>
 
-            {/* Documentos (Nueva estructura con 3 categorías) */}
-            {company.documents && (
-              <section>
-                <div className="flex justify-between items-center mb-6">
-                  <div className="flex items-center gap-3">
-                    <FileText className="h-6 w-6 text-[#014452]" />
-                    <div>
-                      <h2 className="text-xl font-semibold text-[#014452]">
-                        Documentos
-                      </h2>
-                      <p className="text-gray-500 text-sm">
-                        Documentos legales, financieros y técnicos
-                      </p>
-                    </div>
-                  </div>
-                  <Link href="/company-register">
-                    <Button
-                      variant="outline"
-                      className="border-[#014452] text-[#014452] hover:bg-[#014452] hover:text-white"
-                    >
-                      Editar Documentos
-                    </Button>
-                  </Link>
-                </div>
-
-                <div className="bg-gray-50 rounded-lg p-6">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {/* Documentos Legales */}
-                    <div className="space-y-4">
-                      <h3 className="font-medium text-gray-800 text-lg">
-                        Legales
-                      </h3>
-                      <div className="space-y-3">
-                        {[
-                          {
-                            label: "Documento Legal 1",
-                            completed: !!company.documents.legalDocument1Url,
-                          },
-                          {
-                            label: "Documento Legal 2",
-                            completed: !!company.documents.legalDocument2Url,
-                          },
-                          {
-                            label: "Documento Legal 3",
-                            completed: !!company.documents.legalDocument3Url,
-                          },
-                        ].map((doc, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center justify-between p-3 bg-white rounded border"
-                          >
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`w-2 h-2 rounded-full ${
-                                  doc.completed ? "bg-green-500" : "bg-gray-300"
-                                }`}
-                              ></div>
-                              <span className="text-sm text-gray-700">
-                                {doc.label}
-                              </span>
-                            </div>
-                            <span
-                              className={`text-xs font-medium ${
-                                doc.completed
-                                  ? "text-green-600"
-                                  : "text-gray-500"
-                              }`}
-                            >
-                              {doc.completed ? "✓" : "○"}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="text-center">
-                        <span className="text-xs text-gray-500">
-                          {getDocumentCount(company.documents, "legal")}/3
-                          documentos
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Documentos Financieros */}
-                    <div className="space-y-4">
-                      <h3 className="font-medium text-gray-800 text-lg">
-                        Financieros
-                      </h3>
-                      <div className="space-y-3">
-                        {[
-                          {
-                            label: "Documento Financiero 1",
-                            completed:
-                              !!company.documents.financialDocument1Url,
-                          },
-                          {
-                            label: "Documento Financiero 2",
-                            completed:
-                              !!company.documents.financialDocument2Url,
-                          },
-                          {
-                            label: "Documento Financiero 3",
-                            completed:
-                              !!company.documents.financialDocument3Url,
-                          },
-                        ].map((doc, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center justify-between p-3 bg-white rounded border"
-                          >
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`w-2 h-2 rounded-full ${
-                                  doc.completed ? "bg-green-500" : "bg-gray-300"
-                                }`}
-                              ></div>
-                              <span className="text-sm text-gray-700">
-                                {doc.label}
-                              </span>
-                            </div>
-                            <span
-                              className={`text-xs font-medium ${
-                                doc.completed
-                                  ? "text-green-600"
-                                  : "text-gray-500"
-                              }`}
-                            >
-                              {doc.completed ? "✓" : "○"}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="text-center">
-                        <span className="text-xs text-gray-500">
-                          {getDocumentCount(company.documents, "financial")}/3
-                          documentos
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Documentos Técnicos */}
-                    <div className="space-y-4">
-                      <h3 className="font-medium text-gray-800 text-lg">
-                        Técnicos
-                      </h3>
-                      <div className="space-y-3">
-                        {[
-                          {
-                            label: "Documento Técnico 1",
-                            completed:
-                              !!company.documents.technicalDocument1Url,
-                          },
-                          {
-                            label: "Documento Técnico 2",
-                            completed:
-                              !!company.documents.technicalDocument2Url,
-                          },
-                          {
-                            label: "Documento Técnico 3",
-                            completed:
-                              !!company.documents.technicalDocument3Url,
-                          },
-                        ].map((doc, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center justify-between p-3 bg-white rounded border"
-                          >
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`w-2 h-2 rounded-full ${
-                                  doc.completed ? "bg-green-500" : "bg-gray-300"
-                                }`}
-                              ></div>
-                              <span className="text-sm text-gray-700">
-                                {doc.label}
-                              </span>
-                            </div>
-                            <span
-                              className={`text-xs font-medium ${
-                                doc.completed
-                                  ? "text-green-600"
-                                  : "text-gray-500"
-                              }`}
-                            >
-                              {doc.completed ? "✓" : "○"}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="text-center">
-                        <span className="text-xs text-gray-500">
-                          {getDocumentCount(company.documents, "technical")}/3
-                          documentos
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            )}
-
-            {/* Nota informativa */}
             <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <p className="text-blue-800 text-sm text-center">
-                💡 <strong>Nota:</strong> Para modificar cualquier información
-                de tu empresa, haz clic en &quot;Editar&quot; en la sección
-                correspondiente.
+                Para modificar cualquier información de tu empresa, haz clic en
+                -Editar- en la sección correspondiente.
               </p>
             </div>
           </CardContent>
