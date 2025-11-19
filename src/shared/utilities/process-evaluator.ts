@@ -103,7 +103,6 @@ export class ProcessEvaluator {
       improvements,
     };
   }
-
   private static evaluateUNSPSCompatibility(
     processData: ProcessData,
     company: Company
@@ -114,24 +113,17 @@ export class ProcessEvaluator {
 
     if (company.unspscCodes && processData.unspsc) {
       const processCode = processData.unspsc.code;
-      const companyCodes = company.unspscCodes;
+      const companyCode = company.unspscCodes;
 
-      // Matching preciso por códigos UNSPSC
-      const exactMatch = companyCodes.some(
-        (companyCode) => companyCode === processCode
-      );
+      const exactMatch = companyCode === processCode;
 
-      // Matching por familia (primeros 4 dígitos)
       const processFamily = processCode.substring(0, 4);
-      const familyMatch = companyCodes.some(
-        (companyCode) => companyCode.substring(0, 4) === processFamily
-      );
+      const companyFamily = companyCode.substring(0, 4);
+      const familyMatch = companyFamily === processFamily;
 
-      // Matching por clase (primeros 6 dígitos)
       const processClass = processCode.substring(0, 6);
-      const classMatch = companyCodes.some(
-        (companyCode) => companyCode.substring(0, 6) === processClass
-      );
+      const companyClass = companyCode.substring(0, 6);
+      const classMatch = companyClass === processClass;
 
       if (exactMatch) {
         score = 100;

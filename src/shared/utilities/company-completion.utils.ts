@@ -1,3 +1,5 @@
+import { Company } from "@/core/types/company";
+
 // src/shared/utilities/company-completion.utils.ts
 export interface CompanyCompletionInfo {
   isComplete: boolean;
@@ -7,7 +9,7 @@ export interface CompanyCompletionInfo {
 }
 
 // ✅ CORREGIDO: Tipo específico para company
-interface CompanyData {
+export interface CompanyData {
   companyName?: string;
   nit?: string;
   companyType?: string;
@@ -29,7 +31,7 @@ interface CompanyData {
   maxContractValue?: number;
 }
 
-export const checkCompanyCompletion = (company: CompanyData | null): CompanyCompletionInfo => {
+export const checkCompanyCompletion = (company: Company | null): CompanyCompletionInfo => {
   if (!company) {
     return { 
       isComplete: false, 

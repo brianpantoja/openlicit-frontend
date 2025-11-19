@@ -36,7 +36,7 @@ export const authService = {
         },
       });
       return res.data;
-    } catch (err) {
+    } catch {
       return null;
     }
   },
