@@ -6,28 +6,36 @@ export function middleware(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
   const token = req.cookies.get("secop_token")?.value;
 
-  // 🔹 Si no hay token y está en ruta protegida -> redirigir a login
-  if (!token && !PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {
+  // --------------------------
+  // 🔹 1. No hay token -> proteger rutas privadas
+  // --------------------------
+  const isPublic = PUBLIC_PATHS.some((p) => pathname === p);
+  console.log({ hastoken: !!token, isPublic });
+
+  if (!token && !isPublic) {
     const loginUrl = new URL("/login", req.url);
-    loginUrl.searchParams.set("from", pathname);
-    return NextResponse.redirect(loginUrl);
+    return NextResponse.redirect(loginUrl); // ✅ redirige correctamente
   }
 
-  // 🔹 Si hay token y está en login/register -> redirigir a dashboard
+  // --------------------------
+  // 🔹 2. Si ya está logueado y quiere acceder a login/register
+  // --------------------------
   if (token && (pathname === "/login" || pathname === "/register")) {
     return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
-  // 🔹 Headers para evitar cache en rutas del dashboard
+  // --------------------------
+  // 🔹 3. Evitar cache en dashboard
+  // --------------------------
   if (token && pathname.startsWith("/dashboard")) {
     const response = NextResponse.next();
-    
-    // Headers para evitar cache del navegador
-    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    response.headers.set('Pragma', 'no-cache');
-    response.headers.set('Expires', '0');
-    response.headers.set('Surrogate-Control', 'no-store');
-    
+    response.headers.set(
+      "Cache-Control",
+      "no-store, no-cache, must-revalidate, proxy-revalidate"
+    );
+    response.headers.set("Pragma", "no-cache");
+    response.headers.set("Expires", "0");
+    response.headers.set("Surrogate-Control", "no-store");
     return response;
   }
 
@@ -35,5 +43,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: "/((?!_next/static|_next/image|favicon.ico|images).*)"
+  matcher: "/((?!_next/static|_next/image|favicon.ico|images).*)",
 };

@@ -12,6 +12,7 @@ import {
 import { useState, useMemo, useEffect } from "react";
 import { ProcessEvaluator } from "@/shared/utilities/process-evaluator";
 import { useCompanyStore } from "@/storage/use-company-store";
+import { Company } from "@/core/types/company";
 
 // Interface para props extendidas
 interface UseTrackingProps {
@@ -38,13 +39,8 @@ export const useTracking = ({
     queryFn: async () => {
       if (!processId) return null;
 
-      console.log("🔍 [HOOK] Buscando tracking para processId:", processId);
       try {
         const result = await trackingService.getTrackingByProcessId(processId);
-        console.log(
-          "📭 [HOOK] Resultado:",
-          result ? "Encontrado" : "No encontrado"
-        );
         return result;
       } catch (error) {
         console.error("❌ [HOOK] Error buscando tracking:", error);
@@ -66,11 +62,10 @@ export const useTracking = ({
   const trackingsQuery = useQuery<TrackingResponse, Error>({
     queryKey: ["trackings"],
     queryFn: () => {
-      console.log("🔄 [HOOK] Iniciando fetch de trackings...");
       return trackingService.getTrackings();
     },
   });
-
+ 
   //  Funciona con o sin seguimiento
   const evaluation = useMemo(() => {
     // Prioridad 1: Usar processData pasado como prop (para procesos sin seguimiento)
@@ -78,7 +73,6 @@ export const useTracking = ({
     const dataToEvaluate = processData || trackingQuery.data?.processData;
 
     if (!dataToEvaluate) {
-      console.log("⚠️ [HOOK] No hay datos del proceso para evaluar");
       return null;
     }
 
@@ -87,57 +81,30 @@ export const useTracking = ({
       return null;
     }
 
-    // Datos de demo para testing (usa datos reales cuando estén disponibles)
-    const demoCompany = {
-      id: "demo-company",
-      companyName: "Mi Empresa SAS",
-      nit: "123456789",
-      companyType: "SAS",
-      constitutionDate: "2020-01-15",
-      companyEmail: "contacto@miempresa.com",
-      phone: "3001234567",
-      legalManager: "Juan Pérez",
-      department: "Bogotá",
-      municipality: "Bogotá",
-      status: "Completado" as const,
-      yearsOfExperience: 3,
-      sector: "tecnología",
-      documents: {
-        financialDocument1Url: "estados-financieros.pdf",
-        financialDocument2Url: "certificado-dian.pdf",
-      },
-    };
-
-    console.log("🔍 [HOOK] Evaluando proceso:", {
-      titulo: dataToEvaluate.title,
-      conSeguimiento: !!trackingQuery.data,
-      sinSeguimiento: !!processData,
-    });
-
     // Usar datos reales de empresa si están disponibles, sino usar demo
-    const companyToUse = company || demoCompany;
+    const companyToUse = company as Company;
 
     return ProcessEvaluator.evaluateProcess(dataToEvaluate, companyToUse);
   }, [processData, trackingQuery.data, company, companyLoading]);
 
   // Mutation para crear tracking
-const createTrackingMutation = useMutation({
-  mutationFn: (createTrackingDto: CreateTrackingDto) => {
-    console.log("🚀 [HOOK] Ejecutando createTracking:", createTrackingDto);
-    return trackingService.createTracking(createTrackingDto);
-  },
-  onSuccess: (data) => {
-    console.log("✅ [HOOK] Seguimiento creado exitosamente:", data);
-    // Invalidar ambas queries para forzar refresco
-    if (data.processId) {
-      queryClient.invalidateQueries({ queryKey: ["tracking", data.processId] });
-    }
-    queryClient.invalidateQueries({ queryKey: ["trackings"] });
-  },
-  onError: (error: Error) => {
-    console.error("❌ [HOOK] Error creando seguimiento:", error);
-  },
-});
+  const createTrackingMutation = useMutation({
+    mutationFn: (createTrackingDto: CreateTrackingDto) => {
+      return trackingService.createTracking(createTrackingDto);
+    },
+    onSuccess: (data) => {
+      // Invalidar ambas queries para forzar refresco
+      if (data.processId) {
+        queryClient.invalidateQueries({
+          queryKey: ["tracking", data.processId],
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: ["trackings"] });
+    },
+    onError: (error: Error) => {
+      console.error("❌ [HOOK] Error creando seguimiento:", error);
+    },
+  });
 
   // Mutation para actualizar tracking
   const updateTrackingMutation = useMutation({
@@ -149,8 +116,6 @@ const createTrackingMutation = useMutation({
       updateDto: UpdateTrackingDto;
     }) => trackingService.updateTracking(id, updateDto),
     onSuccess: (data) => {
-      console.log("✅ [HOOK] Seguimiento actualizado:", data);
-
       if (data.processId) {
         queryClient.invalidateQueries({
           queryKey: ["tracking", data.processId],
@@ -166,27 +131,23 @@ const createTrackingMutation = useMutation({
 
   // Mutation para eliminar tracking
   const deleteTrackingMutation = useMutation({
-  mutationFn: (id: number) => trackingService.deleteTracking(id),
-  onSuccess: (_, id) => {
-    console.log("✅ [HOOK] Seguimiento eliminado, ID:", id);
-    // Invalidar ambas queries para forzar refresco
-    queryClient.invalidateQueries({ queryKey: ["trackings"] });
-    queryClient.invalidateQueries({ queryKey: ["tracking", processId] });
-  },
-  onError: (error: Error) => {
-    console.error("❌ [HOOK] Error deleting tracking:", error);
-  },
-});
+    mutationFn: (id: number) => trackingService.deleteTracking(id),
+    onSuccess: (_, id) => {
+      // Invalidar ambas queries para forzar refresco
+      queryClient.invalidateQueries({ queryKey: ["trackings"] });
+      queryClient.invalidateQueries({ queryKey: ["tracking", processId] });
+    },
+    onError: (error: Error) => {
+      console.error("❌ [HOOK] Error deleting tracking:", error);
+    },
+  });
 
   // Mutation para alternar favorito con mejor manejo de errores
   const toggleFavoriteMutation = useMutation({
     mutationFn: (id: number) => {
-      console.log("⭐ [HOOK] Alternando favorito para tracking ID:", id);
       return trackingService.toggleFavorite(id);
     },
     onSuccess: (data) => {
-      console.log("✅ [HOOK] Favorito actualizado:", data);
-
       // Invalidar queries relevantes
       if (data?.processId) {
         queryClient.invalidateQueries({
@@ -195,11 +156,7 @@ const createTrackingMutation = useMutation({
       }
       queryClient.invalidateQueries({ queryKey: ["trackings"] });
     },
-    onError: (error: Error) => {
-      console.error("❌ [HOOK] Error toggling favorite:", error);
-      // No mostrar alerta aquí para evitar spam en clicks rápidos
-      console.log("⚠️ [HOOK] Error silencioso en toggle favorite");
-    },
+    onError: () => {},
   });
 
   return {

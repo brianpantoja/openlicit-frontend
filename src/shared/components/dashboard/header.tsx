@@ -2,22 +2,22 @@
 "use client";
 
 import Link from "next/link";
-import { /* Bell,  */UserCircle, Menu, Settings, LogOut } from "lucide-react";
+import { /* Bell,  */ UserCircle, Menu, Settings, LogOut } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/shared/ui/sheet";
 import { DASHBOARD_LINKS } from "@/shared/constants/dashboard-links";
 import { LogoutUseCase } from "@/core/usecases/logout.usecase";
 import { useAuthStore } from "@/storage/auth.store";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 export const Header = () => {
-  const { user, isInitialized } = useAuthStore();
-
+  const { user } = useAuthStore();
+  const router = useRouter();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
-  // Cerrar menú al hacer click fuera
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -35,43 +35,13 @@ export const Header = () => {
   }, []);
 
   const handleLogout = async () => {
-    try {
-      // Cerrar el menú primero
-      setIsUserMenuOpen(false);
-
-      // Ejecutar logout
-      await LogoutUseCase.execute();
-
-      // Forzar una recarga completa para limpiar cualquier estado residual
-      window.location.href = "/login";
-    } catch (error) {
-      console.error("Error al cerrar sesión:", error);
-      // Si hay error, igual redirigir al login
-      window.location.href = "/login";
-    }
+    await LogoutUseCase.execute();
+    router.push("/login");
   };
 
   const handleLinkClick = () => {
     setIsSheetOpen(false);
   };
-
-  if (!isInitialized) {
-    return (
-      <header className="bg-linear-to-r from-[#014452] to-teal-800 shadow-lg border-b border-teal-700">
-        <div className="flex items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-teal-600 rounded-lg animate-pulse"></div>
-            <div className="hidden sm:block">
-              <div className="h-6 w-24 bg-teal-600 rounded animate-pulse"></div>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-teal-600 rounded-full animate-pulse"></div>
-          </div>
-        </div>
-      </header>
-    );
-  }
 
   return (
     <header className="bg-linear-to-r from-[#014452] to-teal-800 shadow-lg border-b border-teal-700">
@@ -121,18 +91,18 @@ export const Header = () => {
 
           {/* Logo con la imagen */}
           <Link href="/dashboard" className="flex items-center gap-3">
-        <div className="flex items-center space-x-3">
-          <Image
-            src="/images/logo.png"
-            alt="Logo OpenLicit"
-            width={50}
-            height={50}
-            className="object-contain"
-          />
-          <h2 className="text-teal-50 font-bold text-lg sm:text-xl tracking-wide">
-            OpenLicit
-          </h2>
-        </div>
+            <div className="flex items-center space-x-3">
+              <Image
+                src="/images/logo.png"
+                alt="Logo OpenLicit"
+                width={50}
+                height={50}
+                className="object-contain"
+              />
+              <h2 className="text-teal-50 font-bold text-lg sm:text-xl tracking-wide">
+                OpenLicit
+              </h2>
+            </div>
           </Link>
         </div>
 

@@ -1,14 +1,21 @@
-// src/core/api/axios.ts
 import axios from "axios";
-/* import { authErrorInterceptor } from '@/core/interceptors/auth-interceptor'; */
+import Cookies from "js-cookie";
 
 export const api = axios.create({
   baseURL: `${process.env.NEXT_PUBLIC_API_URL}/`,
-  withCredentials: true,
+  withCredentials: true, // ⬅ envía cookies al backend automáticamente
 });
 
-/* api.interceptors.response.use(
-  authErrorInterceptor.onFulfilled,
-  authErrorInterceptor.onRejected
-);
- */
+// ⬅ Interceptor para enviar token en cada request
+api.interceptors.request.use((config) => {
+  const token = Cookies.get("secop_token");
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+
+    // ⬅ Agregar cookie manualmente
+    config.headers.Cookie = `secop_token=${token}`;
+  }
+
+  return config;
+});
