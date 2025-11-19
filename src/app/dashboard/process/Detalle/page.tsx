@@ -1,4 +1,4 @@
-// src/app/dashboard/process/Detalle/page.tsx 
+// src/app/dashboard/process/Detalle/page.tsx - VERSIÓN COMPLETA CORREGIDA
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
@@ -25,6 +25,8 @@ import {
   formatDate,
 } from "@/shared/utilities/process-formatters";
 import { ProcessData } from "@/core/types/tracking";
+import { useCompanyStore } from "@/storage/use-company-store";
+import { ProcessEvaluator } from "@/shared/utilities/process-evaluator";
 
 // Interface para el criterio de evaluación
 interface EvaluationCriterion {
@@ -37,6 +39,9 @@ export default function ProcessDetailPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const processId = searchParams.get("processId");
+  
+  //  Obtener datos de la empresa desde el store
+  const { company } = useCompanyStore();
 
   // OBTENER TODOS LOS CAMPOS DE LA API SECOP CON MANEJO DE urlproceso
   const processData = useMemo((): ProcessData | undefined => {
@@ -100,17 +105,24 @@ export default function ProcessDetailPage() {
         code: searchParams.get("codigo_principal_de_categoria") || searchParams.get("unspscCode") || "No especificado", 
         description: searchParams.get("unspscDesc") || "Sin descripción" 
       },
-      secopLink: secopLink // ✅ Ahora maneja correctamente el urlproceso
+      secopLink: secopLink //maneja el urlproceso
     };
   }, [processId, searchParams]);
 
-  const { tracking, isLoading, error, evaluation } = useTracking({
+  const { tracking, isLoading, error } = useTracking({
     processId: processId || undefined,
     processData: processData
   });
 
-
   const displayProcessData = tracking?.processData || processData;
+
+  //Evaluación independiente para cualquier proceso
+  const evaluation = useMemo(() => {
+    if (!processData || !company) return undefined;
+    
+    // Evaluar cualquier proceso, no solo los seguidos
+    return ProcessEvaluator.evaluateProcess(processData, company);
+  }, [processData, company]); // Depende de processData y company, no del tracking
 
   // Estados de carga y error
   if (isLoading) {
@@ -360,7 +372,7 @@ export default function ProcessDetailPage() {
         )}
       </div>
 
-      {/* SECCIÓN 2: Ubicación y clasificación MEJORADA */}
+      {/* SECCIÓN 2: Ubicación y clasificación  */}
       <div className="bg-white shadow-md rounded-xl p-6 mt-8 border border-teal-100">
         <h2 className="text-lg font-bold text-teal-800 mb-4 flex items-center gap-2">
           <MapPin className="w-5 h-5" />
@@ -407,7 +419,7 @@ export default function ProcessDetailPage() {
         </div>
       </div>
 
-      {/* SECCIÓN NUEVA: Estadísticas del proceso */}
+      {/* Estadísticas del proceso */}
       {(displayProcessData?.visualizations || displayProcessData?.providersWithOffers || displayProcessData?.lotsNumber) && (
         <div className="bg-white shadow-md rounded-xl p-6 mt-8 border border-teal-100">
           <h2 className="text-lg font-bold text-teal-800 mb-4 flex items-center gap-2">
@@ -438,7 +450,7 @@ export default function ProcessDetailPage() {
         </div>
       )}
 
-      {/* SECCIÓN 3: Evaluación de Compatibilidad MEJORADA */}
+      {/* SECCIÓN 3: Evaluación de Compatibilidad */}
       {evaluation && (
         <div className="bg-white shadow-md rounded-xl p-6 mt-8 border border-teal-100">
           <h2 className="text-lg font-bold text-teal-800 mb-4 flex items-center gap-2">
@@ -449,8 +461,8 @@ export default function ProcessDetailPage() {
           {/* Puntuación general */}
           <div className="text-center mb-6">
             <div className={`inline-flex items-center justify-center w-24 h-24 rounded-full mb-4 ${
-              evaluation.overallScore >= 75 ? 'bg-gradient-to-br from-green-500 to-green-700' :
-              evaluation.overallScore >= 50 ? 'bg-gradient-to-br from-yellow-500 to-yellow-700' :
+              evaluation.overallScore >= 80 ? 'bg-gradient-to-br from-green-500 to-green-700' :
+              evaluation.overallScore >= 45 ? 'bg-gradient-to-br from-yellow-500 to-yellow-700' :
               'bg-gradient-to-br from-red-500 to-red-700'
             }`}>
               <span className="text-2xl font-bold text-white">
@@ -537,9 +549,9 @@ export default function ProcessDetailPage() {
           <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
             <p className="text-sm text-blue-800">
               <strong>Recomendación:</strong>{" "}
-              {evaluation.overallScore >= 75
+              {evaluation.overallScore >= 80
                 ? "Proceso altamente recomendado. Tu empresa cumple con la mayoría de criterios."
-                : evaluation.overallScore >= 50
+                : evaluation.overallScore >= 45
                 ? "Proceso recomendable. Considera fortalecer las áreas identificadas."
                 : "Evalúa cuidadosamente. Se recomienda mejorar el perfil antes de participar."}
             </p>
@@ -547,22 +559,51 @@ export default function ProcessDetailPage() {
         </div>
       )}
 
-      {/* Mensaje cuando no hay evaluación */}
-      {!evaluation && !isLoading && (
+      {/* Mensajes mejorados cuando no hay evaluación */}
+      {!evaluation && !isLoading && company && (
         <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mt-8">
           <div className="text-center">
-            <p className="text-yellow-700">
-              ⚠️ {!processData ? 
-                "No se pudieron cargar los datos del proceso." : 
-                "Completa tu perfil empresarial para obtener una evaluación precisa de compatibilidad"
-              }
+            <p className="text-yellow-700 mb-3">
+              ⚠️ Completa tu perfil empresarial para obtener una evaluación precisa de compatibilidad
             </p>
-            <button 
-              onClick={() => router.push('/company-profile')}
-              className="mt-3 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg transition"
-            >
-              Completar Perfil
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button 
+                onClick={() => router.push('/company-profile')}
+                className="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg transition"
+              >
+                Completar Perfil
+              </button>
+              <button 
+                onClick={() => router.push('/dashboard/company')}
+                className="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-2 px-4 rounded-lg transition"
+              >
+                Ver Mi Empresa
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!evaluation && !isLoading && !company && (
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mt-8">
+          <div className="text-center">
+            <p className="text-blue-700 mb-3">
+              ℹ️ Regístrate como empresa para obtener evaluaciones de compatibilidad con procesos SECOP
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button 
+                onClick={() => router.push('/register')}
+                className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition"
+              >
+                Registrar Empresa
+              </button>
+              <button 
+                onClick={() => router.push('/login')}
+                className="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-2 px-4 rounded-lg transition"
+              >
+                Iniciar Sesión
+              </button>
+            </div>
           </div>
         </div>
       )}

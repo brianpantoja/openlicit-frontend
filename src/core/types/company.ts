@@ -16,6 +16,15 @@ export interface Company {
   sector?: string;
   documents?: CompanyDocuments;
   
+
+  unspscCodes?: string[]; // Códigos UNSPSC específicos
+  contractSpecializations?: string[]; // Tipos de contrato especializados
+  operatingRegions?: string[]; // Regiones donde opera
+  financialCapacity?: number; // Capacidad económica máxima
+  employeeCount?: number; // Número de empleados
+  annualRevenue?: number; // Ingresos anuales
+  previousContractsCount?: number; // Número de contratos anteriores
+  maxContractValue?: number; // Valor máximo de contrato
 }
 
 export interface CompanyDocuments {
@@ -33,4 +42,9 @@ export interface CompanyDocuments {
   technicalDocument1Url?: string;
   technicalDocument2Url?: string;
   technicalDocument3Url?: string;
+  
+  // Otros Documentos Relevantes
+  experienceCertificatesUrl?: string;
+  financialStatementsUrl?: string;
+  taxCertificatesUrl?: string;
 }
