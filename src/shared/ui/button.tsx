@@ -1,22 +1,43 @@
-import { cn } from "@/shared/lib/utils"
-import { ButtonHTMLAttributes, forwardRef } from "react"
+// src/shared/ui/button.tsx
+import * as React from "react";
+import { cn } from "@/shared/lib/utils";
+import { ButtonHTMLAttributes, forwardRef } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "ghost" | "outline" | "destructive"
-  loading?: boolean
+  variant?: "primary" | "secondary" | "ghost" | "outline" | "destructive";
+  loading?: boolean;
+  size?: "sm" | "md" | "lg" | "icon";
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "primary", loading = false, children, ...props }, ref) => {
+  ({ 
+    className, 
+    variant = "primary", 
+    size = "md",
+    loading = false, 
+    children, 
+    ...props 
+  }, ref) => {
+    
+    const sizeClasses = {
+      sm: "px-3 py-1 text-sm",
+      md: "px-4 py-2 text-base",
+      lg: "px-6 py-3 text-lg",
+      icon: "p-2",
+    };
+
     return (
       <button
         ref={ref}
         disabled={loading || props.disabled}
         className={cn(
           // Base styles
-          "inline-flex items-center justify-center rounded-lg px-4 py-2 font-medium transition-colors",
+          "inline-flex items-center justify-center rounded-lg font-medium transition-colors",
           "focus:outline-none focus:ring-2 focus:ring-offset-2",
           "disabled:opacity-50 disabled:cursor-not-allowed",
+
+          // Size
+          sizeClasses[size],
 
           // Variants
           variant === "primary" &&
@@ -36,8 +57,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {loading ? "Cargando..." : children}
       </button>
-    )
+    );
   }
-)
+);
 
-Button.displayName = "Button"
+Button.displayName = "Button";

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: secop-front-env-file
+  namespace: secop-qa
+data:
+  NODE_ENV: "production"
+  HOST: "0.0.0.0"
+  PORT: "3000"
+  NEXT_PUBLIC_API_BASE_URL: "/api"
+  NEXT_PUBLIC_API_BASE_URL_MODEL: "/api-model"

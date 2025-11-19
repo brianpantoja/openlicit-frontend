@@ -3,40 +3,62 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowLeft,
   CheckCircle,
   Clock,
-  MapPin,
   FileText,
   Building,
   AlertCircle,
 } from "lucide-react";
 import { useCompanyStore } from "@/storage/use-company-store";
 import CompanyInfoForm from "./forms/company-info";
-import CompanyLocationForm from "./forms/company-location";
 import CompanyDocumentsForm from "./forms/company-documents";
-import CompanySectorsForm from "./forms/company-sectors";
 import { ROUTES } from '@/shared/constants/routes';
 import { 
   getCompanySectionStatus, 
   calculateCompanyProgress,
-  isCompanyFullyRegistered 
 } from "@/shared/utilities/company-status.utils";
-import { COMPANY_SECTIONS } from "../../shared/constants/sections-form";
+
+// Definir las 2 secciones
+const COMPANY_SECTIONS = [
+  {
+    id: "1",
+    title: "Información General",
+    description: "Datos básicos, ubicación y sector económico de la empresa",
+    icon: Building,
+    fields: [
+      "Nombre de la empresa",
+      "NIT y tipo de empresa", 
+      "Contacto y representante legal",
+      "Ubicación (departamento/municipio)",
+      "Sector económico principal"
+    ]
+  },
+  {
+    id: "2", 
+    title: "Documentos",
+    description: "Documentos legales, financieros y técnicos requeridos",
+    icon: FileText,
+    fields: [
+      "Documentos legales (3 archivos)",
+      "Documentos financieros (3 archivos)",
+      "Documentos técnicos (3 archivos)"
+    ]
+  }
+];
 
 export default function CompanyRegisterPage() {
   const { company, loadCompany, isLoading } = useCompanyStore();
   const [openForm, setOpenForm] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
 
-  // Inicializar la compañía al cargar el componente
+  // ✅ SOLUCIÓN 1: Agregar loadCompany a las dependencias
   useEffect(() => {
     loadCompany();
-  }, [loadCompany]);
+  }, [loadCompany]); // ✅ Ahora incluye loadCompany
 
-  // Calcular progreso total usando la utility
+  // Calcular progreso total
   useEffect(() => {
     const calculatedProgress = calculateCompanyProgress(company);
     setProgress(calculatedProgress);
@@ -45,7 +67,6 @@ export default function CompanyRegisterPage() {
   const openById = (id: string) => setOpenForm(id);
   const closeForm = () => setOpenForm(null);
 
-  // Usar la utility function importada
   const getStatus = (sectionId: string) => {
     return getCompanySectionStatus(company, sectionId);
   };
@@ -68,15 +89,7 @@ export default function CompanyRegisterPage() {
         return <CompanyInfoForm open={openForm === "1"} onClose={closeForm} />;
       case "2":
         return (
-          <CompanyLocationForm open={openForm === "2"} onClose={closeForm} />
-        );
-      case "3":
-        return (
-          <CompanyDocumentsForm open={openForm === "3"} onClose={closeForm} />
-        );
-      case "4":
-        return (
-          <CompanySectorsForm open={openForm === "4"} onClose={closeForm} />
+          <CompanyDocumentsForm open={openForm === "2"} onClose={closeForm} />
         );
       default:
         return null;
@@ -133,13 +146,16 @@ export default function CompanyRegisterPage() {
                   {Math.round(progress)}%
                 </span>
               </div>
+              <p className="text-xs text-teal-200">
+                {progress === 100 ? "Completado" : "En progreso"}
+              </p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Alert para empresa no creada */}
         {!company?.id || company.id.includes("temp-id") ? (
           <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-3">
@@ -235,11 +251,17 @@ export default function CompanyRegisterPage() {
 
                 {/* Botón */}
                 <div className="mt-auto">
-                <button className="w-full mt-4 py-2 px-4 border border-primary text-primary rounded-md font-medium hover:bg-primary hover:text-primary-foreground transition-colors">
-                  {status === "Completado"
-                    ? "Editar Información"
-                    : "Completar Sección"}
-                </button>
+                  <button 
+                    className={`w-full mt-4 py-2 px-4 border rounded-md font-medium transition-colors ${
+                      status === "Completado"
+                        ? "border-green-600 text-green-600 hover:bg-green-600 hover:text-white"
+                        : "border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                    }`}
+                  >
+                    {status === "Completado"
+                      ? "Editar Información"
+                      : "Completar Sección"}
+                  </button>
                 </div>
               </div>
             );
