@@ -188,7 +188,7 @@ export default function CompanyInfoForm({
       setValue("sector", company.sector || "");
 
       setValue("yearsOfExperience", company.yearsOfExperience || undefined);
-      setValue("unspscCodes", company.unspscCodes || "");
+      setValue("unspscCodes", company?.unspscCodes![0] || "");
       setValue("financialCapacity", company.financialCapacity || undefined);
       setValue("employeeCount", company.employeeCount || undefined);
       setValue("annualRevenue", company.annualRevenue || undefined);
@@ -233,7 +233,7 @@ export default function CompanyInfoForm({
         ...data,
         contractSpecializations: selectedSpecializations,
         operatingRegions: selectedRegions,
-        unspscCodes: data.unspscCodes || "",
+        unspscCodes: data.unspscCodes ? [data.unspscCodes] : [],
       };
 
       await updateCompany(companyData);
