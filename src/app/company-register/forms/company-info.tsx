@@ -239,6 +239,7 @@ export default function CompanyInfoForm({
       await updateCompany(companyData);
       toast.success("Información de la empresa guardada ✅");
       handleClose();
+      window.location.reload();
     } catch (error: unknown) {
       console.error("Error al guardar:", error);
 
