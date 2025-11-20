@@ -98,6 +98,8 @@ export default function CompanyInfoForm({
   >([]);
   const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
 
+  const { loadCompany } = useCompanyStore();
+
   const {
     register,
     handleSubmit,
@@ -188,7 +190,7 @@ export default function CompanyInfoForm({
       setValue("sector", company.sector || "");
 
       setValue("yearsOfExperience", company.yearsOfExperience || undefined);
-      setValue("unspscCodes", company?.unspscCodes![0] || "");
+      setValue("unspscCodes", "");
       setValue("financialCapacity", company.financialCapacity || undefined);
       setValue("employeeCount", company.employeeCount || undefined);
       setValue("annualRevenue", company.annualRevenue || undefined);
@@ -239,7 +241,7 @@ export default function CompanyInfoForm({
       await updateCompany(companyData);
       toast.success("Información de la empresa guardada ✅");
       handleClose();
-      window.location.reload();
+      loadCompany();
     } catch (error: unknown) {
       console.error("Error al guardar:", error);
 
