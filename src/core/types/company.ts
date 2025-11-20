@@ -17,7 +17,7 @@ export interface Company {
   documents?: CompanyDocuments;
   
 
-  unspscCodes?: string; // Códigos UNSPSC específicos
+  unspscCodes?: string[]; // Códigos UNSPSC específicos
   contractSpecializations?: string[]; // Tipos de contrato especializados
   operatingRegions?: string[]; // Regiones donde opera
   financialCapacity?: number; // Capacidad económica máxima

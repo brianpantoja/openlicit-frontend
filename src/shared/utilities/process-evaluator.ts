@@ -115,14 +115,13 @@ export class ProcessEvaluator {
       const processCode = processData.unspsc.code;
       const companyCode = company?.unspscCodes;
 
-      const exactMatch = companyCode === processCode;
-
+      const exactMatch = companyCode![0] === processCode;
       const processFamily = processCode.substring(0, 4);
-      const companyFamily = companyCode.substring(0, 4);
+      const companyFamily = companyCode![0]?.substring(0, 4) || '';
       const familyMatch = companyFamily === processFamily;
 
       const processClass = processCode.substring(0, 6);
-      const companyClass = companyCode.substring(0, 6);
+      const companyClass = companyCode![0]?.substring(0, 6) || '';
       const classMatch = companyClass === processClass;
 
       if (exactMatch) {
