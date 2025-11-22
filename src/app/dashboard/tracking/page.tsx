@@ -17,6 +17,7 @@ import {
   SelectItem,
 } from "@/shared/ui/select";
 import { useRouter } from "next/navigation";
+import { TrackingPagination } from "./components/tracking-pagination";
 
 // Función auxiliar para formatear fechas desde string
 const formatDateString = (dateString: string): string => {
@@ -38,7 +39,15 @@ const buildDetailUrl = (tracking: Tracking): string => {
   // Datos del proceso para la página de detalles
   if (tracking.processData) {
     const pd = tracking.processData;
-
+    const formatDateParam = (
+      date: string | Date | undefined
+    ): string | undefined => {
+      if (!date) return undefined;
+      if (date instanceof Date) {
+        return date.toISOString();
+      }
+      return date;
+    };
     if (pd.title) params.append("nombre_del_procedimiento", pd.title);
     if (pd.reference) params.append("referencia_del_proceso", pd.reference);
     if (pd.description)
@@ -46,12 +55,17 @@ const buildDetailUrl = (tracking: Tracking): string => {
     if (pd.entity) params.append("entidad", pd.entity);
     if (pd.region) params.append("departamento_entidad", pd.region);
     if (pd.basePrice) params.append("precio_base", pd.basePrice.toString());
-    if (pd.publicationDate)
-      params.append("fecha_de_publicacion_del", pd.publicationDate);
-    if (pd.offerReceptionDate)
-      params.append("fecha_de_recepcion_de", pd.offerReceptionDate);
-    if (pd.estimatedOpeningDate)
-      params.append("fecha_de_apertura_de_respuesta", pd.estimatedOpeningDate);
+    const publicationDateStr = formatDateParam(pd.publicationDate);
+    if (publicationDateStr)
+      params.append("fecha_de_publicacion_del", publicationDateStr);
+
+    const offerReceptionDateStr = formatDateParam(pd.offerReceptionDate);
+    if (offerReceptionDateStr)
+      params.append("fecha_de_recepcion_de", offerReceptionDateStr);
+
+    const estimatedOpeningDateStr = formatDateParam(pd.estimatedOpeningDate);
+    if (estimatedOpeningDateStr)
+      params.append("fecha_de_apertura_de_respuesta", estimatedOpeningDateStr);
     if (pd.contractingMode)
       params.append("modalidad_de_contratacion", pd.contractingMode);
     if (pd.entityNit) params.append("nit_entidad", pd.entityNit);
@@ -123,6 +137,7 @@ export default function TrackingPage() {
 
   const {
     trackings,
+    pagination,
     updateTracking,
     deleteTracking,
     toggleFavorite,
@@ -130,6 +145,7 @@ export default function TrackingPage() {
     isDeleting,
     isTogglingFavorite,
     trackingsQuery,
+    handlePageChange,
   } = useTracking();
 
   // Filtrar seguimientos de forma memoizada
@@ -219,13 +235,13 @@ export default function TrackingPage() {
     e?: React.MouseEvent
   ): void => {
     if (e) {
-      e.stopPropagation(); // Prevenir que el click se propague a la tarjeta
+      e.stopPropagation();
     }
     const detailUrl = buildDetailUrl(tracking);
     router.push(detailUrl);
   };
 
-  // MODIFICADO: Abrir SECOP en nueva pestaña
+  //  Abrir SECOP en nueva pestaña
   const handleViewSecop = (tracking: Tracking, e: React.MouseEvent): void => {
     e.stopPropagation(); // Prevenir que el click se propague a la tarjeta
     if (tracking.processData?.secopLink) {
@@ -282,7 +298,7 @@ export default function TrackingPage() {
           <div className="flex flex-col lg:flex-row justify-between items-center gap-8 w-full">
             <div className="flex flex-col sm:flex-row gap-8 text-center w-full lg:w-auto justify-center">
               <div>
-                <p className="text-2xl font-bold">{trackings.length}</p>
+                <p className="text-2xl font-bold">{pagination.total}</p>
                 <p className="text-sm whitespace-nowrap">
                   Total de procesos <br /> seguidos
                 </p>
@@ -553,6 +569,19 @@ export default function TrackingPage() {
                     <Eye className="h-4 w-4 mr-1 opacity-70" />
                     Ver
                   </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex w-fit items-center gap-1 rounded-md border border-purple-400 text-purple-600 px-3 py-2 font-semibold shadow-xs transition hover:bg-purple-100"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const detailUrl = buildDetailUrl(tracking);
+                      window.open(detailUrl, "_blank");
+                    }}
+                  >
+                    <span className="text-xs font-bold mr-1">+</span>
+                    Nueva pestaña
+                  </Button>
 
                   {/* Botón SECOP */}
                   {tracking.processData?.secopLink && (
@@ -639,6 +668,13 @@ export default function TrackingPage() {
             </div>
           )}
         </div>
+        {/* PAGINACIÓN */}
+        {pagination.totalPages > 1 && (
+          <TrackingPagination
+            pagination={pagination}
+            onPageChange={handlePageChange}
+          />
+        )}
       </div>
     </div>
   );

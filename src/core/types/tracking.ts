@@ -1,11 +1,11 @@
-// src/core/types/tracking.ts - VERSIÓN ACTUALIZADA
+// src/core/types/tracking.ts 
 export enum TrackingStatus {
   ACTIVE = 'active',
   FINISHED = 'finished',
   ARCHIVED = 'archived'
 }
 
-// Interface para los datos del proceso cacheados - VERSIÓN EXPANDIDA
+// Interface para los datos del proceso cacheados
 export interface ProcessData {
   processId: string;
   reference?: string;
@@ -14,12 +14,11 @@ export interface ProcessData {
   entity?: string;
   region?: string;
   basePrice?: number;
-  publicationDate?: string;
-  offerReceptionDate?: string;
-  estimatedOpeningDate?: string;
+  publicationDate?: string | Date;
+  offerReceptionDate?: string | Date;
+  estimatedOpeningDate?: string | Date;
   contractingMode?: string;
   
-  // ✅ NUEVOS CAMPOS DE LA API SECOP
   entityNit?: string;
   entityCity?: string;
   entityOrder?: string;
@@ -47,7 +46,7 @@ export interface ProcessData {
     code: string;
     description: string;
   };
-  secopLink?: string; // ✅ Este campo ahora vendrá del "urlproceso.url"
+  secopLink?: string; // 
 }
 
 export interface Tracking {
