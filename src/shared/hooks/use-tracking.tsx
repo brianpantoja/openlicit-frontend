@@ -18,14 +18,21 @@ import { Company } from "@/core/types/company";
 interface UseTrackingProps {
   processId?: string;
   processData?: ProcessData; // Permitir pasar datos del proceso directamente
+  limit?: number;
 }
 
 export const useTracking = ({
   processId,
   processData,
+  limit = 1000,
 }: UseTrackingProps = {}) => {
   const queryClient = useQueryClient();
   const [notes, setNotes] = useState("");
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: limit,
+  });
+
   const { company, loadCompany, isLoading: companyLoading } = useCompanyStore();
 
   // Cargar datos de la empresa al montar el hook
@@ -60,12 +67,21 @@ export const useTracking = ({
 
   // Query para obtener todos los trackings
   const trackingsQuery = useQuery<TrackingResponse, Error>({
-    queryKey: ["trackings"],
+    queryKey: ["trackings", pagination],
     queryFn: () => {
-      return trackingService.getTrackings();
+      return trackingService.getTrackings({
+        page: pagination.page.toString(),
+        limit: pagination.limit.toString(), 
+      });
     },
   });
- 
+ // Función para cambiar de página
+  const handlePageChange = (newPage: number) => {
+    setPagination(prev => ({
+      ...prev,
+      page: newPage,
+    }));
+  };
   //  Funciona con o sin seguimiento
   const evaluation = useMemo(() => {
     // Prioridad 1: Usar processData pasado como prop (para procesos sin seguimiento)
@@ -162,6 +178,12 @@ export const useTracking = ({
     // Estado
     tracking: trackingQuery.data,
     trackings: trackingsQuery.data?.data || [],
+    pagination: {
+      page: pagination.page,
+      limit: pagination.limit,
+      total: trackingsQuery.data?.total || 0,
+      totalPages: trackingsQuery.data?.totalPages || 0,
+    },
     notes,
     evaluation,
 
@@ -171,6 +193,7 @@ export const useTracking = ({
     updateTracking: updateTrackingMutation.mutate,
     deleteTracking: deleteTrackingMutation.mutate,
     toggleFavorite: toggleFavoriteMutation.mutate,
+    handlePageChange,
 
     // Loading states
     isLoading: trackingQuery.isLoading || companyLoading,
