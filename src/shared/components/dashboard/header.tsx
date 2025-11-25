@@ -44,7 +44,7 @@ export const Header = () => {
   };
 
   return (
-    <header className="bg-linear-to-r from-[#014452] to-teal-800 shadow-lg border-b border-teal-700 sticky top-0">
+    <header className="bg-linear-to-r from-[#014452] to-teal-800 shadow-lg border-b border-teal-700 sticky top-0 z-[1000]">
       <div className="flex items-center justify-between px-6 py-4">
         {/* Logo y menú móvil */}
         <div className="flex items-center gap-4">
@@ -133,7 +133,6 @@ export const Header = () => {
                 <p className="text-teal-200 text-xs">{user?.email}</p>
               </div>
             </button>
-
             {/* Menú desplegable */}
             {isUserMenuOpen && (
               <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">

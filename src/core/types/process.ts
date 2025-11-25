@@ -36,6 +36,8 @@ export interface ProcesoResponse {
   processType?: { id: number; name: string };
   unspsc?: { code: string; description: string };
   secopLink: string;
+  entityNit?: string;
+  entityCity?: string;
 }
 
 export interface SearchProcesoResponse {

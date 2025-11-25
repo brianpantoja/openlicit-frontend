@@ -1,4 +1,4 @@
-// src/app/dashboard/process/Detalle/page.tsx - VERSIÓN COMPLETA CORREGIDA
+// src/app/dashboard/process/Detalle/page.tsx
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   FileText,
   Loader2,
-  Scale,
   DollarSign,
   Building,
   Calendar,
@@ -18,6 +17,7 @@ import {
   Target,
 } from "lucide-react";
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { CopyButton } from "@/shared/ui/copybutton";
 import { useTracking } from "@/shared/hooks/use-tracking";
 import {
@@ -25,41 +25,57 @@ import {
   formatDate,
 } from "@/shared/utilities/process-formatters";
 import { ProcessData } from "@/core/types/tracking";
-import { useCompanyStore } from "@/storage/use-company-store";
-import { ProcessEvaluator } from "@/shared/utilities/process-evaluator";
-
-// Interface para el criterio de evaluación
-interface EvaluationCriterion {
-  name: string;
-  score: number;
-  description: string;
-}
+import { procesoService } from "@/core/services/process.service";
 
 export default function ProcessDetailPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const processId = searchParams.get("processId");
 
-  //  Obtener datos de la empresa desde el store
-  const { company } = useCompanyStore();
-
-  // OBTENER TODOS LOS CAMPOS DE LA API SECOP CON MANEJO DE urlproceso
+  const processDetailQuery = useQuery({
+    queryKey: ["process-detail", processId],
+    queryFn: () => {
+      if (!processId) throw new Error("processId es requerido");
+      return procesoService.getProcessById(processId);
+    },
+    enabled: !!processId, 
+  });
+ 
   const processData = useMemo((): ProcessData | undefined => {
     if (!processId) return undefined;
+    if (processDetailQuery.data) {
+      const data = processDetailQuery.data;
+      return {
+        processId: data.processId,
+        title: data.title,
+        reference: data.reference,
+        description: data.description,
+        entity: data.entity,
+        region: data.region,
+        basePrice: data.basePrice,
+        publicationDate: data.publicationDate,
+        offerReceptionDate: data.offerReceptionDate,
+        estimatedOpeningDate: data.estimatedOpeningDate,
+        contractingMode: data.contractingMode,
+        status: data.status,
+        processType: data.processType,
+        unspsc: data.unspsc,
+        secopLink: data.secopLink,
 
-    // Manejar correctamente el urlproceso que viene como objeto
+        entityNit: searchParams.get("nit_entidad") || "",
+        entityCity: searchParams.get("ciudad_entidad") || "",
+
+      };
+    }
     let secopLink = searchParams.get("secopLink") || "";
 
-    // Si no hay secopLink directo, buscar en urlproceso (que viene como objeto JSON)
     if (!secopLink) {
       const urlProcesoParam = searchParams.get("urlproceso");
       if (urlProcesoParam) {
         try {
-          // Intentar parsear como JSON (viene como {"url": "https://..."})
           const urlProcesoObj = JSON.parse(urlProcesoParam);
           secopLink = urlProcesoObj.url || "";
         } catch {
-          // Si no es JSON, usar directamente
           secopLink = urlProcesoParam;
         }
       }
@@ -104,7 +120,6 @@ export default function ProcessDetailPage() {
         searchParams.get("modalidad_de_contratacion") ||
         searchParams.get("contractingMode") ||
         "",
-
       entityNit: searchParams.get("nit_entidad") || "",
       entityCity: searchParams.get("ciudad_entidad") || "",
       entityOrder: searchParams.get("ordenentidad") || "",
@@ -121,7 +136,6 @@ export default function ProcessDetailPage() {
         Number(searchParams.get("proveedores_unicos_con")) || 0,
       visualizations: Number(searchParams.get("visualizaciones_del")) || 0,
       lotsNumber: Number(searchParams.get("numero_de_lotes")) || 0,
-
       status: {
         id: Number(searchParams.get("id_estado_del_procedimiento")) || 1,
         name: searchParams.get("estado_del_procedimiento") || "Publicado",
@@ -137,27 +151,19 @@ export default function ProcessDetailPage() {
           "No especificado",
         description: searchParams.get("unspscDesc") || "Sin descripción",
       },
-      secopLink: secopLink, //maneja el urlproceso
+      secopLink: secopLink,
     };
-  }, [processId, searchParams]);
+  }, [processId, searchParams, processDetailQuery.data]);
 
   const { tracking, isLoading, error } = useTracking({
     processId: processId || undefined,
-    processData: processData,
   });
-
+  const isLoadingCombined = isLoading || processDetailQuery.isLoading;
+  const errorCombined = error || processDetailQuery.error;
   const displayProcessData = tracking?.processData || processData;
 
-  //Evaluación independiente para cualquier proceso
-  const evaluation = useMemo(() => {
-    if (!processData || !company) return undefined;
-
-    // Evaluar cualquier proceso, no solo los seguidos
-    return ProcessEvaluator.evaluateProcess(processData, company);
-  }, [processData, company]); // Depende de processData y company, no del tracking
-
   // Estados de carga y error
-  if (isLoading) {
+  if (isLoadingCombined) {
     return (
       <div className="min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100 p-8">
         <div className="flex flex-col justify-center items-center h-64 bg-teal-50 rounded-2xl shadow-inner">
@@ -172,10 +178,9 @@ export default function ProcessDetailPage() {
     );
   }
 
-  if (error || !displayProcessData) {
+  if (errorCombined || !displayProcessData) {
     return (
       <div className="min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100 p-8">
-        {/* Botón de regreso */}
         <button
           onClick={() => router.back()}
           className="flex items-center text-teal-700 hover:text-teal-900 font-medium mb-6 transition"
@@ -264,7 +269,7 @@ export default function ProcessDetailPage() {
         </div>
       </div>
 
-      {/* SECCIÓN 1: Información general MEJORADA */}
+      {/* SECCIÓN 1: Información general */}
       <div className="bg-white shadow-md rounded-xl p-6 mt-4 border border-teal-100">
         <h2 className="text-lg font-bold text-teal-800 mb-4 flex items-center gap-2">
           <Building className="w-5 h-5" />
@@ -401,7 +406,7 @@ export default function ProcessDetailPage() {
           </div>
         </div>
 
-        {/* Descripción - ancho completo */}
+        {/* Descripción */}
         {displayProcessData?.description && (
           <div className="mt-6 pt-4 border-t border-gray-200">
             <div className="font-bold text-teal-900 mb-2">
@@ -414,7 +419,7 @@ export default function ProcessDetailPage() {
         )}
       </div>
 
-      {/* SECCIÓN 2: Ubicación y clasificación  */}
+      {/* SECCIÓN 2: Ubicación y clasificación */}
       <div className="bg-white shadow-md rounded-xl p-6 mt-8 border border-teal-100">
         <h2 className="text-lg font-bold text-teal-800 mb-4 flex items-center gap-2">
           <MapPin className="w-5 h-5" />
@@ -462,6 +467,7 @@ export default function ProcessDetailPage() {
           </div>
         </div>
       </div>
+
       {/* Estadísticas del proceso */}
       {displayProcessData?.visualizations ||
       displayProcessData?.providersWithOffers ||
@@ -503,173 +509,8 @@ export default function ProcessDetailPage() {
           </div>
         </div>
       ) : null}
-      {/* SECCIÓN 3: Evaluación de Compatibilidad */}
-      {evaluation && (
-        <div className="bg-white shadow-md rounded-xl p-6 mt-8 border border-teal-100">
-          <h2 className="text-lg font-bold text-teal-800 mb-4 flex items-center gap-2">
-            <Scale className="w-5 h-5" />
-            Evaluación de Compatibilidad
-          </h2>
 
-          {/* Puntuación general */}
-          <div className="text-center mb-6">
-            <div
-              className={`inline-flex items-center justify-center w-24 h-24 rounded-full mb-4 ${
-                evaluation.overallScore >= 80
-                  ? "bg-gradient-to-br from-green-500 to-green-700"
-                  : evaluation.overallScore >= 45
-                  ? "bg-gradient-to-br from-yellow-500 to-yellow-700"
-                  : "bg-gradient-to-br from-red-500 to-red-700"
-              }`}
-            >
-              <span className="text-2xl font-bold text-white">
-                {evaluation.overallScore}%
-              </span>
-            </div>
-            <h3 className="text-xl font-bold text-teal-800 mb-2">
-              Compatibilidad {evaluation.compatibilityLevel}
-            </h3>
-            <p className="text-gray-600 text-sm">
-              Coincidencia entre el proceso y tu perfil empresarial
-            </p>
-          </div>
-
-          {/* Criterios de evaluación */}
-          <div className="space-y-4 mb-6">
-            <h4 className="font-semibold text-teal-700">
-              Criterios Evaluados:
-            </h4>
-            {evaluation.criteria.map(
-              (criterion: EvaluationCriterion, index: number) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-medium text-gray-800">
-                        {criterion.name}
-                      </span>
-                      <span className="text-sm font-bold text-teal-700">
-                        {criterion.score}%
-                      </span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div
-                        className={`h-2 rounded-full ${
-                          criterion.score >= 80
-                            ? "bg-green-500"
-                            : criterion.score >= 60
-                            ? "bg-yellow-500"
-                            : "bg-red-500"
-                        }`}
-                        style={{ width: `${criterion.score}%` }}
-                      />
-                    </div>
-                    <p className="text-xs text-gray-600 mt-1">
-                      {criterion.description}
-                    </p>
-                  </div>
-                </div>
-              )
-            )}
-          </div>
-
-          {/* Fortalezas y mejoras */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-              <h4 className="font-semibold text-green-800 mb-2 flex items-center gap-2">
-                <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                Fortalezas
-              </h4>
-              <ul className="text-sm text-green-700 space-y-1">
-                {evaluation.strengths.map((strength: string, index: number) => (
-                  <li key={index}>• {strength}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-orange-50 p-4 rounded-lg border border-orange-200">
-              <h4 className="font-semibold text-orange-800 mb-2 flex items-center gap-2">
-                <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
-                Áreas de Mejora
-              </h4>
-              <ul className="text-sm text-orange-700 space-y-1">
-                {evaluation.improvements.map(
-                  (improvement: string, index: number) => (
-                    <li key={index}>• {improvement}</li>
-                  )
-                )}
-              </ul>
-            </div>
-          </div>
-
-          {/* Recomendación */}
-          <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
-            <p className="text-sm text-blue-800">
-              <strong>Recomendación:</strong>{" "}
-              {evaluation.overallScore >= 80
-                ? "Proceso altamente recomendado. Tu empresa cumple con la mayoría de criterios."
-                : evaluation.overallScore >= 45
-                ? "Proceso recomendable. Considera fortalecer las áreas identificadas."
-                : "Evalúa cuidadosamente. Se recomienda mejorar el perfil antes de participar."}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Mensajes mejorados cuando no hay evaluación */}
-      {!evaluation && !isLoading && company && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mt-8">
-          <div className="text-center">
-            <p className="text-yellow-700 mb-3">
-              ⚠️ Completa tu perfil empresarial para obtener una evaluación
-              precisa de compatibilidad
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button
-                onClick={() => router.push("/company-profile")}
-                className="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg transition"
-              >
-                Completar Perfil
-              </button>
-              <button
-                onClick={() => router.push("/dashboard/company")}
-                className="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-2 px-4 rounded-lg transition"
-              >
-                Ver Mi Empresa
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!evaluation && !isLoading && !company && (
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mt-8">
-          <div className="text-center">
-            <p className="text-blue-700 mb-3">
-              ℹ️ Regístrate como empresa para obtener evaluaciones de
-              compatibilidad con procesos SECOP
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button
-                onClick={() => router.push("/register")}
-                className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition"
-              >
-                Registrar Empresa
-              </button>
-              <button
-                onClick={() => router.push("/login")}
-                className="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-2 px-4 rounded-lg transition"
-              >
-                Iniciar Sesión
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* SECCIÓN 4: Enlaces SECOP */}
+      {/* SECCIÓN 3: Enlaces SECOP */}
       {displayProcessData?.secopLink && (
         <div className="bg-white shadow-md rounded-xl p-6 mt-8 border border-teal-100">
           <h2 className="text-lg font-bold text-teal-800 mb-4 flex items-center gap-2">

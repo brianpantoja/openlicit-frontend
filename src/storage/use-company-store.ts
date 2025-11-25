@@ -1,8 +1,11 @@
-// src/storage/use-company-store.ts - VERSIÓN MEJORADA CON MANEJO DE ERRORES
+// src/storage/use-company-store.ts
 import { create } from "zustand";
 import { api } from "@/core/api/axios";
 import { Company } from "@/core/types/company";
-import { checkCompanyCompletion, CompanyCompletionInfo } from "@/shared/utilities/company-completion.utils";
+import {
+  checkCompanyCompletion,
+  CompanyCompletionInfo,
+} from "@/shared/utilities/company-completion.utils";
 
 // Tipo mejorado para errores de Axios
 interface AxiosError {
@@ -23,7 +26,12 @@ interface CompanyStore {
   isCompanyComplete: boolean;
   completionInfo: CompanyCompletionInfo;
   setCompany: (company: Company) => void;
-  updateCompany: (data: Partial<Company>) => Promise<void>;
+  updateCompany: (
+    data: Partial<Company> & {
+      proponentType?: "natural" | "juridica";
+      documentsChecklist?: Record<string, boolean>;
+    }
+  ) => Promise<void>;
   updateDocuments: (documents: {
     legalDocument1?: File | null;
     legalDocument2?: File | null;
@@ -50,9 +58,9 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
   isCompanyComplete: false,
   completionInfo: {
     isComplete: false,
-    level: 'basico',
+    level: "basico",
     percentage: 0,
-    missingFields: []
+    missingFields: [],
   },
 
   setCompany: (company) => {
@@ -60,7 +68,7 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
     set({
       company,
       isCompanyComplete: completionInfo.isComplete,
-      completionInfo
+      completionInfo,
     });
   },
 
@@ -74,7 +82,7 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
       set({
         company,
         isCompanyComplete: completionInfo.isComplete,
-        completionInfo
+        completionInfo,
       });
     } catch (error: unknown) {
       const axiosError = error as AxiosError;
@@ -85,7 +93,7 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
         set({
           company: null,
           isCompanyComplete: false,
-          completionInfo
+          completionInfo,
         });
       } else {
         set({ error: "Error al cargar la información de la empresa" });
@@ -107,12 +115,13 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
         currentCompany.id.includes("temp-id") ||
         !currentCompany.companyName;
 
-      // ✅ CORREGIDO: Asegurar que los arrays se envíen correctamente
       const processedData = {
         ...data,
         unspscCodes: data.unspscCodes || [],
         contractSpecializations: data.contractSpecializations || [],
-        operatingRegions: data.operatingRegions || []
+        operatingRegions: data.operatingRegions || [],
+        proponentType: data.proponentType || "juridica",
+        documentsChecklist: data.documentsChecklist || {},
       };
 
       if (isTempCompany) {
@@ -129,19 +138,20 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
         completionInfo,
         isLoading: false,
       });
-      
-      return updatedCompany; // ✅ Devolver la compañía actualizada
+
+      return updatedCompany;
     } catch (error: unknown) {
       console.error("❌ Error completo:", error);
 
       const axiosError = error as AxiosError;
-      
-      // ✅ MEJORADO: Manejo específico de errores con más detalles
+
       let errorMessage = "Error al guardar la información de la empresa";
-      
+
       if (axiosError.response?.status === 409) {
         // Error de NIT duplicado - mensaje más específico
-        errorMessage = axiosError.response?.data?.message || "El NIT ya está registrado en el sistema. Por favor verifica el número o contacta soporte si crees que es un error.";
+        errorMessage =
+          axiosError.response?.data?.message ||
+          "El NIT ya está registrado en el sistema. Por favor verifica el número o contacta soporte si crees que es un error.";
       } else if (axiosError.response?.status === 401) {
         errorMessage = "Sesión expirada. Por favor inicia sesión nuevamente.";
       } else if (axiosError.response?.data?.message) {
@@ -156,18 +166,14 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
         message: axiosError.message,
       });
 
-      // ✅ IMPORTANTE: No perder los datos del formulario
-      // Mantenemos la compañía actual si existe
       const currentCompletionInfo = checkCompanyCompletion(currentCompany);
       set({
         error: errorMessage,
         isLoading: false,
         company: currentCompany,
         isCompanyComplete: currentCompletionInfo.isComplete,
-        completionInfo: currentCompletionInfo
+        completionInfo: currentCompletionInfo,
       });
-
-      // ✅ Lanzar error con más información para el formulario
       throw new Error(errorMessage);
     }
   },
@@ -201,7 +207,7 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
               documents: {
                 ...state.company.documents,
                 ...updatedDocuments.data,
-              }
+              },
             }
           : null;
 
@@ -226,17 +232,18 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
 
       const currentCompany = get().company;
       const currentCompletionInfo = checkCompanyCompletion(currentCompany);
-      
-      set({ 
-        error: errorMessage, 
+
+      set({
+        error: errorMessage,
         isLoading: false,
         company: currentCompany,
         isCompanyComplete: currentCompletionInfo.isComplete,
-        completionInfo: currentCompletionInfo
+        completionInfo: currentCompletionInfo,
       });
       throw error;
     }
   },
 
-  checkCompanyCompletion: (company) => checkCompanyCompletion(company).isComplete,
+  checkCompanyCompletion: (company) =>
+    checkCompanyCompletion(company).isComplete,
 }));

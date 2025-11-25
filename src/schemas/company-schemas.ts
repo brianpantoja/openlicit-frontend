@@ -2,7 +2,33 @@ import { z } from "zod";
 
 // ==================== SCHEMAS DE VALIDACIÓN ACTUALIZADOS ====================
 
-// Schema para Información General (expandido)
+const documentsChecklistSchema = z.object({
+  // Documentos Jurídicos
+  certificado_existencia: z.boolean().optional(),
+  rut: z.boolean().optional(),
+  camara_comercio: z.boolean().optional(),
+  cedula: z.boolean().optional(),
+  antecedentes_judiciales: z.boolean().optional(),
+  antecedentes_disciplinarios: z.boolean().optional(),
+  delitos_sexuales: z.boolean().optional(),
+  paz_salvo_seguridad: z.boolean().optional(),
+  
+  // Documentos Financieros
+  estados_financieros: z.boolean().optional(),
+  certificacion_bancaria: z.boolean().optional(),
+  declaracion_renta: z.boolean().optional(),
+  certificado_reteica: z.boolean().optional(),
+  estados_financieros_personales: z.boolean().optional(),
+  
+  // Documentos Técnicos
+  hojas_vida: z.boolean().optional(),
+  certificados_experiencia: z.boolean().optional(),
+  referencias_comerciales: z.boolean().optional(),
+  certificados_calidad: z.boolean().optional(),
+  portafolio: z.boolean().optional(),
+});
+
+// Schema para Información General 
 export const companyInfoSchema = z.object({
   companyName: z
     .string()
@@ -58,10 +84,13 @@ export const companyInfoSchema = z.object({
     .string()
     .min(1, "El sector económico es requerido")
     .min(2, "El sector debe tener al menos 2 caracteres")
-    .max(100, "El sector es demasiado largo")
-    ,
+    .max(100, "El sector es demasiado largo"),
+
+  proponentType: z.enum(['natural', 'juridica']).optional(),
+  documentsChecklist: documentsChecklistSchema.optional(),
+
   yearsOfExperience: z.number().optional(),
-  unspscCodes: (z.string()).optional(),
+  unspscCodes: z.string().optional(),
   contractSpecializations: z.array(z.string()).optional(),
   operatingRegions: z.array(z.string()).optional(),
   financialCapacity: z.number().optional(),
@@ -111,6 +140,5 @@ export const companyDocumentsUrlSchema = z.object({
 
 export type CompanyInfoFormData = z.infer<typeof companyInfoSchema>;
 export type CompanyDocumentsFormData = z.infer<typeof companyDocumentsSchema>;
-export type CompanyDocumentsUrlFormData = z.infer<
-  typeof companyDocumentsUrlSchema
->;
+export type CompanyDocumentsUrlFormData = z.infer<typeof companyDocumentsUrlSchema>;
+export type CompanyDocumentsChecklist = z.infer<typeof documentsChecklistSchema>;

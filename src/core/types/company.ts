@@ -12,19 +12,24 @@ export interface Company {
   municipality?: string;
   status?: 'Pendiente' | 'En progreso' | 'Completado';
   
+  // Tipo de proponente
+  proponentType?: 'natural' | 'juridica';
+  
   yearsOfExperience?: number;
   sector?: string;
   documents?: CompanyDocuments;
   
+  //checklist
+  documentsChecklist?: CompanyDocumentsChecklist;
 
-  unspscCodes?: string[]; // Códigos UNSPSC específicos
-  contractSpecializations?: string[]; // Tipos de contrato especializados
-  operatingRegions?: string[]; // Regiones donde opera
-  financialCapacity?: number; // Capacidad económica máxima
-  employeeCount?: number; // Número de empleados
-  annualRevenue?: number; // Ingresos anuales
-  previousContractsCount?: number; // Número de contratos anteriores
-  maxContractValue?: number; // Valor máximo de contrato
+  unspscCodes?: string[];
+  contractSpecializations?: string[];
+  operatingRegions?: string[];
+  financialCapacity?: number;
+  employeeCount?: number;
+  annualRevenue?: number;
+  previousContractsCount?: number;
+  maxContractValue?: number;
 }
 
 export interface CompanyDocuments {
@@ -47,4 +52,31 @@ export interface CompanyDocuments {
   experienceCertificatesUrl?: string;
   financialStatementsUrl?: string;
   taxCertificatesUrl?: string;
+}
+
+//
+export interface CompanyDocumentsChecklist {
+  // Documentos Jurídicos
+  certificado_existencia?: boolean;
+  rut?: boolean;
+  camara_comercio?: boolean;
+  cedula?: boolean;
+  antecedentes_judiciales?: boolean;
+  antecedentes_disciplinarios?: boolean;
+  delitos_sexuales?: boolean;
+  paz_salvo_seguridad?: boolean;
+  
+  // Documentos Financieros
+  estados_financieros?: boolean;
+  certificacion_bancaria?: boolean;
+  declaracion_renta?: boolean;
+  certificado_reteica?: boolean;
+  estados_financieros_personales?: boolean;
+  
+  // Documentos Técnicos
+  hojas_vida?: boolean;
+  certificados_experiencia?: boolean;
+  referencias_comerciales?: boolean;
+  certificados_calidad?: boolean;
+  portafolio?: boolean;
 }
