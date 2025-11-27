@@ -26,7 +26,6 @@ const StarButton = ({ process }: { process: ProcesoResponse }) => {
   const { tracking, createTracking, deleteTracking, isCreating, isDeleting } =
     useTracking({
       processId: process.processId,
-      processData: process,
     });
 
   const handleStarClick = async (e: React.MouseEvent): Promise<void> => {
@@ -86,7 +85,7 @@ const Overlay = ({ item }: { item: ProcesoResponse }) => {
   }
 
   return (
-    <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 flex items-center gap-2 bg-white border border-teal-300 rounded-lg px-4 py-2 shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 z-10">
+    <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 flex items-center gap-2 bg-white border border-teal-300 rounded-lg px-4 py-2 shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 z-">
       <StarButton process={item} />
       <button
         onClick={(e) => {
@@ -132,7 +131,7 @@ export const ProcessResultsTable = ({
   const router = useRouter();
 
   return (
-    <div className="w-full max-w-8xl mt-8 bg-white rounded-xl shadow-md overflow-hidden">
+    <div className="w-full max-w-8xl mt-8 bg-white rounded-xl shadow-md overflow-hidden relative z-10">
       <div className="w-full rounded-xl overflow-x-auto">
         <table className="w-full min-w-[1000px] border-collapse text-sm rounded-xl overflow-hidden">
           <thead className="bg-teal-600 text-white rounded-t-xl">

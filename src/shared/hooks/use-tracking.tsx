@@ -7,23 +7,17 @@ import {
   CreateTrackingDto,
   UpdateTrackingDto,
   TrackingResponse,
-  ProcessData,
 } from "@/core/types/tracking";
-import { useState, useMemo, useEffect } from "react";
-import { ProcessEvaluator } from "@/shared/utilities/process-evaluator";
-import { useCompanyStore } from "@/storage/use-company-store";
-import { Company } from "@/core/types/company";
+import { useState } from "react";
 
-// Interface para props extendidas
+// Interface para props extendidas 
 interface UseTrackingProps {
   processId?: string;
-  processData?: ProcessData; // Permitir pasar datos del proceso directamente
   limit?: number;
 }
 
 export const useTracking = ({
   processId,
-  processData,
   limit = 1000,
 }: UseTrackingProps = {}) => {
   const queryClient = useQueryClient();
@@ -33,14 +27,7 @@ export const useTracking = ({
     limit: limit,
   });
 
-  const { company, loadCompany, isLoading: companyLoading } = useCompanyStore();
-
-  // Cargar datos de la empresa al montar el hook
-  useEffect(() => {
-    loadCompany();
-  }, [loadCompany]);
-
-  // Query para obtener tracking por processId (SOLO si hay processId)
+  // Query para obtener tracking por processId
   const trackingQuery = useQuery({
     queryKey: ["tracking", processId],
     queryFn: async () => {
@@ -51,7 +38,6 @@ export const useTracking = ({
         return result;
       } catch (error) {
         console.error("❌ [HOOK] Error buscando tracking:", error);
-        // Para errores 404 o respuestas vacías, retornar null (no hay seguimiento)
         if (
           error instanceof Error &&
           (error.message.includes("404") ||
@@ -75,33 +61,14 @@ export const useTracking = ({
       });
     },
   });
- // Función para cambiar de página
+
+  // Función para cambiar de página
   const handlePageChange = (newPage: number) => {
     setPagination(prev => ({
       ...prev,
       page: newPage,
     }));
   };
-  //  Funciona con o sin seguimiento
-  const evaluation = useMemo(() => {
-    // Prioridad 1: Usar processData pasado como prop (para procesos sin seguimiento)
-    // Prioridad 2: Usar processData del tracking (para procesos con seguimiento)
-    const dataToEvaluate = processData || trackingQuery.data?.processData;
-
-    if (!dataToEvaluate) {
-      return null;
-    }
-
-    // Si la empresa está cargando, retornar null por ahora
-    if (companyLoading) {
-      return null;
-    }
-
-    // Usar datos reales de empresa si están disponibles, sino usar demo
-    const companyToUse = company as Company;
-
-    return ProcessEvaluator.evaluateProcess(dataToEvaluate, companyToUse);
-  }, [processData, trackingQuery.data, company, companyLoading]);
 
   // Mutation para crear tracking
   const createTrackingMutation = useMutation({
@@ -109,7 +76,6 @@ export const useTracking = ({
       return trackingService.createTracking(createTrackingDto);
     },
     onSuccess: (data) => {
-      // Invalidar ambas queries para forzar refresco
       if (data.processId) {
         queryClient.invalidateQueries({
           queryKey: ["tracking", data.processId],
@@ -121,6 +87,7 @@ export const useTracking = ({
       console.error("❌ [HOOK] Error creando seguimiento:", error);
     },
   });
+
   // Mutation para actualizar tracking
   const updateTrackingMutation = useMutation({
     mutationFn: ({
@@ -148,7 +115,6 @@ export const useTracking = ({
   const deleteTrackingMutation = useMutation({
     mutationFn: (id: number) => trackingService.deleteTracking(id),
     onSuccess: () => {
-      // Invalidar ambas queries para forzar refresco
       queryClient.invalidateQueries({ queryKey: ["trackings"] });
       queryClient.invalidateQueries({ queryKey: ["tracking", processId] });
     },
@@ -157,13 +123,12 @@ export const useTracking = ({
     },
   });
 
-  // Mutation para alternar favorito con mejor manejo de errores
+  // Mutation para alternar favorito
   const toggleFavoriteMutation = useMutation({
     mutationFn: (id: number) => {
       return trackingService.toggleFavorite(id);
     },
     onSuccess: (data) => {
-      // Invalidar queries relevantes
       if (data?.processId) {
         queryClient.invalidateQueries({
           queryKey: ["tracking", data.processId],
@@ -185,7 +150,6 @@ export const useTracking = ({
       totalPages: trackingsQuery.data?.totalPages || 0,
     },
     notes,
-    evaluation,
 
     // Actions
     setNotes,
@@ -196,7 +160,7 @@ export const useTracking = ({
     handlePageChange,
 
     // Loading states
-    isLoading: trackingQuery.isLoading || companyLoading,
+    isLoading: trackingQuery.isLoading,
     isCreating: createTrackingMutation.isPending,
     isUpdating: updateTrackingMutation.isPending,
     isDeleting: deleteTrackingMutation.isPending,

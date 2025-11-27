@@ -286,9 +286,9 @@ export default function TrackingPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100">
+    <div className="flex min-h-screen bg-linear-to-br from-teal-50 via-white to-teal-100 relative z-0">
       {/* --- CONTENIDO PRINCIPAL --- */}
-      <div className="flex-1 p-4 md:p-8">
+      <div className="flex-1 p-4 md:p-8 relative z-0">
         <h1 className="text-teal-900 font-bold text-3xl mb-6">
           Mis Seguimientos
         </h1>
@@ -351,7 +351,7 @@ export default function TrackingPage() {
                     <SelectValue placeholder="Todos los estados" />
                   </SelectTrigger>
 
-                  <SelectContent className="bg-white border border-teal-400 shadow-xl rounded-lg">
+                  <SelectContent className="bg-white border border-teal-400 shadow-xl rounded-lg z-50">
                     <SelectItem
                       className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
                       value="all"
@@ -394,7 +394,7 @@ export default function TrackingPage() {
                     <SelectValue placeholder="Todos" />
                   </SelectTrigger>
 
-                  <SelectContent className="bg-white border border-teal-400 shadow-xl rounded-lg">
+                  <SelectContent className="bg-white border border-teal-400 shadow-xl rounded-lg z-50">
                     <SelectItem
                       className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"
                       value="all"
@@ -606,7 +606,7 @@ export default function TrackingPage() {
                       <SelectValue placeholder="Estado" />
                     </SelectTrigger>
 
-                    <SelectContent className="bg-white border border-teal-400 shadow-xl rounded-lg">
+                    <SelectContent className="bg-white border border-teal-400 shadow-xl rounded-lg z-50">
                       <SelectItem
                         value={TrackingStatus.ACTIVE}
                         className="rounded-md hover:bg-teal-50 focus:bg-teal-100 text-teal-900"

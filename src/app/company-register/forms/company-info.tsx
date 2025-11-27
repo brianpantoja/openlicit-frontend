@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
+import { Checkbox } from "@/shared/ui/checkbox";
 import { toast } from "sonner";
 import { useCompanyStore } from "@/storage/use-company-store";
 import { useColombiaLocations } from "@/shared/hooks/use-colombia-locations";
@@ -26,6 +27,7 @@ import {
   companyInfoSchema,
   CompanyInfoFormData,
 } from "@/schemas/company-schemas";
+import { CurrencyInputCOP } from "@/shared/ui/currency-input";
 
 interface CompanyInfoFormProps {
   open: boolean;
@@ -84,6 +86,52 @@ const OPERATING_REGIONS = [
   "Nacional",
 ];
 
+// Documentos por categoría
+const DOCUMENT_CATEGORIES = {
+  juridicos: [
+    {
+      id: "certificado_existencia",
+      label: "Certificado de Existencia y Representación Legal",
+      required: true,
+    },
+    { id: "rut", label: "RUT", required: true },
+    {
+      id: "camara_comercio",
+      label: "Registro Cámara de Comercio",
+      required: true,
+    },
+    { id: "cedula", label: "Cédula de Ciudadanía", required: true },
+    { id: "antecedentes_judiciales", label: "Antecedentes Judiciales" },
+    { id: "antecedentes_disciplinarios", label: "Antecedentes Disciplinarios" },
+    { id: "delitos_sexuales", label: "Certificado de Delitos Sexuales" },
+    { id: "paz_salvo_seguridad", label: "Paz y Salvo Seguridad Social" },
+  ],
+  financieros: [
+    {
+      id: "estados_financieros",
+      label: "Estados Financieros (Último año)",
+      required: true,
+    },
+    { id: "certificacion_bancaria", label: "Certificación Bancaria" },
+    { id: "declaracion_renta", label: "Declaración de Renta" },
+    { id: "certificado_reteica", label: "Certificado ReteICA/Retefuente" },
+    {
+      id: "estados_financieros_personales",
+      label: "Estados Financieros Personales",
+    },
+  ],
+  tecnicos: [
+    { id: "hojas_vida", label: "Hojas de Vida del Equipo", required: true },
+    { id: "certificados_experiencia", label: "Certificados de Experiencia" },
+    { id: "referencias_comerciales", label: "Referencias Comerciales" },
+    {
+      id: "certificados_calidad",
+      label: "Certificados de Calidad (ISO, etc.)",
+    },
+    { id: "portafolio", label: "Portafolio de Proyectos" },
+  ],
+};
+
 export default function CompanyInfoForm({
   open,
   onClose,
@@ -97,6 +145,12 @@ export default function CompanyInfoForm({
     string[]
   >([]);
   const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
+  const [selectedDocuments, setSelectedDocuments] = useState<
+    Record<string, boolean>
+  >({});
+  const [proponentType, setProponentType] = useState<"natural" | "juridica">(
+    "juridica"
+  );
 
   const { loadCompany } = useCompanyStore();
 
@@ -135,13 +189,20 @@ export default function CompanyInfoForm({
 
   const watchedDepartment = watch("department");
 
-  //Manejo de especializaciones
+  // Manejo de documentos
+  const handleDocumentToggle = (docId: string) => {
+    setSelectedDocuments((prev) => ({
+      ...prev,
+      [docId]: !prev[docId],
+    }));
+  };
+
+  // Manejo de especializaciones
   const toggleSpecialization = (specialization: string) => {
     setSelectedSpecializations((prev) => {
       const newSelection = prev.includes(specialization)
         ? prev.filter((s) => s !== specialization)
         : [...prev, specialization];
-
       setValue("contractSpecializations", newSelection);
       return newSelection;
     });
@@ -153,7 +214,6 @@ export default function CompanyInfoForm({
       const newSelection = prev.includes(region)
         ? prev.filter((r) => r !== region)
         : [...prev, region];
-
       setValue("operatingRegions", newSelection);
       return newSelection;
     });
@@ -199,6 +259,23 @@ export default function CompanyInfoForm({
         company.previousContractsCount || undefined
       );
       setValue("maxContractValue", company.maxContractValue || undefined);
+      if (company.documentsChecklist) {
+        console.log(
+          "Cargando checklist existente:",
+          company.documentsChecklist
+        );
+
+        setSelectedDocuments(
+          company.documentsChecklist as Record<string, boolean>
+        );
+      } else {
+        setSelectedDocuments({});
+      }
+
+      setValue(
+        "documentsChecklist",
+        (company.documentsChecklist as Record<string, boolean>) || {}
+      );
 
       // Cargar selecciones múltiples
       if (company.contractSpecializations) {
@@ -209,6 +286,20 @@ export default function CompanyInfoForm({
       if (company.operatingRegions) {
         setSelectedRegions(company.operatingRegions);
         setValue("operatingRegions", company.operatingRegions);
+      }
+
+      // Cargar documentos existentes si los hay
+      if (company.documentsChecklist) {
+        const documentsAsRecord: Record<string, boolean> = {};
+        Object.entries(company.documentsChecklist).forEach(([key, value]) => {
+          documentsAsRecord[key] = value || false;
+        });
+        setSelectedDocuments(documentsAsRecord);
+      }
+
+      // Cargar tipo de proponente si existe
+      if (company.proponentType) {
+        setProponentType(company.proponentType);
       }
 
       // Cargar municipios si hay departamento
@@ -236,6 +327,8 @@ export default function CompanyInfoForm({
         contractSpecializations: selectedSpecializations,
         operatingRegions: selectedRegions,
         unspscCodes: data.unspscCodes ? [data.unspscCodes] : [],
+        proponentType: proponentType,
+        documentsChecklist: selectedDocuments,
       };
 
       await updateCompany(companyData);
@@ -244,29 +337,18 @@ export default function CompanyInfoForm({
       loadCompany();
     } catch (error: unknown) {
       console.error("Error al guardar:", error);
-
-      // Manejo de errores
       if (error instanceof Error) {
-        // Error específico de NIT duplicado
         if (
           error.message.includes("NIT") ||
           error.message.includes("registrado")
         ) {
-          toast.error(error.message, {
-            duration: 8000, // Mostrar por más tiempo
-            action: {
-              label: "Entendido",
-              onClick: () => {},
-            },
-          });
+          toast.error(error.message, { duration: 8000 });
         } else {
           toast.error(error.message || "Error al guardar la información ❌");
         }
       } else {
         toast.error("Error inesperado al guardar la información ❌");
       }
-
-      console.log("Los datos del formulario se mantienen:", data);
     }
   };
 
@@ -275,6 +357,8 @@ export default function CompanyInfoForm({
     setMunicipalities([]);
     setSelectedSpecializations([]);
     setSelectedRegions([]);
+    setSelectedDocuments({});
+    setProponentType("juridica");
     onClose();
   };
 
@@ -283,6 +367,34 @@ export default function CompanyInfoForm({
     setValue("municipality", "");
     setMunicipalities([]);
   };
+
+  // Renderizar sección de documentos
+  const renderDocumentSection = (
+    title: string,
+    documents: typeof DOCUMENT_CATEGORIES.juridicos
+  ) => (
+    <div className="space-y-3">
+      <h4 className="font-semibold text-foreground">{title}</h4>
+      <div className="grid grid-cols-1 gap-2">
+        {documents.map((doc) => (
+          <div key={doc.id} className="flex items-center space-x-2">
+            <Checkbox
+              id={doc.id}
+              checked={selectedDocuments[doc.id] || false}
+              onCheckedChange={() => handleDocumentToggle(doc.id)}
+            />
+            <label
+              htmlFor={doc.id}
+              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+            >
+              {doc.label}
+              {doc.required && <span className="text-red-500 ml-1">*</span>}
+            </label>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -299,13 +411,36 @@ export default function CompanyInfoForm({
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Tipo de Proponente */}
+              <div className="md:col-span-2">
+                <Label htmlFor="proponentType">Tipo de Proponente *</Label>
+                <Select
+                  value={proponentType}
+                  onValueChange={(value: "natural" | "juridica") =>
+                    setProponentType(value)
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecciona el tipo de proponente" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="juridica">Persona Jurídica</SelectItem>
+                    <SelectItem value="natural">Persona Natural</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
               {/* Nombre de la Empresa */}
               <div className="md:col-span-2">
                 <Label htmlFor="companyName">Nombre de la empresa *</Label>
                 <Input
                   id="companyName"
                   {...register("companyName")}
-                  placeholder="Ej: Mi Empresa SAS"
+                  placeholder={
+                    proponentType === "natural"
+                      ? "Ej: Juan Pérez"
+                      : "Ej: Mi Empresa SAS"
+                  }
                 />
                 {errors.companyName && (
                   <p className="text-red-500 text-xs mt-1">
@@ -403,7 +538,11 @@ export default function CompanyInfoForm({
 
               {/* Representante Legal */}
               <div className="md:col-span-2">
-                <Label htmlFor="legalManager">Representante legal *</Label>
+                <Label htmlFor="legalManager">
+                  {proponentType === "juridica"
+                    ? "Representante legal *"
+                    : "Nombre completo *"}
+                </Label>
                 <Input
                   id="legalManager"
                   {...register("legalManager")}
@@ -418,12 +557,37 @@ export default function CompanyInfoForm({
             </div>
           </div>
 
+          {/* Documentos Disponibles */}
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold text-foreground border-b pb-2">
+              Documentos Disponibles
+            </h3>
+            <p className="text-sm text-gray-600">
+              Marca los documentos que posees actualmente. No es necesario
+              subirlos en este momento.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {renderDocumentSection(
+                "📋 Documentos Jurídicos",
+                DOCUMENT_CATEGORIES.juridicos
+              )}
+              {renderDocumentSection(
+                "💰 Documentos Financieros",
+                DOCUMENT_CATEGORIES.financieros
+              )}
+              {renderDocumentSection(
+                "🔧 Documentos Técnicos",
+                DOCUMENT_CATEGORIES.tecnicos
+              )}
+            </div>
+          </div>
+
           {/* Ubicación */}
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-foreground border-b pb-2">
               Ubicación
             </h3>
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Departamento */}
               <div>
@@ -491,12 +655,11 @@ export default function CompanyInfoForm({
             </div>
           </div>
 
-          {/* ✅ NUEVA SECCIÓN: EXPERIENCIA Y CAPACIDAD */}
+          {/* Experiencia y Capacidad */}
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-foreground border-b pb-2">
               Experiencia y Capacidad
             </h3>
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Años de Experiencia */}
               <div>
@@ -557,13 +720,11 @@ export default function CompanyInfoForm({
               {/* Ingresos Anuales */}
               <div>
                 <Label htmlFor="annualRevenue">Ingresos anuales (COP)</Label>
-                <Input
+                <CurrencyInputCOP
                   id="annualRevenue"
-                  type="number"
-                  min="0"
-                  step="1000000"
-                  {...register("annualRevenue", { valueAsNumber: true })}
-                  placeholder="Ej: 500000000"
+                  value={watch("annualRevenue")}
+                  onValueChange={(value) => setValue("annualRevenue", value)}
+                  placeholder="Ej: 500.000.000"
                 />
                 {errors.annualRevenue && (
                   <p className="text-red-500 text-xs mt-1">
@@ -577,13 +738,13 @@ export default function CompanyInfoForm({
                 <Label htmlFor="financialCapacity">
                   Capacidad financiera máxima (COP)
                 </Label>
-                <Input
+                <CurrencyInputCOP
                   id="financialCapacity"
-                  type="number"
-                  min="0"
-                  step="1000000"
-                  {...register("financialCapacity", { valueAsNumber: true })}
-                  placeholder="Ej: 200000000"
+                  value={watch("financialCapacity")}
+                  onValueChange={(value) =>
+                    setValue("financialCapacity", value)
+                  }
+                  placeholder="Ej: 200.000.000"
                 />
                 {errors.financialCapacity && (
                   <p className="text-red-500 text-xs mt-1">
@@ -597,13 +758,11 @@ export default function CompanyInfoForm({
                 <Label htmlFor="maxContractValue">
                   Valor máximo de contrato (COP)
                 </Label>
-                <Input
+                <CurrencyInputCOP
                   id="maxContractValue"
-                  type="number"
-                  min="0"
-                  step="1000000"
-                  {...register("maxContractValue", { valueAsNumber: true })}
-                  placeholder="Ej: 100000000"
+                  value={watch("maxContractValue")}
+                  onValueChange={(value) => setValue("maxContractValue", value)}
+                  placeholder="Ej: 100.000.000"
                 />
                 {errors.maxContractValue && (
                   <p className="text-red-500 text-xs mt-1">
@@ -614,7 +773,7 @@ export default function CompanyInfoForm({
             </div>
           </div>
 
-          {/* ✅ NUEVA SECCIÓN: ESPECIALIZACIONES */}
+          {/* Especializaciones */}
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-foreground border-b pb-2">
               Especializaciones
@@ -693,7 +852,6 @@ export default function CompanyInfoForm({
             <h3 className="text-lg font-semibold text-foreground border-b pb-2">
               Sector Económico
             </h3>
-
             <div>
               <Label htmlFor="sector">Sector económico principal *</Label>
               <Input
@@ -710,10 +868,19 @@ export default function CompanyInfoForm({
           </div>
 
           <div className="flex justify-end gap-3 pt-4">
-            <Button type="button" variant="outline" onClick={handleClose}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleClose}
+              className="hover:bg-gray-100 hover:text-gray-800 transition-colors"
+            >
               Cancelar
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="bg-green-600 hover:bg-green-700"
+            >
               {isSubmitting ? "Guardando..." : "Guardar"}
             </Button>
           </div>
